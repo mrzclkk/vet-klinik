@@ -5,6 +5,29 @@
 
 Herkes kendi konusunu baştan sona yazar: model, sayfa, API ve MCP. Böylece ikimiz de her teknolojiyi anlatabiliriz.
 
+## Takvim: son teslim 18 Aralık Cuma
+
+Herkes her gün en az 1 commit atar. İşler 17 Aralık'ta biter, 18'i yalnızca teslim günüdür. Numaralar aşağıdaki görev listelerine aittir.
+
+| Gün | Melik | Agah |
+|---|---|---|
+| 8 Salı | 1. DbContext, entity'ler, migration | Daveti kabul et, kurulum, sonra 1. Identity |
+| 9 Çarşamba | 2. Hizmet CRUD | 2. Kayıt, giriş, çıkış |
+| 10 Perşembe | 3. Çalışma saatleri | 3. Evcil hayvan CRUD |
+| 11 Cuma | 4. Veteriner CRUD | 4. Sahiplik kontrolü |
+| 12 Cumartesi | 5. Müsaitlik saatleri | 5. Aşı kaydı CRUD |
+| 13 Pazar | 6. Randevu çakışma hesabı | 8. API: aşılar |
+| 14 Pazartesi | 7. Onay/red, muayene notu | 6. Randevu alma ekranı |
+| 15 Salı | 8. Admin paneli | 7. Randevularım |
+| 16 Çarşamba | 9. API: hekimler, ciro | 9. MCP kurulumu ve yetki |
+| 17 Perşembe | 10. `uygun_saatler` + README | 10. MCP araçları + README |
+| 18 Cuma | Son kontrol, SABİS | Son kontrol, SABİS |
+
+- **Commit:** Toplam en az 20, aranızda orantılı. 7 Aralık itibarıyla Melik 9, Agah 0. Agah her görevi en az 2 küçük commit'e bölsün.
+- **Zaman dar:** İsteğe bağlı maddeler (fotoğraf yükleme) en sona kalır.
+- **README raporu:** Bir iş bitince ekran görüntüsünü hemen al.
+- **Teslim:** İkiniz de SABİS'e kendi `.txt` dosyanızı yükleyin (1. satır öğrenci no, 2. satır ad soyad, 3. satır depo adresi). Son teslimden sonra depoda değişiklik yapılmaz.
+
 ## Klinik tarafı: Melik
 
 - [ ] 1. DbContext, tüm entity'ler, ilk migration _(başladı: EF Core paketleri ve `Hizmet` sınıfı hazır)_

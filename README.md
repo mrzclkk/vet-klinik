@@ -1,11 +1,12 @@
 # Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-| | |
+| Öğrenci No | Ad Soyad |
 |---|---|
-| **Öğrenci No** | B241200060 |
-| **Ad Soyad** | Melik Mirza Çelik |
-| **Ders Grubu** | A Grubu |
-| **GitHub** | https://github.com/mrzclkk/vet-klinik |
+| B241200060 | Melik Mirza Çelik |
+| B241200004 | Agah Faruk Küçük |
+
+- **Ders Grubu:** A Grubu
+- **GitHub:** https://github.com/mrzclkk/vet-klinik
 
 ## Projenin Tanıtımı
 
