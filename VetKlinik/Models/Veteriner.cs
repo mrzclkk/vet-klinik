@@ -1,0 +1,16 @@
+namespace VetKlinik.Models;
+
+public class Veteriner
+{
+    public int Id { get; set; }
+    public string AdSoyad { get; set; } = "";
+
+    // Hekimin giriş hesabı
+    public string? KullaniciId { get; set; }
+    public ApplicationUser? Kullanici { get; set; }
+
+    public List<UzmanlikAlani> Uzmanliklar { get; set; } = [];
+    public List<Hizmet> Hizmetler { get; set; } = [];
+    public List<Musaitlik> Musaitlikler { get; set; } = [];
+    public List<Randevu> Randevular { get; set; } = [];
+}
