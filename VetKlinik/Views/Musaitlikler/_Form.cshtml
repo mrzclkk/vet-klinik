@@ -1,0 +1,33 @@
+@using System.Globalization
+@model Musaitlik
+@{
+    // Yalnızca kliniğin açık olduğu günler seçilebilir
+    var klinikSaatleri = (List<CalismaSaati>)ViewBag.KlinikSaatleri;
+    var gunAdlari = CultureInfo.CurrentCulture.DateTimeFormat;
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Gun" class="form-label"></label>
+    <select class="form-select" id="Gun" name="Gun">
+        @foreach (var klinik in klinikSaatleri)
+        {
+            <option value="@klinik.Gun" selected="@(klinik.Gun == Model.Gun)"
+                    data-acilis="@klinik.Acilis.ToString("HH:mm")" data-kapanis="@klinik.Kapanis.ToString("HH:mm")">
+                @gunAdlari.GetDayName(klinik.Gun) (klinik: @klinik.Acilis.ToString("HH:mm")–@klinik.Kapanis.ToString("HH:mm"))
+            </option>
+        }
+    </select>
+    <span asp-validation-for="Gun" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Baslangic" class="form-label"></label>
+    <input asp-for="Baslangic" class="form-control" />
+    <span asp-validation-for="Baslangic" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Bitis" class="form-label"></label>
+    <input asp-for="Bitis" class="form-control" />
+    <span asp-validation-for="Bitis" class="text-danger"></span>
+</div>
