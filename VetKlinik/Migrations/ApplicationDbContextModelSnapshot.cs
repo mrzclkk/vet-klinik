@@ -468,6 +468,28 @@ namespace VetKlinik.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("UzmanlikAlanlari");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ad = "Küçük hayvan"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Ad = "Egzotik hayvan"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Ad = "Cerrahi"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Ad = "Dermatoloji"
+                        });
                 });
 
             modelBuilder.Entity("VetKlinik.Models.Veteriner", b =>
@@ -478,6 +500,7 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("AdSoyad")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("KullaniciId")

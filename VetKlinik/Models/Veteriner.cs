@@ -1,8 +1,12 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace VetKlinik.Models;
 
 public class Veteriner
 {
     public int Id { get; set; }
+
+    [StringLength(100)]
     public string AdSoyad { get; set; } = "";
 
     // Hekimin giriş hesabı
