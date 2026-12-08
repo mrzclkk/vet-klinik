@@ -1,0 +1,13 @@
+<partial name="_ValidationScriptsPartial" />
+<script>
+    // Tarayıcıda da kontrol: kapanış açılıştan sonra olmalı ("HH:mm" metinleri doğru sıralanır)
+    $.validator.addMethod("acilistanSonra", function (deger) {
+        var acilis = $("#Acilis").val();
+        return !deger || !acilis || deger > acilis;
+    }, "Kapanış saati açılış saatinden sonra olmalıdır.");
+
+    $(function () {
+        $("#Kapanis").rules("add", { acilistanSonra: true });
+        $("#Acilis").on("change", function () { $("#Kapanis").valid(); });
+    });
+</script>
