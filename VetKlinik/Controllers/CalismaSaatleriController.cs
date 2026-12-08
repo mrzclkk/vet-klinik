@@ -13,8 +13,7 @@ public class CalismaSaatleriController(ApplicationDbContext db) : Controller
     public async Task<IActionResult> Index()
     {
         var saatler = await db.CalismaSaatleri.ToListAsync();
-        // DayOfWeek Pazar ile başlar; liste Pazartesi ile başlasın
-        return View(saatler.OrderBy(c => ((int)c.Gun + 6) % 7).ToList());
+        return View(saatler.OrderBy(c => c.HaftaSirasi).ToList());
     }
 
     [Authorize(Roles = "Admin")]

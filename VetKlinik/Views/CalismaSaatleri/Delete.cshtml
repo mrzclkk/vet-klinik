@@ -4,15 +4,19 @@
     ViewData["Title"] = "Çalışma saatini sil";
 }
 
-<h1>Çalışma saatini sil</h1>
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 vk-kart">
+        <h1 class="h3 mb-3">Çalışma saatini sil</h1>
 
-<p>
-    <strong>@CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(Model.Gun)</strong>
-    (@Model.Acilis.ToString("HH:mm") - @Model.Kapanis.ToString("HH:mm"))
-</p>
-<p>Bu kaydı silerseniz klinik o gün kapalı sayılır. Emin misiniz?</p>
+        <p>
+            <strong>@CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(Model.Gun)</strong>
+            (@Model.Acilis.ToString("HH:mm") - @Model.Kapanis.ToString("HH:mm"))
+        </p>
+        <p>Bu kaydı silerseniz klinik o gün kapalı sayılır. Emin misiniz?</p>
 
-<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <button type="submit" class="btn btn-danger">Sil</button>
-    <a asp-action="Index" class="btn btn-link">Vazgeç</a>
-</form>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Sil</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>

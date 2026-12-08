@@ -22,6 +22,9 @@ public class CalismaSaati : IValidatableObject
     [DisplayFormat(DataFormatString = "{0:HH:mm}", ApplyFormatInEditMode = true)]
     public TimeOnly Kapanis { get; set; }
 
+    // DayOfWeek Pazar ile başlar; listeler Pazartesi ile başlasın diye (veritabanına yazılmaz)
+    public int HaftaSirasi => ((int)Gun + 6) % 7;
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (Kapanis <= Acilis)
