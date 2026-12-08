@@ -1,0 +1,48 @@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+    var admin = User.IsInRole("Admin");
+}
+
+<h1>Hizmetler</h1>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (admin)
+{
+    <a asp-action="Create" class="btn btn-primary mb-3">Yeni hizmet</a>
+}
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Hizmet adı</th>
+                <th>Süre</th>
+                <th>Ücret</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var hizmet in Model)
+            {
+                <tr>
+                    <td>@hizmet.Ad</td>
+                    <td>@hizmet.SureDakika dk</td>
+                    <td>@hizmet.Ucret.ToString("C")</td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                        @if (admin)
+                        {
+                            <a asp-action="Edit" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
