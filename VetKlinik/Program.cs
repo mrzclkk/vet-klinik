@@ -4,7 +4,12 @@ using VetKlinik.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    var mesajlar = options.ModelBindingMessageProvider;
+    mesajlar.SetValueMustNotBeNullAccessor(_ => "Bu alan zorunludur.");
+    mesajlar.SetAttemptedValueIsInvalidAccessor((deger, _) => $"'{deger}' geçerli bir değer değil.");
+});
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -20,6 +25,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+// Tarih ve para her bilgisayarda Türkçe biçimde görünsün
+app.UseRequestLocalization("tr-TR");
 app.UseRouting();
 
 app.UseAuthorization();
