@@ -1,0 +1,32 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 vk-kart">
+        <h1 class="h3 mb-3">@Model.AdSoyad</h1>
+
+        <h2 class="h6">Uzmanlık alanları</h2>
+        <div class="d-flex flex-wrap gap-1 mb-3">
+            @foreach (var uzmanlik in Model.Uzmanliklar.OrderBy(u => u.Ad))
+            {
+                <span class="vk-rozet">@uzmanlik.Ad</span>
+            }
+        </div>
+
+        <h2 class="h6">Verebildiği hizmetler</h2>
+        <ul>
+            @foreach (var hizmet in Model.Hizmetler.OrderBy(h => h.Ad))
+            {
+                <li>@hizmet.Ad (@hizmet.SureDakika dk, @hizmet.Ucret.ToString("C"))</li>
+            }
+        </ul>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+        }
+        <a asp-action="Index" class="btn btn-link">Listeye dön</a>
+    </div>
+</div>

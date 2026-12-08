@@ -1,0 +1,19 @@
+@model VeterinerFormViewModel
+@{
+    ViewData["Title"] = "Yeni veteriner";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 vk-kart">
+        <h1 class="h3 mb-4">Yeni veteriner</h1>
+        <form asp-action="Create" method="post">
+            <partial name="_Form" />
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_Scripts" />
+}

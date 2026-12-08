@@ -1,0 +1,53 @@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+    var admin = User.IsInRole("Admin");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="mb-1">Veterinerler</h1>
+        <p class="text-muted mb-0">Hekimlerimiz, uzmanlık alanları ve verdikleri hizmetler.</p>
+    </div>
+    @if (admin)
+    {
+        <a asp-action="Create" class="btn btn-primary">Yeni veteriner</a>
+    }
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="vk-kart">Henüz veteriner eklenmedi.</div>
+}
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+    @foreach (var veteriner in Model)
+    {
+        <div class="col">
+            <div class="vk-kart vk-hizmet">
+                <span class="vk-ikon p-2 mb-3"><partial name="_Pati" /></span>
+                <h2 class="h5">@veteriner.AdSoyad</h2>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                    @foreach (var uzmanlik in veteriner.Uzmanliklar.OrderBy(u => u.Ad))
+                    {
+                        <span class="vk-rozet">@uzmanlik.Ad</span>
+                    }
+                </div>
+                <p class="text-muted small">@string.Join(", ", veteriner.Hizmetler.Select(h => h.Ad).Order())</p>
+                <div class="d-flex flex-wrap gap-2 mt-auto">
+                    <a asp-action="Details" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                    @if (admin)
+                    {
+                        <a asp-action="Edit" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
