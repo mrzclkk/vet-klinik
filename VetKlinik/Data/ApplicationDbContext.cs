@@ -21,6 +21,14 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         // Identity tablolarının ayarları için gerekli
         base.OnModelCreating(builder);
 
+        // Başlangıç verisi
+        builder.Entity<Hizmet>().HasData(
+            new Hizmet { Id = 1, Ad = "Muayene", SureDakika = 30, Ucret = 500 },
+            new Hizmet { Id = 2, Ad = "Aşı", SureDakika = 15, Ucret = 400 },
+            new Hizmet { Id = 3, Ad = "Kısırlaştırma", SureDakika = 120, Ucret = 3500 },
+            new Hizmet { Id = 4, Ad = "Diş temizliği", SureDakika = 45, Ucret = 1500 },
+            new Hizmet { Id = 5, Ad = "Tıraş ve bakım", SureDakika = 60, Ucret = 800 });
+
         // Bir güne tek çalışma saati kaydı
         builder.Entity<CalismaSaati>()
             .HasIndex(c => c.Gun)
