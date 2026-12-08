@@ -15,6 +15,12 @@ public class HomeController(ApplicationDbContext db) : Controller
         return View(new AnaSayfaViewModel(hizmetler, saatler.OrderBy(c => c.HaftaSirasi).ToList()));
     }
 
+    public async Task<IActionResult> Iletisim()
+    {
+        var saatler = await db.CalismaSaatleri.ToListAsync();
+        return View(saatler.OrderBy(c => c.HaftaSirasi).ToList());
+    }
+
     public IActionResult Hakkimizda()
     {
         return View();

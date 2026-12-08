@@ -40,6 +40,9 @@
                         <li class="nav-item">
                             <a class="nav-link @Aktif("Home/Hakkimizda")" asp-controller="Home" asp-action="Hakkimizda">Hakkımızda</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Aktif("Home/Iletisim")" asp-controller="Home" asp-action="Iletisim">İletişim</a>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -55,7 +58,8 @@
     <footer class="vk-footer py-4 mt-4">
         <div class="container d-flex flex-wrap justify-content-between gap-2">
             <span>&copy; 2026 VetKlinik</span>
-            <span>Veteriner kliniği randevu ve hasta takip sistemi</span>
+            <span>@VetKlinik.Models.KlinikBilgileri.Adres</span>
+            <span>@VetKlinik.Models.KlinikBilgileri.Telefon · @VetKlinik.Models.KlinikBilgileri.Eposta</span>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
