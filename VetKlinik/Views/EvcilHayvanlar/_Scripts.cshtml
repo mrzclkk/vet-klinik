@@ -1,0 +1,25 @@
+<partial name="_ValidationScriptsPartial" />
+<script>
+    (function ($) {
+        function turkceSayi(deger) {
+            return Number(deger.replace(/\./g, "").replace(",", "."));
+        }
+
+        $.validator.methods.number = function (deger, oge) {
+            if (this.optional(oge))
+                return true;
+
+            return /^-?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/.test(deger.trim());
+        };
+
+        $.validator.addMethod("gelecektarihdegil", function (deger, oge) {
+            return this.optional(oge) || !oge.max || deger <= oge.max;
+        });
+        $.validator.unobtrusive.adapters.addBool("gelecektarihdegil");
+
+        $.validator.addMethod("pozitifsayi", function (deger, oge) {
+            return this.optional(oge) || turkceSayi(deger) > 0;
+        });
+        $.validator.unobtrusive.adapters.addBool("pozitifsayi");
+    })(jQuery);
+</script>
