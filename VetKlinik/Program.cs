@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Models;
 using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +16,49 @@ builder.Services.AddControllersWithViews(options =>
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+    {
+        // Ödevdeki test parolası ("sau") kabul edilsin diye parola kuralları gevşetildi
+        options.Password.RequiredLength = 3;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequiredUniqueChars = 1;
+        options.User.RequireUniqueEmail = true;
+    })
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+
+    // API ve MCP istekleri giriş sayfasına yönlendirilmek yerine uygun HTTP durum kodu dönmeli
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (ApiVeyaMcpIstegiMi(context.Request.Path))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (ApiVeyaMcpIstegiMi(context.Request.Path))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+});
 
 builder.Services.AddScoped<IRandevuService, RandevuService>();
 
@@ -32,6 +77,7 @@ app.UseHttpsRedirection();
 app.UseRequestLocalization("tr-TR");
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -41,5 +87,12 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+using (var scope = app.Services.CreateScope())
+{
+    await IdentitySeed.BaslatAsync(scope.ServiceProvider);
+}
 
 app.Run();
+
+static bool ApiVeyaMcpIstegiMi(PathString path) =>
+    path.StartsWithSegments("/api") || path.StartsWithSegments("/mcp");
