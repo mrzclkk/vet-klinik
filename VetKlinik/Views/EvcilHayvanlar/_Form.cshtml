@@ -1,0 +1,33 @@
+@model EvcilHayvan
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" />
+    <span asp-validation-for="Ad" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Tur" class="form-label"></label>
+    <input asp-for="Tur" class="form-control" />
+    <span asp-validation-for="Tur" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Irk" class="form-label"></label>
+    <input asp-for="Irk" class="form-control" />
+    <span asp-validation-for="Irk" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DogumTarihi" class="form-label"></label>
+    <input asp-for="DogumTarihi" class="form-control"
+           max="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")"
+           data-val-gelecektarihdegil="Doğum tarihi gelecekte olamaz." />
+    <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Kilo" class="form-label"></label>
+    <input asp-for="Kilo" type="text" inputmode="decimal" class="form-control"
+           data-val-number="Kilo geçerli bir sayı olmalıdır."
+           data-val-pozitifsayi="Kilo sıfırdan büyük olmalıdır." />
+    <span asp-validation-for="Kilo" class="text-danger"></span>
+</div>
