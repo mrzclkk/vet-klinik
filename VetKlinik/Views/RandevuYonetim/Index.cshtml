@@ -1,0 +1,67 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevular";
+    var secili = ViewBag.Durum as RandevuDurumu?;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="mb-1">Randevular</h1>
+        <p class="text-muted mb-0">
+            @(User.IsInRole("Admin") ? "Kliniğin tüm randevuları." : "Size ait randevular.")
+        </p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+        <select name="durum" class="form-select" aria-label="Duruma göre süz" onchange="this.form.submit()">
+            <option value="">Tüm durumlar</option>
+            <option value="Bekliyor" selected="@(secili == RandevuDurumu.Bekliyor)">Bekliyor</option>
+            <option value="Onaylandi" selected="@(secili == RandevuDurumu.Onaylandi)">Onaylandı</option>
+            <option value="Reddedildi" selected="@(secili == RandevuDurumu.Reddedildi)">Reddedildi</option>
+            <option value="Tamamlandi" selected="@(secili == RandevuDurumu.Tamamlandi)">Tamamlandı</option>
+            <option value="Iptal" selected="@(secili == RandevuDurumu.Iptal)">İptal</option>
+        </select>
+        <noscript><button type="submit" class="btn btn-secondary">Süz</button></noscript>
+    </form>
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Gösterilecek randevu yok.</div>
+}
+else
+{
+    <div class="vk-kart table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Tarih ve saat</th>
+                    <th>Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@r.EvcilHayvan?.Ad <small class="text-muted">(@r.EvcilHayvan?.Sahip?.AdSoyad)</small></td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td><partial name="_RandevuDurumu" model="r.Durum" /></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Ayrıntı</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
