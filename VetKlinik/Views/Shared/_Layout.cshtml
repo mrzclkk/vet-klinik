@@ -40,6 +40,12 @@
                         <li class="nav-item">
                             <a class="nav-link @Aktif("CalismaSaatleri/")" asp-controller="CalismaSaatleri" asp-action="Index">Çalışma saatleri</a>
                         </li>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Aktif("RandevuYonetim/")" asp-controller="RandevuYonetim" asp-action="Index">Randevular</a>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link @Aktif("Home/Hakkimizda")" asp-controller="Home" asp-action="Hakkimizda">Hakkımızda</a>
                         </li>

@@ -1,0 +1,21 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevuyu sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 vk-kart">
+        <h1 class="h3 mb-3">Randevuyu sil</h1>
+
+        <p>
+            <strong>@Model.EvcilHayvan?.Ad</strong> · @Model.Hizmet?.Ad ·
+            @Model.Baslangic.ToString("dd.MM.yyyy HH:mm") · @Model.Veteriner?.AdSoyad
+        </p>
+
+        <p>Bu randevuyu silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Sil</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
