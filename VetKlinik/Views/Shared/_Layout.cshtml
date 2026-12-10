@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,48 +7,59 @@
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/VetKlinik.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetKlinik</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    @{
+        var sayfa = ViewContext.RouteData.Values["controller"] + "/" + ViewContext.RouteData.Values["action"];
+        string Aktif(string onEk) => sayfa.StartsWith(onEk) ? "active" : "";
+        // Kapak fotoğrafı olan sayfada menü fotoğrafın üzerinde şeffaf durur
+        var kapakli = IsSectionDefined("Kapak");
+    }
+    <header class="@(kapakli ? "vk-ust-kapak" : "sticky-top")">
+        <nav class="navbar navbar-expand-md vk-navbar py-2" data-bs-theme="@(kapakli ? "dark" : "light")">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <span class="vk-logo p-1"><partial name="_Pati" /></span>
+                    VetKlinik
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                        aria-controls="menu" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div id="menu" class="collapse navbar-collapse">
+                    <ul class="navbar-nav ms-auto gap-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link @Aktif("Home/Index")" asp-controller="Home" asp-action="Index">Ana sayfa</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link @Aktif("Hizmetler/")" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
+                            <a class="nav-link @Aktif("CalismaSaatleri/")" asp-controller="CalismaSaatleri" asp-action="Index">Çalışma saatleri</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="CalismaSaatleri" asp-action="Index">Çalışma saatleri</a>
+                            <a class="nav-link @Aktif("Home/Hakkimizda")" asp-controller="Home" asp-action="Hakkimizda">Hakkımızda</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Hakkimizda">Hakkımızda</a>
+                            <a class="nav-link @Aktif("Home/Iletisim")" asp-controller="Home" asp-action="Iletisim">İletişim</a>
                         </li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VetKlinik - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    @await RenderSectionAsync("Kapak", required: false)
+
+    <main role="main" class="container py-4">
+        @RenderBody()
+    </main>
+
+    <footer class="vk-footer py-4 mt-4">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>&copy; 2026 VetKlinik</span>
+            <span>@VetKlinik.Models.KlinikBilgileri.Adres</span>
+            <span>@VetKlinik.Models.KlinikBilgileri.Telefon · @VetKlinik.Models.KlinikBilgileri.Eposta</span>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

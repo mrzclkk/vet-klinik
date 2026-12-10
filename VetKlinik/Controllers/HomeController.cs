@@ -1,19 +1,24 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
 using VetKlinik.Models;
 
 namespace VetKlinik.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ApplicationDbContext db) : Controller
 {
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var hizmetler = await db.Hizmetler.OrderBy(h => h.Ad).ToListAsync();
+        var saatler = await db.CalismaSaatleri.ToListAsync();
+        return View(new AnaSayfaViewModel(hizmetler, saatler.OrderBy(c => c.HaftaSirasi).ToList()));
     }
 
-    public IActionResult Privacy()
+    public async Task<IActionResult> Iletisim()
     {
-        return View();
+        var saatler = await db.CalismaSaatleri.ToListAsync();
+        return View(saatler.OrderBy(c => c.HaftaSirasi).ToList());
     }
 
     public IActionResult Hakkimizda()

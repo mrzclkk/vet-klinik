@@ -1,0 +1,18 @@
+@model Hizmet
+
+<div class="vk-kart vk-hizmet">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <span class="vk-ikon p-2"><partial name="_Pati" /></span>
+        <span class="vk-rozet">@Model.SureDakika dk</span>
+    </div>
+    <h3 class="h5">@Model.Ad</h3>
+    <p class="vk-fiyat mb-3">@Model.Ucret.ToString("C")</p>
+    <div class="d-flex flex-wrap gap-2 mt-auto">
+        <a asp-controller="Hizmetler" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Hizmetler" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+            <a asp-controller="Hizmetler" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+        }
+    </div>
+</div>
