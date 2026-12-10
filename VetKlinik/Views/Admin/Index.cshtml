@@ -1,0 +1,69 @@
+@model AdminOzetiViewModel
+@{
+    ViewData["Title"] = "Yönetim paneli";
+
+    var baglantilar = new (string Ad, string Aciklama, string Controller)[]
+    {
+        ("Randevular", "Onayla, reddet, muayene notu yaz.", "RandevuYonetim"),
+        ("Hizmetler", "Hizmetlerin süre ve ücretleri.", "Hizmetler"),
+        ("Veterinerler", "Hekimler, uzmanlıklar, müsaitlik saatleri.", "Veterinerler"),
+        ("Çalışma saatleri", "Kliniğin günlük açılış ve kapanış saatleri.", "CalismaSaatleri")
+    };
+}
+
+<h1 class="mb-1">Yönetim paneli</h1>
+<p class="text-muted mb-4">Kliniğin durumu ve yönetim sayfaları.</p>
+
+<div class="row row-cols-2 row-cols-lg-5 g-3 mb-5">
+    <div class="col">
+        <div class="vk-kart text-center h-100">
+            <div class="vk-fiyat @(Model.BekleyenRandevu > 0 ? "text-warning" : "")">@Model.BekleyenRandevu</div>
+            <div class="small text-muted">Onay bekleyen randevu</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="vk-kart text-center h-100">
+            <div class="vk-fiyat">@Model.BugunkuRandevu</div>
+            <div class="small text-muted">Bugünkü randevu</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="vk-kart text-center h-100">
+            <div class="vk-fiyat">@Model.HizmetSayisi</div>
+            <div class="small text-muted">Hizmet</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="vk-kart text-center h-100">
+            <div class="vk-fiyat">@Model.VeterinerSayisi</div>
+            <div class="small text-muted">Veteriner</div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="vk-kart text-center h-100">
+            <div class="vk-fiyat">@Model.UyeSayisi</div>
+            <div class="small text-muted">Kayıtlı kullanıcı</div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Yönetim sayfaları</h2>
+<div class="row row-cols-1 row-cols-sm-2 g-3">
+    @foreach (var b in baglantilar)
+    {
+        <div class="col">
+            <a asp-controller="@b.Controller" asp-action="Index" class="text-decoration-none">
+                <div class="vk-kart vk-hizmet">
+                    <h3 class="h5">
+                        @b.Ad
+                        @if (b.Controller == "RandevuYonetim" && Model.BekleyenRandevu > 0)
+                        {
+                            <span class="badge rounded-pill text-bg-warning ms-1">@Model.BekleyenRandevu bekliyor</span>
+                        }
+                    </h3>
+                    <p class="text-muted mb-0">@b.Aciklama</p>
+                </div>
+            </a>
+        </div>
+    }
+</div>
