@@ -1,0 +1,12 @@
+@model VetKlinik.Models.RandevuDurumu
+@{
+    var (sinif, ad) = Model switch
+    {
+        RandevuDurumu.Bekliyor => ("text-bg-warning", "Bekliyor"),
+        RandevuDurumu.Onaylandi => ("text-bg-success", "Onaylandı"),
+        RandevuDurumu.Reddedildi => ("text-bg-danger", "Reddedildi"),
+        RandevuDurumu.Tamamlandi => ("text-bg-primary", "Tamamlandı"),
+        _ => ("text-bg-secondary", "İptal")
+    };
+}
+<span class="badge @sinif">@ad</span>
