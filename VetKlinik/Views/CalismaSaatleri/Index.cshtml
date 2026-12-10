@@ -1,56 +1,26 @@
-@using System.Globalization
 @model List<CalismaSaati>
 @{
     ViewData["Title"] = "Çalışma saatleri";
-    var admin = User.IsInRole("Admin");
+    ViewData["Yonetim"] = true;
 }
 
-<h1>Çalışma saatleri</h1>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h1 class="mb-0">Çalışma saatleri</h1>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Create" class="btn btn-primary">Yeni gün ekle</a>
+            }
+        </div>
 
-@if (TempData["Mesaj"] is string mesaj)
-{
-    <div class="alert alert-success">@mesaj</div>
-}
+        @if (TempData["Mesaj"] is string mesaj)
+        {
+            <div class="alert alert-success">@mesaj</div>
+        }
 
-@if (admin)
-{
-    <a asp-action="Create" class="btn btn-primary mb-3">Yeni gün ekle</a>
-}
-
-@if (Model.Count == 0)
-{
-    <p>Henüz çalışma saati girilmedi.</p>
-}
-else
-{
-    <p class="text-muted">Listede olmayan günlerde klinik kapalıdır.</p>
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>Gün</th>
-                    <th>Açılış</th>
-                    <th>Kapanış</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var saat in Model)
-                {
-                    <tr>
-                        <td>@CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(saat.Gun)</td>
-                        <td>@saat.Acilis.ToString("HH:mm")</td>
-                        <td>@saat.Kapanis.ToString("HH:mm")</td>
-                        <td class="text-end">
-                            @if (admin)
-                            {
-                                <a asp-action="Edit" asp-route-id="@saat.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-                                <a asp-action="Delete" asp-route-id="@saat.Id" class="btn btn-sm btn-outline-danger">Sil</a>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <div class="vk-kart">
+            <partial name="_SaatListesi" model="Model" />
+        </div>
     </div>
-}
+</div>

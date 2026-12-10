@@ -1,48 +1,29 @@
 @model List<Hizmet>
 @{
     ViewData["Title"] = "Hizmetler";
-    var admin = User.IsInRole("Admin");
 }
 
-<h1>Hizmetler</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="mb-1">Hizmetler</h1>
+        <p class="text-muted mb-0">Kliniğimizde sunulan hizmetler, süreleri ve ücretleri.</p>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">Yeni hizmet</a>
+    }
+</div>
 
 @if (TempData["Mesaj"] is string mesaj)
 {
     <div class="alert alert-success">@mesaj</div>
 }
 
-@if (admin)
-{
-    <a asp-action="Create" class="btn btn-primary mb-3">Yeni hizmet</a>
-}
-
-<div class="table-responsive">
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th>Hizmet adı</th>
-                <th>Süre</th>
-                <th>Ücret</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var hizmet in Model)
-            {
-                <tr>
-                    <td>@hizmet.Ad</td>
-                    <td>@hizmet.SureDakika dk</td>
-                    <td>@hizmet.Ucret.ToString("C")</td>
-                    <td class="text-end">
-                        <a asp-action="Details" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
-                        @if (admin)
-                        {
-                            <a asp-action="Edit" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-                            <a asp-action="Delete" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-danger">Sil</a>
-                        }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+    @foreach (var hizmet in Model)
+    {
+        <div class="col">
+            <partial name="_HizmetKarti" model="hizmet" />
+        </div>
+    }
 </div>
