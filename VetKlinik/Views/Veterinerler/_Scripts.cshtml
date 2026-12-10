@@ -1,0 +1,15 @@
+<partial name="_ValidationScriptsPartial" />
+<script>
+    // Tarayıcıda da kontrol: her gruptan en az bir kutu işaretlenmeli.
+    // (Unobtrusive kütüphanesi onay kutularındaki "required" kuralını yok sayar, o yüzden elle ekliyoruz.)
+    $(function () {
+        $("[name=UzmanlikIdleri]").first().rules("add", {
+            required: true,
+            messages: { required: "En az bir uzmanlık alanı seçin." }
+        });
+        $("[name=HizmetIdleri]").first().rules("add", {
+            required: true,
+            messages: { required: "En az bir hizmet seçin." }
+        });
+    });
+</script>
