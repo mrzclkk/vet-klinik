@@ -1,0 +1,25 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 vk-kart">
+        <h1 class="h3 mb-3">@Model.Ad</h1>
+
+        <dl class="row">
+            <dt class="col-sm-4">Tür</dt>
+            <dd class="col-sm-8">@Model.Tur</dd>
+            <dt class="col-sm-4">Irk</dt>
+            <dd class="col-sm-8">@Model.Irk</dd>
+            <dt class="col-sm-4">Doğum tarihi</dt>
+            <dd class="col-sm-8">@Model.DogumTarihi.ToString("d")</dd>
+            <dt class="col-sm-4">Kilo</dt>
+            <dd class="col-sm-8">@Model.Kilo.ToString("0.##") kg</dd>
+        </dl>
+
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+        <a asp-action="Index" class="btn btn-link">Listeye dön</a>
+    </div>
+</div>

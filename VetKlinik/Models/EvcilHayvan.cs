@@ -1,19 +1,60 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace VetKlinik.Models;
 
-public class EvcilHayvan
+public class EvcilHayvan : IValidatableObject
 {
     public int Id { get; set; }
 
     public string SahipId { get; set; } = "";
     public ApplicationUser? Sahip { get; set; }
 
+    [Display(Name = "Hayvan adı")]
+    [Required(ErrorMessage = "Hayvan adı zorunludur.")]
+    [StringLength(50, ErrorMessage = "Hayvan adı en fazla 50 karakter olabilir.")]
     public string Ad { get; set; } = "";
+
+    [Display(Name = "Tür")]
+    [Required(ErrorMessage = "Tür zorunludur.")]
+    [StringLength(50, ErrorMessage = "Tür en fazla 50 karakter olabilir.")]
     public string Tur { get; set; } = "";
+
+    [Display(Name = "Irk")]
+    [Required(ErrorMessage = "Irk zorunludur.")]
+    [StringLength(50, ErrorMessage = "Irk en fazla 50 karakter olabilir.")]
     public string Irk { get; set; } = "";
+
+    [Display(Name = "Doğum tarihi")]
+    [DataType(DataType.Date)]
+    [Required(ErrorMessage = "Doğum tarihi zorunludur.")]
     public DateOnly DogumTarihi { get; set; }
+
+    [Display(Name = "Kilo (kg)")]
+    [Required(ErrorMessage = "Kilo zorunludur.")]
     public decimal Kilo { get; set; }
+
     public string? FotografYolu { get; set; }
 
     public List<AsiKaydi> AsiKayitlari { get; set; } = [];
     public List<Randevu> Randevular { get; set; } = [];
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (DogumTarihi == default)
+        {
+            yield return new ValidationResult(
+                "Doğum tarihi zorunludur.", [nameof(DogumTarihi)]);
+        }
+        else if (DogumTarihi > DateOnly.FromDateTime(DateTime.Today))
+        {
+            yield return new ValidationResult(
+                "Doğum tarihi gelecekte olamaz.", [nameof(DogumTarihi)]);
+        }
+
+        if (Kilo <= 0)
+        {
+            yield return new ValidationResult(
+                "Kilo sıfırdan büyük olmalıdır.", [nameof(Kilo)]);
+        }
+    }
 }

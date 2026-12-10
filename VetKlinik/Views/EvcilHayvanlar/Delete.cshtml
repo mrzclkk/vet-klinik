@@ -1,0 +1,27 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = "Evcil hayvanı sil";
+    var iliskiliKaydiVar = (bool)ViewBag.IliskiliKaydiVar;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 vk-kart">
+        <h1 class="h3 mb-3">Evcil hayvanı sil</h1>
+
+        <p><strong>@Model.Ad</strong> (@Model.Tur, @Model.Irk)</p>
+
+        @if (iliskiliKaydiVar)
+        {
+            <div class="alert alert-warning">Aşı veya randevu kaydı olan evcil hayvan silinemez.</div>
+            <a asp-action="Index" class="btn btn-secondary">Listeye dön</a>
+        }
+        else
+        {
+            <p>Bu evcil hayvanı silmek istediğinize emin misiniz?</p>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-danger">Sil</button>
+                <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>
