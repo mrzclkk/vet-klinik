@@ -21,7 +21,11 @@ public class VeterinerlerController(ApplicationDbContext db) : Controller
     public async Task<IActionResult> Details(int id)
     {
         var veteriner = await VeterinerGetirAsync(id);
-        return veteriner is null ? NotFound() : View(veteriner);
+        if (veteriner is null)
+            return NotFound();
+
+        await db.Entry(veteriner).Collection(v => v.Musaitlikler).LoadAsync();
+        return View(veteriner);
     }
 
     [Authorize(Roles = "Admin")]

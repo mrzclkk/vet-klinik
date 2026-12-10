@@ -1,11 +1,18 @@
+@using System.Globalization
 @model Veteriner
 @{
     ViewData["Title"] = Model.AdSoyad;
+    var admin = User.IsInRole("Admin");
 }
 
 <div class="row justify-content-center">
     <div class="col-md-8 col-lg-6 vk-kart">
         <h1 class="h3 mb-3">@Model.AdSoyad</h1>
+
+        @if (TempData["Mesaj"] is string mesaj)
+        {
+            <div class="alert alert-success">@mesaj</div>
+        }
 
         <h2 class="h6">Uzmanlık alanları</h2>
         <div class="d-flex flex-wrap gap-1 mb-3">
@@ -23,7 +30,38 @@
             }
         </ul>
 
-        @if (User.IsInRole("Admin"))
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 mb-0">Müsaitlik saatleri</h2>
+            @if (admin)
+            {
+                <a asp-controller="Musaitlikler" asp-action="Create" asp-route-veterinerId="@Model.Id" class="btn btn-sm btn-outline-primary">Saat ekle</a>
+            }
+        </div>
+        @if (Model.Musaitlikler.Count == 0)
+        {
+            <p class="text-muted">Henüz müsaitlik saati girilmedi.</p>
+        }
+        else
+        {
+            <ul class="vk-saatler list-unstyled">
+                @foreach (var m in Model.Musaitlikler.OrderBy(m => m.HaftaSirasi).ThenBy(m => m.Baslangic))
+                {
+                    <li>
+                        <span>@CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(m.Gun)</span>
+                        <span class="d-flex align-items-center gap-2">
+                            @m.Baslangic.ToString("HH:mm") – @m.Bitis.ToString("HH:mm")
+                            @if (admin)
+                            {
+                                <a asp-controller="Musaitlikler" asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                <a asp-controller="Musaitlikler" asp-action="Delete" asp-route-id="@m.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                            }
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (admin)
         {
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
         }
