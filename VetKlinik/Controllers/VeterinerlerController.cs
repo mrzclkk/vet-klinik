@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
@@ -6,7 +7,9 @@ using VetKlinik.Models;
 
 namespace VetKlinik.Controllers;
 
-public class VeterinerlerController(ApplicationDbContext db) : Controller
+public class VeterinerlerController(
+    ApplicationDbContext db,
+    UserManager<ApplicationUser> kullaniciYoneticisi) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -31,7 +34,7 @@ public class VeterinerlerController(ApplicationDbContext db) : Controller
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create()
     {
-        var form = new VeterinerFormViewModel();
+        var form = new VeterinerOlusturViewModel();
         await SecenekleriDoldurAsync(form);
         return View(form);
     }
@@ -39,7 +42,7 @@ public class VeterinerlerController(ApplicationDbContext db) : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Create(VeterinerFormViewModel form)
+    public async Task<IActionResult> Create(VeterinerOlusturViewModel form)
     {
         if (!ModelState.IsValid)
         {
@@ -47,11 +50,33 @@ public class VeterinerlerController(ApplicationDbContext db) : Controller
             return View(form);
         }
 
-        var veteriner = new Veteriner();
+        // Hesap, rol ve veteriner kaydı birlikte oluşur; biri başarısız olursa hiçbiri kalmaz
+        await using var islem = await db.Database.BeginTransactionAsync();
+
+        var eposta = form.Eposta.Trim();
+        var kullanici = new ApplicationUser
+        {
+            UserName = eposta,
+            Email = eposta,
+            AdSoyad = form.AdSoyad.Trim(),
+            EmailConfirmed = true
+        };
+
+        var hesapSonucu = await kullaniciYoneticisi.CreateAsync(kullanici, form.Parola);
+        if (!hesapSonucu.Succeeded)
+            return await HesapHatasiyla(form, hesapSonucu);
+
+        var rolSonucu = await kullaniciYoneticisi.AddToRoleAsync(kullanici, Roller.Veteriner);
+        if (!rolSonucu.Succeeded)
+            return await HesapHatasiyla(form, rolSonucu);
+
+        var veteriner = new Veteriner { KullaniciId = kullanici.Id };
         await FormuAktarAsync(form, veteriner);
         db.Veterinerler.Add(veteriner);
         await db.SaveChangesAsync();
-        TempData["Mesaj"] = "Veteriner eklendi.";
+        await islem.CommitAsync();
+
+        TempData["Mesaj"] = "Veteriner ve giriş hesabı eklendi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -92,6 +117,15 @@ public class VeterinerlerController(ApplicationDbContext db) : Controller
             return NotFound();
 
         await FormuAktarAsync(form, veteriner);
+
+        // Giriş hesabındaki görünen ad da hekimin adıyla aynı kalsın
+        if (veteriner.KullaniciId is not null)
+        {
+            var kullanici = await kullaniciYoneticisi.FindByIdAsync(veteriner.KullaniciId);
+            if (kullanici is not null)
+                kullanici.AdSoyad = veteriner.AdSoyad;
+        }
+
         await db.SaveChangesAsync();
         TempData["Mesaj"] = "Veteriner güncellendi.";
         return RedirectToAction(nameof(Index));
@@ -121,14 +155,49 @@ public class VeterinerlerController(ApplicationDbContext db) : Controller
         if (await db.Randevular.AnyAsync(r => r.VeterinerId == id))
             return RedirectToAction(nameof(Delete), new { id });
 
+        await using var islem = await db.Database.BeginTransactionAsync();
+
         db.Veterinerler.Remove(veteriner);
         await db.SaveChangesAsync();
+
+        // Hekimin giriş hesabı da kalkar; yoksa silinmiş hekim sisteme girmeye devam ederdi
+        if (veteriner.KullaniciId is not null)
+        {
+            var kullanici = await kullaniciYoneticisi.FindByIdAsync(veteriner.KullaniciId);
+            if (kullanici is not null)
+                await kullaniciYoneticisi.DeleteAsync(kullanici);
+        }
+
+        await islem.CommitAsync();
         TempData["Mesaj"] = "Veteriner silindi.";
         return RedirectToAction(nameof(Index));
     }
 
+    private async Task<IActionResult> HesapHatasiyla(VeterinerOlusturViewModel form, IdentityResult sonuc)
+    {
+        foreach (var hata in sonuc.Errors)
+        {
+            var alan = hata.Code.Contains("Email") || hata.Code.Contains("UserName") ? nameof(form.Eposta)
+                : hata.Code.Contains("Password") ? nameof(form.Parola)
+                : string.Empty;
+            ModelState.AddModelError(alan, HataMesajiniCevir(hata));
+        }
+
+        await SecenekleriDoldurAsync(form);
+        return View(form);
+    }
+
+    private static string HataMesajiniCevir(IdentityError hata) => hata.Code switch
+    {
+        "DuplicateEmail" or "DuplicateUserName" => "Bu e-posta ile kayıtlı bir hesap zaten var.",
+        "InvalidEmail" or "InvalidUserName" => "Geçerli bir e-posta adresi girin.",
+        "PasswordTooShort" => "Parola en az 3 karakter olmalıdır.",
+        _ => hata.Description
+    };
+
     private Task<Veteriner?> VeterinerGetirAsync(int id) =>
         db.Veterinerler
+            .Include(v => v.Kullanici)
             .Include(v => v.Uzmanliklar)
             .Include(v => v.Hizmetler)
             .FirstOrDefaultAsync(v => v.Id == id);
