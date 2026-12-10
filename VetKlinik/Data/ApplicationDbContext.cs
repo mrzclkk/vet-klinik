@@ -29,6 +29,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             new Hizmet { Id = 4, Ad = "Diş temizliği", SureDakika = 45, Ucret = 1500 },
             new Hizmet { Id = 5, Ad = "Tıraş ve bakım", SureDakika = 60, Ucret = 800 });
 
+        builder.Entity<UzmanlikAlani>().HasData(
+            new UzmanlikAlani { Id = 1, Ad = "Küçük hayvan" },
+            new UzmanlikAlani { Id = 2, Ad = "Egzotik hayvan" },
+            new UzmanlikAlani { Id = 3, Ad = "Cerrahi" },
+            new UzmanlikAlani { Id = 4, Ad = "Dermatoloji" });
+
         // Bir güne tek çalışma saati kaydı
         builder.Entity<CalismaSaati>()
             .HasIndex(c => c.Gun)
