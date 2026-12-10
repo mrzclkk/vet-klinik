@@ -338,6 +338,7 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("Ad")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("SureDakika")
@@ -349,6 +350,43 @@ namespace VetKlinik.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Hizmetler");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ad = "Muayene",
+                            SureDakika = 30,
+                            Ucret = 500m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Ad = "Aşı",
+                            SureDakika = 15,
+                            Ucret = 400m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Ad = "Kısırlaştırma",
+                            SureDakika = 120,
+                            Ucret = 3500m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Ad = "Diş temizliği",
+                            SureDakika = 45,
+                            Ucret = 1500m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Ad = "Tıraş ve bakım",
+                            SureDakika = 60,
+                            Ucret = 800m
+                        });
                 });
 
             modelBuilder.Entity("VetKlinik.Models.Musaitlik", b =>
