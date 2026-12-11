@@ -1,0 +1,29 @@
+@model AsiKaydi
+@{
+    ViewData["Title"] = Model.AsiAdi;
+    var tumHayvanlariGorebilir = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 vk-kart">
+        <h1 class="h3 mb-3">@Model.AsiAdi</h1>
+
+        <dl class="row">
+            <dt class="col-sm-4">Evcil hayvan</dt>
+            <dd class="col-sm-8">@Model.EvcilHayvan?.Ad</dd>
+            @if (tumHayvanlariGorebilir)
+            {
+                <dt class="col-sm-4">Sahip</dt>
+                <dd class="col-sm-8">@Model.EvcilHayvan?.Sahip?.AdSoyad</dd>
+            }
+            <dt class="col-sm-4">Aşı tarihi</dt>
+            <dd class="col-sm-8">@Model.YapildigiTarih.ToString("d")</dd>
+            <dt class="col-sm-4">Sonraki doz</dt>
+            <dd class="col-sm-8">@(Model.SonrakiDozTarihi?.ToString("d") ?? "Belirtilmedi")</dd>
+        </dl>
+
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+        <a asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-link">Listeye dön</a>
+    </div>
+</div>
