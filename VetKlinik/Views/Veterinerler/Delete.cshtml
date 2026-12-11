@@ -9,6 +9,11 @@
         <h1 class="h3 mb-3">Veterineri sil</h1>
         <p><strong>@Model.AdSoyad</strong></p>
 
+        @if (TempData["Hata"] is string hata)
+        {
+            <div class="alert alert-danger">@hata</div>
+        }
+
         @if (randevusuVar)
         {
             <div class="alert alert-warning">Bu veterinerin randevuları olduğu için silinemez.</div>
