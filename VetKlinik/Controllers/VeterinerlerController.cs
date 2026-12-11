@@ -165,7 +165,17 @@ public class VeterinerlerController(
         {
             var kullanici = await kullaniciYoneticisi.FindByIdAsync(veteriner.KullaniciId);
             if (kullanici is not null)
-                await kullaniciYoneticisi.DeleteAsync(kullanici);
+            {
+                var silmeSonucu = await kullaniciYoneticisi.DeleteAsync(kullanici);
+                if (!silmeSonucu.Succeeded)
+                {
+                    // Commit edilmeden çıkılır; işlem geri alınır, veteriner kaydı yerinde kalır
+                    await islem.RollbackAsync();
+                    TempData["Hata"] = "Giriş hesabı silinemediği için veteriner silinmedi: "
+                        + string.Join(" ", silmeSonucu.Errors.Select(e => e.Description));
+                    return RedirectToAction(nameof(Delete), new { id });
+                }
+            }
         }
 
         await islem.CommitAsync();
