@@ -1,0 +1,63 @@
+@model List<AsiKaydi>
+@{
+    ViewData["Title"] = "Aşı kayıtları";
+    var tumHayvanlariGorebilir = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="mb-1">Aşı kayıtları</h1>
+        <p class="text-muted mb-0">Aşı geçmişini ve sonraki doz tarihlerini yönetin.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Aşı kaydı ekle</a>
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="vk-kart">Görüntülenecek aşı kaydı bulunmuyor.</div>
+}
+else
+{
+    <div class="table-responsive vk-kart">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Aşı</th>
+                    <th>Hayvan</th>
+                    @if (tumHayvanlariGorebilir)
+                    {
+                        <th>Sahip</th>
+                    }
+                    <th>Aşı tarihi</th>
+                    <th>Sonraki doz</th>
+                    <th><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var kayit in Model)
+                {
+                    <tr>
+                        <td>@kayit.AsiAdi</td>
+                        <td>@kayit.EvcilHayvan?.Ad</td>
+                        @if (tumHayvanlariGorebilir)
+                        {
+                            <td>@kayit.EvcilHayvan?.Sahip?.AdSoyad</td>
+                        }
+                        <td>@kayit.YapildigiTarih.ToString("d")</td>
+                        <td>@(kayit.SonrakiDozTarihi?.ToString("d") ?? "Belirtilmedi")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                            <a asp-action="Edit" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
