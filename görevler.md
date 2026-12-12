@@ -167,7 +167,7 @@ API entity değil **DTO** döndürür.
   - Gün, açılış, kapanış (`Admin`)
   - Doğrulama: kapanış açılıştan sonra, bir güne tek kayıt
 
-- [ ] **M4 · 11 Aralık · Veteriner CRUD**
+- [x] **M4 · 11 Aralık · Veteriner CRUD**
   - Ad soyad, uzmanlık alanları (küçük hayvan, egzotik hayvan, cerrahi, dermatoloji), verebildiği hizmetler
   - Veteriner eklenince giriş hesabı açılır ve `Veteriner` rolü verilir
   - Randevusu olan hekim silinemez, uyarı gösterilir
