@@ -281,8 +281,56 @@ curl -b yonetici-cerez.txt http://localhost:5244/api/raporlar/hizmet-ozeti
 
 ## MCP Araçları
 
-_Yapılacak: araç listesi ve bir MCP istemcisinden çağrılma ekran görüntüsü._
+Sunucu, Streamable HTTP üzerinden `http://localhost:5244/mcp` adresinde çalışır. MCP endpoint'ine
+her istekte `Authorization: Bearer <anahtar>` başlığı eklenmelidir. Anahtar, giriş yaptıktan sonra
+`/Account/Profile` sayfasından üretilir; yalnızca üretildiği isteğin yanıtında gösterilir. Veritabanında
+anahtarın SHA-256 özeti tutulur. Yenileme, önceki anahtarı hemen geçersiz kılar.
+
+| Araç | Girdiler | Davranış |
+|---|---|---|
+| `asi_takvimi` | `hayvanAdi` | Yalnızca anahtar sahibinin aynı adlı hayvanına ait geçmiş ve yaklaşan aşıları döndürür. |
+| `randevu_olustur` | `hayvanAdi`, `hizmetId`, `veterinerId`, `tarihSaat` | Yalnızca anahtar sahibinin hayvanı için `IRandevuService.OlusturAsync` çağırır; başarılı randevuyu `Bekliyor` durumunda açar, kural hatasını açıklar. |
+
+Hayvan adı, yalnızca anahtar sahibinin kayıtları içinde aranır. Başka kullanıcıya ait hayvanlar
+görünmez; hayvan bulunamazsa veya aynı ad birden fazla kayıtta varsa araç açıklayıcı hata döndürür.
+Randevu oluşturma; geçmiş tarih, veterinerin hizmeti vermesi, çalışma saatleri, müsaitlik ve çakışma
+kuralları dahil mevcut randevu servisi kurallarını kullanır.
+
+### MCP Inspector ile deneme
+
+1. Uygulamayı başlatın ve bir `Uye` hesabıyla giriş yapın.
+2. `/Account/Profile` sayfasında MCP erişim anahtarı üretin ve güvenli biçimde kopyalayın.
+3. MCP Inspector'da **Streamable HTTP** taşımasını, `http://localhost:5244/mcp` adresini ve
+   `Authorization: Bearer <anahtar>` özel başlığını ayarlayın.
+4. `tools/list` ile araçları görün; `asi_takvimi` ve `randevu_olustur` araçlarını kendi hayvan
+   kayıtlarınızla deneyin.
+
+Örnek çağrılar (MCP anahtarı ekran görüntülerine dahil edilmemiştir):
+
+![MCP Inspector ile aşı takvimi çağrısı](docs/screenshots/a10-mcp-vaccine-inspector.png)
+
+![MCP Inspector ile başarılı randevu oluşturma çağrısı](docs/screenshots/a10-mcp-appointment-inspector.png)
+
+Anahtarsız veya geçersiz anahtarlı HTTP isteği `401 Unauthorized` döndürür. Anahtarınızı README,
+komut geçmişi veya ekran görüntülerine koymayın.
 
 ## Kurulum ve Çalıştırma
 
-_Yapılacak._
+Gereksinimler: .NET 10 SDK ve SQLite.
+
+```powershell
+dotnet ef database update --project VetKlinik
+dotnet run --project VetKlinik --urls http://localhost:5244
+```
+
+Uygulama ilk çalıştırmada veritabanı migration'larını ve başlangıç Identity rollerini uygular.
+MCP araçlarını denemek için `/Account/Register` üzerinden bir üye hesabı oluşturun; ardından
+evcil hayvan kaydedip `/Account/Profile` üzerinden MCP erişim anahtarı üretin.
+
+Geliştirme/test ortamı için başlangıç admin hesapları (parola: `sau`):
+
+- `b241200060@sakarya.edu.tr`
+- `b241200004@sakarya.edu.tr`
+
+Bu sabit test parolasını yerel geliştirme dışında kullanmayın. MCP araçları evcil hayvan sahibi
+hesabıyla denenmelidir.
