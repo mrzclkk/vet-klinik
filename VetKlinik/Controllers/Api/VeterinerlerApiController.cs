@@ -11,6 +11,22 @@ namespace VetKlinik.Controllers.Api;
 [Route("api/veterinerler")]
 public class VeterinerlerApiController(ApplicationDbContext db, IRandevuService randevuService) : ControllerBase
 {
+    // GET /api/veterinerler
+    [HttpGet]
+    [ProducesResponseType<List<VeterinerDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<List<VeterinerDto>>> Listele()
+    {
+        // Entity yerine yalnızca gereken alanlar döner (DTO)
+        return await db.Veterinerler
+            .OrderBy(v => v.AdSoyad)
+            .Select(v => new VeterinerDto(
+                v.Id,
+                v.AdSoyad,
+                v.Uzmanliklar.OrderBy(u => u.Ad).Select(u => u.Ad).ToList(),
+                v.Hizmetler.OrderBy(h => h.Ad).Select(h => new HizmetOzetDto(h.Id, h.Ad)).ToList()))
+            .ToListAsync();
+    }
+
     // GET /api/veterinerler/uygun?hizmetId=1&tarih=2026-12-14
     [HttpGet("uygun")]
     [Authorize]
@@ -32,3 +48,7 @@ public class VeterinerlerApiController(ApplicationDbContext db, IRandevuService 
         return await randevuService.UygunSaatleriGetirAsync(hizmetId!.Value, tarih.Value);
     }
 }
+
+public record HizmetOzetDto(int Id, string Ad);
+
+public record VeterinerDto(int Id, string AdSoyad, List<string> Uzmanliklar, List<HizmetOzetDto> Hizmetler);
