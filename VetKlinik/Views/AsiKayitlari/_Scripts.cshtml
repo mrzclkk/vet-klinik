@@ -1,0 +1,14 @@
+<partial name="_ValidationScriptsPartial" />
+<script>
+    $.validator.addMethod("sonrakiDozTarihiGecerli", function (deger, oge) {
+        var asiTarihi = $("#YapildigiTarih").val();
+        return this.optional(oge) || !asiTarihi || deger > asiTarihi;
+    }, "Sonraki doz tarihi, aşı tarihinden sonra olmalıdır.");
+
+    $(function () {
+        $("#SonrakiDozTarihi").rules("add", { sonrakiDozTarihiGecerli: true });
+        $("#YapildigiTarih").on("change", function () {
+            $("#SonrakiDozTarihi").valid();
+        });
+    });
+</script>
