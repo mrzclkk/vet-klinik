@@ -9,6 +9,10 @@
     <p class="vk-fiyat mb-3">@Model.Ucret.ToString("C")</p>
     <div class="d-flex flex-wrap gap-2 mt-auto">
         <a asp-controller="Hizmetler" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+        @if (User.Identity?.IsAuthenticated != true || User.IsInRole("Uye"))
+        {
+            <a asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@Model.Id" class="btn btn-sm btn-primary">Randevu al</a>
+        }
         @if (User.IsInRole("Admin"))
         {
             <a asp-controller="Hizmetler" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>

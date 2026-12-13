@@ -12,7 +12,7 @@ namespace VetKlinik.Controllers;
 public class RandevularController(ApplicationDbContext db) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Create()
+    public async Task<IActionResult> Create(int? hizmetId, int? evcilHayvanId)
     {
         var kullaniciId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (kullaniciId is null)
@@ -32,6 +32,10 @@ public class RandevularController(ApplicationDbContext db) : Controller
                 .Select(h => new SelectListItem(h.Ad, h.Id.ToString()))
                 .ToListAsync()
         };
+
+        // Listede olmayan (başkasının hayvanı, silinmiş hizmet) numaralar sessizce yok sayılır
+        model.SeciliHizmetId = model.Hizmetler.Any(h => h.Value == hizmetId?.ToString()) ? hizmetId : null;
+        model.SeciliHayvanId = model.Hayvanlar.Any(h => h.Value == evcilHayvanId?.ToString()) ? evcilHayvanId : null;
 
         return View(model);
     }

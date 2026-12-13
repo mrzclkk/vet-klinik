@@ -60,7 +60,11 @@
                 </p>
             }
             <div class="d-flex flex-wrap gap-3 mt-4">
-                <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-lg btn-primary">Hizmetleri incele</a>
+                @if (User.Identity?.IsAuthenticated != true || User.IsInRole("Uye"))
+                {
+                    <a asp-controller="Randevular" asp-action="Create" class="btn btn-lg btn-primary">Randevu al</a>
+                }
+                <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-lg @(User.IsInRole("Uye") || User.Identity?.IsAuthenticated != true ? "btn-outline-light" : "btn-primary")">Hizmetleri incele</a>
                 <a asp-controller="CalismaSaatleri" asp-action="Index" class="btn btn-lg btn-light">Çalışma saatleri</a>
             </div>
         </div>
