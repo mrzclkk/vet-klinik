@@ -1,0 +1,69 @@
+@{
+    ViewData["Title"] = "Hizmet raporu";
+}
+
+<h1 class="mb-1">Hizmet raporu</h1>
+<p class="text-muted mb-4">Hizmet başına randevu sayısı ve tamamlanan randevulardan elde edilen ciro.</p>
+
+<div id="rapor-hata" class="alert alert-danger d-none"></div>
+
+<div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+    <div class="col"><div class="vk-kart text-center h-100"><div class="vk-fiyat" id="toplam-randevu">–</div><div class="small text-muted">Toplam randevu</div></div></div>
+    <div class="col"><div class="vk-kart text-center h-100"><div class="vk-fiyat" id="toplam-tamamlanan">–</div><div class="small text-muted">Tamamlanan randevu</div></div></div>
+    <div class="col"><div class="vk-kart text-center h-100"><div class="vk-fiyat" id="toplam-ciro">–</div><div class="small text-muted">Toplam ciro</div></div></div>
+</div>
+
+<table class="table" id="rapor-tablo">
+    <thead>
+        <tr>
+            <th>Hizmet</th>
+            <th class="text-end">Randevu</th>
+            <th class="text-end">Tamamlanan</th>
+            <th class="text-end">Ciro</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td colspan="4" class="text-center text-muted">Yükleniyor…</td></tr>
+    </tbody>
+</table>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var para = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
+
+            $.getJSON("/api/raporlar/hizmet-ozeti")
+                .done(function (satirlar) {
+                    var govde = $("#rapor-tablo tbody").empty();
+                    var randevu = 0, tamamlanan = 0, ciro = 0;
+
+                    if (satirlar.length === 0) {
+                        govde.append('<tr><td colspan="4" class="text-center text-muted">Henüz randevu yok.</td></tr>');
+                    }
+
+                    $.each(satirlar, function (_, s) {
+                        randevu += s.randevuSayisi;
+                        tamamlanan += s.tamamlananSayisi;
+                        ciro += s.ciro;
+                        $("<tr>")
+                            .append($("<td>").text(s.hizmetAdi))
+                            .append($('<td class="text-end">').text(s.randevuSayisi))
+                            .append($('<td class="text-end">').text(s.tamamlananSayisi))
+                            .append($('<td class="text-end">').text(para.format(s.ciro)))
+                            .appendTo(govde);
+                    });
+
+                    $("#toplam-randevu").text(randevu);
+                    $("#toplam-tamamlanan").text(tamamlanan);
+                    $("#toplam-ciro").text(para.format(ciro));
+                })
+                .fail(function (xhr) {
+                    var mesaj = xhr.status === 401 || xhr.status === 403
+                        ? "Bu raporu görmek için yönetici olarak giriş yapmalısınız."
+                        : "Rapor yüklenemedi.";
+                    $("#rapor-hata").text(mesaj).removeClass("d-none");
+                    $("#rapor-tablo tbody").empty();
+                });
+        });
+    </script>
+}
