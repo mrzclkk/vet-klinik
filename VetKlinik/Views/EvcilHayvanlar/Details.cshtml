@@ -57,7 +57,8 @@
             </div>
         }
 
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+        <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-primary">Randevu al</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
         <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
         <a asp-action="Index" class="btn btn-link">Listeye dön</a>
     </div>
