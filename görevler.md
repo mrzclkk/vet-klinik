@@ -190,7 +190,7 @@ API entity değil **DTO** döndürür.
   - Yönetim sayfalarına bağlantılar, bekleyen randevu sayısı
   - Bootstrap 5 tema, Türkçe menü (role göre), ana sayfa
 
-- [ ] **M9 · 16 Aralık · Hekim API'si ve ciro raporu**
+- [x] **M9 · 16 Aralık · Hekim API'si ve ciro raporu**
   - `GET /api/veterinerler`, `GET /api/raporlar/hizmet-ozeti` (LINQ `GroupBy`: randevu sayısı ve ciro)
   - Rapor sayfası bu API'yi **jQuery AJAX** ile çağırır
   - SQLite'ta `decimal` toplamayı erkenden deneyin
