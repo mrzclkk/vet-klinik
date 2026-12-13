@@ -3,12 +3,20 @@
     ViewData["Title"] = "Kayıt ol";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-4">Hesap oluştur</h1>
+<div class="vk-giris">
+    <aside class="vk-giris-gorsel" style="background-image: url('@Url.Content("~/images/kedi-ve-kopek.webp")')">
+        <div>
+            <span class="vk-etiket">VetKlinik</span>
+            <h2>Aramıza katılın</h2>
+            <p>Evcil hayvanlarınızı kaydedin, dakikalar içinde randevu alın.</p>
+        </div>
+    </aside>
+    <div class="vk-giris-form">
+        <h1 class="h3 mb-1">Hesap oluştur</h1>
+        <p class="text-muted mb-4">Birkaç bilgi yeterli.</p>
         <form asp-action="Register" method="post">
             <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
 
             <div class="mb-3">
                 <label asp-for="AdSoyad" class="form-label"></label>
@@ -31,8 +39,8 @@
                 <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary">Kayıt ol</button>
-            <a asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="btn btn-link">Zaten hesabım var</a>
+            <button type="submit" class="btn btn-primary w-100 btn-lg">Kayıt ol</button>
+            <p class="text-center text-muted mt-3 mb-0">Zaten hesabınız var mı? <a asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]">Giriş yapın</a></p>
         </form>
     </div>
 </div>
