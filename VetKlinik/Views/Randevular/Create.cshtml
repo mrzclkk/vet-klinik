@@ -30,7 +30,7 @@
                         <option value="">Evcil hayvan seçin</option>
                         @foreach (var hayvan in Model.Hayvanlar)
                         {
-                            <option value="@hayvan.Value">@hayvan.Text</option>
+                            <option value="@hayvan.Value" selected="@(hayvan.Value == Model.SeciliHayvanId?.ToString())">@hayvan.Text</option>
                         }
                     </select>
                 </div>
@@ -40,7 +40,7 @@
                         <option value="">Hizmet seçin</option>
                         @foreach (var hizmet in Model.Hizmetler)
                         {
-                            <option value="@hizmet.Value">@hizmet.Text</option>
+                            <option value="@hizmet.Value" selected="@(hizmet.Value == Model.SeciliHizmetId?.ToString())">@hizmet.Text</option>
                         }
                     </select>
                 </div>
@@ -130,6 +130,10 @@
             }
 
             $hizmet.add($tarih).on("change", saatleriYukle);
+
+            // Hizmet sayfasından gelindiyse uygun saatler hemen yüklensin
+            if ($hizmet.val())
+                saatleriYukle();
 
             $veteriner.on("change", function () {
                 const veterinerId = Number($veteriner.val());

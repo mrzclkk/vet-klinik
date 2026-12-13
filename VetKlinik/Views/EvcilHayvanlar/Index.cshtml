@@ -51,6 +51,7 @@ else
                         <td>@hayvan.DogumTarihi.ToString("d")</td>
                         <td>@hayvan.Kilo.ToString("0.##") kg</td>
                         <td class="text-end text-nowrap">
+                            <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@hayvan.Id" class="btn btn-sm btn-primary">Randevu al</a>
                             <a asp-action="Details" asp-route-id="@hayvan.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
                             <a asp-action="Edit" asp-route-id="@hayvan.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
                             <a asp-action="Delete" asp-route-id="@hayvan.Id" class="btn btn-sm btn-outline-danger">Sil</a>
