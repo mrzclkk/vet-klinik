@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
@@ -16,8 +16,8 @@
         var kapakli = IsSectionDefined("Kapak");
     }
     <header class="@(kapakli ? "vk-ust-kapak" : "sticky-top")">
-        <nav class="navbar navbar-expand-lg vk-navbar py-2" data-bs-theme="@(kapakli ? "dark" : "light")">
-            <div class="container">
+        <nav class="navbar navbar-expand-xl vk-navbar py-2" data-bs-theme="@(kapakli ? "dark" : "light")">
+            <div class="container-xl">
                 <a class="navbar-brand" asp-controller="Home" asp-action="Index">
                     <span class="vk-logo p-1"><partial name="_Pati" /></span>
                     VetKlinik
@@ -27,10 +27,16 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div id="menu" class="collapse navbar-collapse">
-                    <ul class="navbar-nav ms-auto gap-1">
+                    <ul class="navbar-nav ms-auto gap-xl-0">
                         <li class="nav-item">
                             <a class="nav-link @Aktif("Home/Index")" asp-controller="Home" asp-action="Index">Ana sayfa</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated != true || User.IsInRole("Uye"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Aktif("Randevular/")" asp-controller="Randevular" asp-action="Create">Randevu al</a>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link @Aktif("Hizmetler/")" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
                         </li>

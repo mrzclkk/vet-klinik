@@ -90,7 +90,9 @@ main {
 .vk-navbar .nav-link {
     font-weight: 600;
     border-radius: 2rem;
-    padding-inline: .9rem !important;
+    padding-inline: .6rem !important;
+    font-size: .94rem;
+    white-space: nowrap;
 }
 
 .vk-navbar .nav-link:hover, .vk-navbar .nav-link.active {
@@ -120,7 +122,7 @@ main {
     color: #fff;
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
     .vk-ust-kapak .navbar-collapse {
         margin-top: .5rem;
         padding: .5rem;

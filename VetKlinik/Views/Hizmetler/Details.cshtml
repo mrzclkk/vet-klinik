@@ -14,6 +14,10 @@
             <dd class="col-sm-9">@Model.Ucret.ToString("C")</dd>
         </dl>
 
+        @if (User.Identity?.IsAuthenticated != true || User.IsInRole("Uye"))
+        {
+            <a asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@Model.Id" class="btn btn-primary">Randevu al</a>
+        }
         @if (User.IsInRole("Admin"))
         {
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
