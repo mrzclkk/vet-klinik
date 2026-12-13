@@ -1,0 +1,47 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 vk-kart">
+        <h1 class="h3 mb-4">Profilim</h1>
+
+        <dl class="row">
+            <dt class="col-sm-4">Ad soyad</dt>
+            <dd class="col-sm-8">@Model.AdSoyad</dd>
+            <dt class="col-sm-4">E-posta</dt>
+            <dd class="col-sm-8">@Model.Eposta</dd>
+        </dl>
+
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <hr />
+        <h2 class="h5">MCP erişim anahtarı</h2>
+        @if (Model.GeneratedMcpApiKey is not null)
+        {
+            <div class="alert alert-success" role="status">
+                Anahtar oluşturuldu. Bu anahtar yalnızca şimdi gösterilir; güvenli bir yerde saklayın.
+            </div>
+            <label for="mcpApiKey" class="form-label">Erişim anahtarı</label>
+            <input id="mcpApiKey" class="form-control mb-3" value="@Model.GeneratedMcpApiKey"
+                   readonly autocomplete="off" />
+        }
+        else if (Model.HasMcpApiKey)
+        {
+            <div class="alert alert-info">
+                Bir MCP anahtarınız var. Güvenlik nedeniyle mevcut anahtar tekrar görüntülenemez.
+                Yeni anahtar üretmek mevcut anahtarı geçersiz kılar.
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">MCP sunucusuna bağlanmak için bir erişim anahtarı oluşturun.</p>
+        }
+
+        <form asp-action="GenerateMcpApiKey" method="post">
+            <button type="submit" class="btn btn-primary">
+                @(Model.HasMcpApiKey ? "Anahtarı yenile" : "Erişim anahtarı oluştur")
+            </button>
+        </form>
+    </div>
+</div>

@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol.Server;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Security;
 using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,6 +33,24 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
+
+builder.Services
+    .AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpApiKeyAuthenticationHandler>(
+        McpApiKeyAuthenticationHandler.SchemeName, _ => { });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(McpApiKeyAuthenticationHandler.PolicyName, policy =>
+    {
+        policy.AddAuthenticationSchemes(McpApiKeyAuthenticationHandler.SchemeName);
+        policy.RequireAuthenticatedUser();
+    });
+});
+
+builder.Services.AddSingleton<McpApiKeyService>();
+builder.Services.AddMcpServer()
+    .WithHttpTransport();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -86,6 +107,9 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapMcp("/mcp")
+    .RequireAuthorization(McpApiKeyAuthenticationHandler.PolicyName);
 
 using (var scope = app.Services.CreateScope())
 {
