@@ -201,18 +201,18 @@ API entity değil **DTO** döndürür.
 
 ## Agah: Hayvan sahibi tarafı
 
-- [ ] **A1 · 8 Aralık · Identity, roller, admin hesabı**
+- [x] **A1 · 8 Aralık · Identity, roller, admin hesabı**
   - Önce [Kurulum](#kurulum)
   - `Program.cs`'e Identity (`ApplicationUser`, `IdentityRole`, EF deposu)
   - `sau` parolası kabul edilsin diye parola kuralları gevşetilir
   - Başlangıçta 3 rol ve 2 admin hesabı oluşturulur (seed)
 
-- [ ] **A2 · 9 Aralık · Kayıt, giriş, çıkış**
+- [x] **A2 · 9 Aralık · Kayıt, giriş, çıkış**
   - `AccountController` (`UserManager`, `SignInManager`), kendi view'larımız
   - Kayıt olan `Uye` rolünü alır
   - Menüde giriş/çıkış, "erişim reddedildi" sayfası
 
-- [ ] **A3 · 10 Aralık · Evcil hayvan CRUD**
+- [x] **A3 · 10 Aralık · Evcil hayvan CRUD**
   - Bir üye birden fazla hayvan kaydedebilir
   - Ad, tür, ırk, doğum tarihi, kilo
   - Doğrulama: doğum tarihi gelecekte olamaz, kilo 0'dan büyük
@@ -223,24 +223,24 @@ API entity değil **DTO** döndürür.
   - Başkasının hayvanına `id` ile gidilince 404
   - Bitti: iki ayrı üye hesabıyla denendi
 
-- [ ] **A5 · 12 Aralık · Aşı kaydı CRUD**
+- [x] **A5 · 12 Aralık · Aşı kaydı CRUD**
   - Aşı adı, yapıldığı tarih, sonraki doz tarihi
   - Üye kendi hayvanı için; `Admin` ve `Veteriner` hepsi için
   - Doğrulama: sonraki doz, yapıldığı tarihten sonra
 
-- [ ] **A6 · 13 Aralık · Aşı API'si**
+- [x] **A6 · 13 Aralık · Aşı API'si**
   - `GET /api/hayvanlar/{id}/asilar`: geçmiş ve yaklaşan aşılar (LINQ, DTO)
 
-- [ ] **A7 · 14 Aralık · Randevu alma**
+- [x] **A7 · 14 Aralık · Randevu alma**
   - Hayvan, hizmet, tarih seçilir; uygun hekim ve saatler **jQuery AJAX** ile `/api/veterinerler/uygun` adresinden gelir
   - Kayıt `IRandevuService` ile `Bekliyor` olarak oluşur; uygun değilse neden gösterilir
   - `POST /api/randevular` (başarıda 201)
 
-- [ ] **A8 · 15 Aralık · Randevularım**
+- [x] **A8 · 15 Aralık · Randevularım**
   - Listele, detay (muayene notu görünür), düzenle (yalnızca `Bekliyor`), iptal
   - Yalnızca kendi randevuları
 
-- [ ] **A9 · 16 Aralık · MCP kurulumu ve yetkilendirme**
+- [x] **A9 · 16 Aralık · MCP kurulumu ve yetkilendirme**
   - `ModelContextProtocol.AspNetCore` paketi, `/mcp` ucu
   - Kullanıcıya özel erişim anahtarı (profil sayfasından üretilir, veritabanında hash'i tutulur)
   - Anahtarsız istek reddedilir; MCP Inspector ile denenir
