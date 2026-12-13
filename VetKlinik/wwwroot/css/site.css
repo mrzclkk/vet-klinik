@@ -599,3 +599,36 @@ a:has(> .vk-hizmet) {
     .btn, .vk-kart { transition: none; }
     .btn:hover, .vk-hizmet:hover { transform: none; }
 }
+
+/* Açılır menüler (Klinik, Hesabım) */
+.vk-navbar .dropdown-menu {
+    border: 1px solid rgba(20, 69, 42, .12);
+    border-radius: 1rem;
+    padding: .4rem;
+    --bs-dropdown-bg: #fff;
+    background: #fff;
+    box-shadow: 0 14px 34px rgba(20, 69, 42, .18);
+}
+
+.vk-navbar .dropdown-item {
+    border-radius: .6rem;
+    padding: .45rem .8rem;
+    font-weight: 600;
+    font-size: .94rem;
+    color: var(--vk-koyu);
+}
+
+.vk-navbar .dropdown-item:hover, .vk-navbar .dropdown-item.active, .vk-navbar .dropdown-item:focus {
+    background: var(--vk-acik);
+    color: var(--vk-koyu);
+}
+
+.vk-navbar .dropdown-toggle::after {
+    vertical-align: .15em;
+}
+
+@media (min-width: 1200px) {
+    .vk-navbar .dropdown-menu {
+        margin-top: .5rem;
+    }
+}

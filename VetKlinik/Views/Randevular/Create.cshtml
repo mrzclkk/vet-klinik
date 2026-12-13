@@ -117,7 +117,6 @@
                             $veteriner.append($("<option>").val(id).text(ad));
                         });
                         $veteriner.prop("disabled", false);
-                        $mesaj.addClass("d-none");
                     })
                     .fail(function (xhr, durum) {
                         if (mevcutArama !== aramaNo || durum === "abort")
@@ -168,15 +167,15 @@
                         baslangic: $baslangic.val()
                     })
                 })
-                    .done(function (sonuc) {
-                    $mesaj.removeClass("d-none alert-warning alert-danger")
-                        .addClass("alert alert-success")
-                        .empty()
-                        .append(document.createTextNode("Randevu talebiniz oluşturuldu. "));
-                    $("<a>")
-                        .attr("href", '@Url.Action("Index", "Randevular")')
-                        .text("Randevularım")
-                        .appendTo($mesaj);
+                    .done(function () {
+                        $mesaj.removeClass("d-none alert-warning alert-danger")
+                            .addClass("alert alert-success")
+                            .empty()
+                            .append(document.createTextNode("Randevu talebiniz oluşturuldu. "));
+                        $("<a>")
+                            .attr("href", '@Url.Action("Index", "Randevular")')
+                            .text("Randevularım")
+                            .appendTo($mesaj);
                         saatleriYukle();
                     })
                     .fail(function (xhr) {
