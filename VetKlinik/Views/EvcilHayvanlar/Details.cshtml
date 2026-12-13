@@ -57,6 +57,47 @@
             </div>
         }
 
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">Randevu geçmişi</h2>
+            <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@Model.Id"
+               class="btn btn-sm btn-outline-primary">Randevu al</a>
+        </div>
+        @if (Model.Randevular.Count == 0)
+        {
+            <p class="text-muted">Henüz randevu geçmişi bulunmuyor.</p>
+        }
+        else
+        {
+            <div class="table-responsive mb-3">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>Tarih ve saat</th>
+                            <th>Hizmet</th>
+                            <th>Veteriner</th>
+                            <th>Durum</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var randevu in Model.Randevular.OrderByDescending(r => r.Baslangic))
+                        {
+                            <tr>
+                                <td>@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@randevu.Hizmet?.Ad</td>
+                                <td>@randevu.Veteriner?.AdSoyad</td>
+                                <td><partial name="_RandevuDurumu" model="randevu.Durum" /></td>
+                                <td class="text-end">
+                                    <a asp-controller="Randevular" asp-action="Details" asp-route-id="@randevu.Id"
+                                       class="btn btn-sm btn-outline-secondary">Ayrıntı</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
         <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-primary">Randevu al</a>
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
         <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>

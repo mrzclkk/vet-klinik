@@ -1,0 +1,159 @@
+@model RandevuDuzenleViewModel
+@{
+    ViewData["Title"] = "Randevuyu düzenle";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var ilkTarih = DateOnly.FromDateTime(Model.Baslangic?.Date ?? DateTime.Today);
+    if (ilkTarih < bugun)
+    {
+        ilkTarih = bugun;
+    }
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 vk-kart">
+        <h1 class="h3 mb-3">Randevuyu düzenle</h1>
+        <p class="text-muted">@Model.HayvanAdi · @Model.HizmetAdi · mevcut: @Model.MevcutBaslangic.ToString("dd.MM.yyyy HH:mm") (@Model.MevcutVeterinerAdi)</p>
+
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" id="randevuDuzenleForm"
+              data-hizmet-id="@Model.HizmetId"
+              data-mevcut-veteriner-id="@Model.MevcutVeterinerId"
+              data-mevcut-veteriner-adi="@Model.MevcutVeterinerAdi"
+              data-mevcut-baslangic="@Model.MevcutBaslangic.ToString("yyyy-MM-dd'T'HH:mm:ss")">
+            <input asp-for="Id" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label for="tarih" class="form-label">Yeni tarih</label>
+                <input id="tarih" type="date" class="form-control" min="@bugun.ToString("yyyy-MM-dd")"
+                       value="@ilkTarih.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="mb-3">
+                <label asp-for="VeterinerId" class="form-label"></label>
+                <select asp-for="VeterinerId" class="form-select" data-secili="@Model.VeterinerId" required>
+                    <option value="">Uygun veteriner seçin</option>
+                </select>
+                <span asp-validation-for="VeterinerId" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Baslangic" class="form-label"></label>
+                <select asp-for="Baslangic" class="form-select" required>
+                    <option value="">Uygun saat seçin</option>
+                </select>
+                <span asp-validation-for="Baslangic" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Değişiklikleri kaydet</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () {
+            const $form = $("#randevuDuzenleForm");
+            const $tarih = $("#tarih");
+            const $veteriner = $("#VeterinerId");
+            const $baslangic = $("#Baslangic");
+            const hizmetId = $form.data("hizmet-id");
+            const mevcutVeterinerId = Number($form.data("mevcut-veteriner-id"));
+            const mevcutBaslangic = String($form.data("mevcut-baslangic"));
+            let uygunSaatler = [];
+            let aramaNo = 0;
+
+            function hataGoster(metin) {
+                let $hata = $("#uygunSaatHatasi");
+                if (!$hata.length) {
+                    $hata = $('<div id="uygunSaatHatasi" class="alert alert-warning" role="status"></div>');
+                    $tarih.closest(".mb-3").after($hata);
+                }
+                $hata.text(metin).removeClass("d-none");
+            }
+
+            function saatleriYukle() {
+                const mevcutArama = ++aramaNo;
+                const tarih = $tarih.val();
+                uygunSaatler = [];
+                $("#uygunSaatHatasi").addClass("d-none");
+                $veteriner.empty().append($("<option>").val("").text("Uygun veteriner seçin")).prop("disabled", true);
+                $baslangic.empty().append($("<option>").val("").text("Uygun saat seçin")).prop("disabled", true);
+
+                if (!tarih)
+                    return;
+
+                $.getJSON("/api/veterinerler/uygun", { hizmetId: hizmetId, tarih: tarih })
+                    .done(function (sonuc) {
+                        if (mevcutArama !== aramaNo)
+                            return;
+
+                        uygunSaatler = sonuc;
+                        if (mevcutBaslangic.substring(0, 10) === tarih
+                            && !uygunSaatler.some(function (saat) {
+                                return saat.veterinerId === mevcutVeterinerId
+                                    && saat.baslangic.substring(0, 16) === mevcutBaslangic.substring(0, 16);
+                            })) {
+                            uygunSaatler.push({
+                                veterinerId: mevcutVeterinerId,
+                                veterinerAdi: $form.data("mevcut-veteriner-adi"),
+                                baslangic: mevcutBaslangic
+                            });
+                        }
+
+                        const veterinerler = new Map();
+                        uygunSaatler.forEach(function (saat) {
+                            veterinerler.set(saat.veterinerId, saat.veterinerAdi);
+                        });
+
+                        if (veterinerler.size === 0) {
+                            hataGoster("Seçilen hizmet ve tarih için uygun saat bulunamadı.");
+                            return;
+                        }
+
+                        veterinerler.forEach(function (ad, id) {
+                            $veteriner.append($("<option>").val(id).text(ad));
+                        });
+                        $veteriner.prop("disabled", false);
+
+                        const seciliVeteriner = Number($veteriner.attr("data-secili")) || mevcutVeterinerId;
+                        $veteriner.val(String(seciliVeteriner));
+                        saatleriGoster(seciliVeteriner);
+                        $veteriner.removeAttr("data-secili");
+                    })
+                    .fail(function (xhr) {
+                        if (mevcutArama !== aramaNo)
+                            return;
+
+                        hataGoster(xhr.responseJSON?.detail || "Uygun saatler alınamadı. Lütfen tekrar deneyin.");
+                    });
+            }
+
+            function saatleriGoster(veterinerId) {
+                $baslangic.empty().append($("<option>").val("").text("Uygun saat seçin"));
+                const veterinerSaatleri = uygunSaatler.filter(function (saat) {
+                    return saat.veterinerId === Number(veterinerId);
+                });
+
+                veterinerSaatleri.forEach(function (saat) {
+                    const zaman = saat.baslangic.split("T")[1].slice(0, 5);
+                    $baslangic.append($("<option>").val(saat.baslangic).text(zaman));
+                });
+
+                if ($tarih.val() === mevcutBaslangic.substring(0, 10)
+                    && Number(veterinerId) === mevcutVeterinerId) {
+                    $baslangic.val(mevcutBaslangic);
+                }
+                $baslangic.prop("disabled", !veterinerId);
+            }
+
+            $veteriner.on("change", function () {
+                saatleriGoster($veteriner.val());
+            });
+            $tarih.on("change", function () {
+                $veteriner.attr("data-secili", $veteriner.val());
+                saatleriYukle();
+            });
+
+            saatleriYukle();
+        });
+    </script>
+}

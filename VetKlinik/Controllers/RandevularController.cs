@@ -5,12 +5,30 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 namespace VetKlinik.Controllers;
 
 [Authorize(Roles = Roller.Uye)]
-public class RandevularController(ApplicationDbContext db) : Controller
+public class RandevularController(ApplicationDbContext db, IRandevuService randevuService) : Controller
 {
+    public async Task<IActionResult> Index()
+    {
+        var randevular = await KullanicininRandevulari()
+            .AsNoTracking()
+            .OrderByDescending(r => r.Baslangic)
+            .ToListAsync();
+        return View(randevular);
+    }
+
+    public async Task<IActionResult> Details(int id)
+    {
+        var randevu = await KullanicininRandevulari()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(r => r.Id == id);
+        return randevu is null ? NotFound() : View(randevu);
+    }
+
     [HttpGet]
     public async Task<IActionResult> Create(int? hizmetId, int? evcilHayvanId)
     {
@@ -38,5 +56,103 @@ public class RandevularController(ApplicationDbContext db) : Controller
         model.SeciliHayvanId = model.Hayvanlar.Any(h => h.Value == evcilHayvanId?.ToString()) ? evcilHayvanId : null;
 
         return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var randevu = await KullanicininRandevulari()
+            .FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu is null)
+            return NotFound();
+
+        if (randevu.Durum != RandevuDurumu.Bekliyor)
+            return UyariyaYonlendir(id, "Yalnızca bekleyen randevu düzenlenebilir.");
+
+        return View(DuzenlemeFormu(randevu));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(
+        int id, [Bind("Id,VeterinerId,Baslangic")] RandevuDuzenleViewModel form)
+    {
+        if (id != form.Id)
+            return NotFound();
+
+        var randevu = await KullanicininRandevulari()
+            .FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu is null)
+            return NotFound();
+
+        if (randevu.Durum != RandevuDurumu.Bekliyor)
+            return UyariyaYonlendir(id, "Yalnızca bekleyen randevu düzenlenebilir.");
+
+        if (!ModelState.IsValid)
+            return View(DuzenlemeFormu(randevu, form.VeterinerId, form.Baslangic));
+
+        var kullaniciId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (kullaniciId is null)
+            return Challenge();
+
+        var sonuc = await randevuService.GuncelleAsync(
+            id, form.VeterinerId!.Value, form.Baslangic!.Value, kullaniciId);
+        if (!sonuc.Basarili)
+        {
+            ModelState.AddModelError("", sonuc.Hata ?? "Randevu güncellenemedi.");
+            return View(DuzenlemeFormu(randevu, form.VeterinerId, form.Baslangic));
+        }
+
+        TempData["Mesaj"] = "Randevunuz güncellendi.";
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> IptalEt(int id)
+    {
+        var randevu = await KullanicininRandevulari()
+            .FirstOrDefaultAsync(r => r.Id == id);
+        if (randevu is null)
+            return NotFound();
+
+        if (randevu.Durum != RandevuDurumu.Bekliyor)
+            return UyariyaYonlendir(id, "Yalnızca bekleyen randevu iptal edilebilir.");
+
+        randevu.Durum = RandevuDurumu.Iptal;
+        await db.SaveChangesAsync();
+        TempData["Mesaj"] = "Randevunuz iptal edildi.";
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    private IQueryable<Randevu> KullanicininRandevulari()
+    {
+        var kullaniciId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return db.Randevular
+            .Include(r => r.EvcilHayvan)
+            .Include(r => r.Veteriner)
+            .Include(r => r.Hizmet)
+            .Where(r => r.EvcilHayvan!.SahipId == kullaniciId);
+    }
+
+    private static RandevuDuzenleViewModel DuzenlemeFormu(
+        Randevu randevu, int? seciliVeterinerId = null, DateTime? seciliBaslangic = null) =>
+        new()
+        {
+            Id = randevu.Id,
+            HizmetId = randevu.HizmetId,
+            HizmetAdi = randevu.Hizmet?.Ad ?? "",
+            HayvanAdi = randevu.EvcilHayvan?.Ad ?? "",
+            MevcutVeterinerId = randevu.VeterinerId,
+            MevcutVeterinerAdi = randevu.Veteriner?.AdSoyad ?? "",
+            MevcutBaslangic = randevu.Baslangic,
+            VeterinerId = seciliVeterinerId ?? randevu.VeterinerId,
+            Baslangic = seciliBaslangic ?? randevu.Baslangic
+        };
+
+    private IActionResult UyariyaYonlendir(int id, string uyari)
+    {
+        TempData["Uyari"] = uyari;
+        return RedirectToAction(nameof(Details), new { id });
     }
 }
