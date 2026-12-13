@@ -4,13 +4,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Security;
 
 namespace VetKlinik.Controllers;
 
 public class AccountController(
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
-    ApplicationDbContext dbContext) : Controller
+    ApplicationDbContext dbContext,
+    McpApiKeyService mcpApiKeyService) : Controller
 {
     [AllowAnonymous]
     [HttpGet]
@@ -109,6 +111,42 @@ public class AccountController(
     {
         await signInManager.SignOutAsync();
         return RedirectToAction("Index", "Home");
+    }
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Profile()
+    {
+        Response.Headers.CacheControl = "no-store";
+        var user = await userManager.GetUserAsync(User);
+        return user is null
+            ? Challenge()
+            : View(new ProfileViewModel(user.AdSoyad, user.Email ?? "", user.McpApiKeyHash is not null));
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GenerateMcpApiKey()
+    {
+        Response.Headers.CacheControl = "no-store";
+        var user = await userManager.GetUserAsync(User);
+        if (user is null)
+            return Challenge();
+
+        var hadMcpApiKey = user.McpApiKeyHash is not null;
+        var apiKey = mcpApiKeyService.Generate();
+        user.McpApiKeyHash = mcpApiKeyService.Hash(apiKey);
+        var result = await userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            KimlikHatalariniEkle(result);
+            return View("Profile", new ProfileViewModel(
+                user.AdSoyad, user.Email ?? "", hadMcpApiKey));
+        }
+
+        return View("Profile", new ProfileViewModel(
+            user.AdSoyad, user.Email ?? "", hasMcpApiKey: true, generatedMcpApiKey: apiKey));
     }
 
     [AllowAnonymous]

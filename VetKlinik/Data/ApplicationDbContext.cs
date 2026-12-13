@@ -21,6 +21,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         // Identity tablolarının ayarları için gerekli
         base.OnModelCreating(builder);
 
+        builder.Entity<ApplicationUser>()
+            .HasIndex(user => user.McpApiKeyHash)
+            .IsUnique();
+
         // Başlangıç verisi
         builder.Entity<Hizmet>().HasData(
             new Hizmet { Id = 1, Ad = "Muayene", SureDakika = 30, Ucret = 500 },

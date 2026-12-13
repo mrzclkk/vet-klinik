@@ -204,6 +204,9 @@ namespace VetKlinik.Migrations
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("McpApiKeyHash")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
                         .HasColumnType("TEXT");
@@ -233,6 +236,9 @@ namespace VetKlinik.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("McpApiKeyHash")
+                        .IsUnique();
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
@@ -251,6 +257,7 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("AsiAdi")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("EvcilHayvanId")
@@ -300,6 +307,7 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("Ad")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly>("DogumTarihi")
@@ -310,6 +318,7 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("Irk")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("Kilo")
@@ -321,6 +330,7 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("Tur")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
