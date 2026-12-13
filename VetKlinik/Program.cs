@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Server;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Models;
 using VetKlinik.Security;
 using VetKlinik.Services;
@@ -49,8 +50,10 @@ builder.Services.AddAuthorization(options =>
 });
 
 builder.Services.AddSingleton<McpApiKeyService>();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddMcpServer()
-    .WithHttpTransport();
+    .WithHttpTransport()
+    .WithTools<HayvanSahibiTools>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
