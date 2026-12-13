@@ -23,6 +23,8 @@ public class EvcilHayvanlarController(ApplicationDbContext db) : Controller
     {
         var hayvan = await SahibinHayvanlari()
             .Include(h => h.AsiKayitlari)
+            .Include(h => h.Randevular).ThenInclude(r => r.Veteriner)
+            .Include(h => h.Randevular).ThenInclude(r => r.Hizmet)
             .AsNoTracking()
             .FirstOrDefaultAsync(h => h.Id == id);
         return hayvan is null ? NotFound() : View(hayvan);

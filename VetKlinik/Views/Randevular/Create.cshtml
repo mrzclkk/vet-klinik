@@ -88,7 +88,6 @@
             function saatleriYukle() {
                 const mevcutArama = ++aramaNo;
                 uygunSaatler = [];
-                $mesaj.addClass("d-none");
                 $veteriner.empty().append($("<option>").val("").text("Veteriner seçin")).prop("disabled", true);
                 $baslangic.empty().append($("<option>").val("").text("Önce veteriner seçin")).prop("disabled", true);
 
@@ -129,7 +128,10 @@
                     });
             }
 
-            $hizmet.add($tarih).on("change", saatleriYukle);
+            $hizmet.add($tarih).on("change", function () {
+                $mesaj.addClass("d-none");
+                saatleriYukle();
+            });
 
             // Hizmet sayfasından gelindiyse uygun saatler hemen yüklensin
             if ($hizmet.val())
@@ -167,7 +169,14 @@
                     })
                 })
                     .done(function (sonuc) {
-                        mesajGoster("alert-success", "Randevu talebiniz oluşturuldu. Kayıt no: " + sonuc.randevuId);
+                    $mesaj.removeClass("d-none alert-warning alert-danger")
+                        .addClass("alert alert-success")
+                        .empty()
+                        .append(document.createTextNode("Randevu talebiniz oluşturuldu. "));
+                    $("<a>")
+                        .attr("href", '@Url.Action("Index", "Randevular")')
+                        .text("Randevularım")
+                        .appendTo($mesaj);
                         saatleriYukle();
                     })
                     .fail(function (xhr) {
