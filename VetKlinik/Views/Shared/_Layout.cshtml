@@ -37,6 +37,12 @@
                                 <a class="nav-link @Aktif("Randevular/")" asp-controller="Randevular" asp-action="Create">Randevu al</a>
                             </li>
                         }
+                        @if (User.IsInRole("Uye"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Aktif("Randevular/Index")" asp-controller="Randevular" asp-action="Index">Randevularım</a>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link @Aktif("Hizmetler/")" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
                         </li>
