@@ -46,6 +46,12 @@
                                 <a class="nav-link @Aktif("EvcilHayvanlar/")" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil hayvanlarım</a>
                             </li>
                         }
+                        @if (User.IsInRole("Uye") || User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Aktif("AsiKayitlari/")" asp-controller="AsiKayitlari" asp-action="Index">Aşı kayıtları</a>
+                            </li>
+                        }
                         @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
                         {
                             <li class="nav-item">
