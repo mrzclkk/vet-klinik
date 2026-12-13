@@ -150,7 +150,7 @@ API entity değil **DTO** döndürür.
 
 ## Melik: Klinik tarafı
 
-- [ ] **M1 · 8 Aralık · Veri modeli ve ilk migration** _(EF Core paketleri ve `Hizmet` hazır)_
+- [x] **M1 · 8 Aralık · Veri modeli ve ilk migration** _(EF Core paketleri ve `Hizmet` hazır)_
   - Yukarıdaki tüm sınıflar `Models/` altında
   - `Microsoft.AspNetCore.Identity.EntityFrameworkCore` paketi, `Data/ApplicationDbContext : IdentityDbContext<ApplicationUser>`
   - `appsettings.json`'a `Data Source=vetklinik.db`, `Program.cs`'e `AddDbContext`
@@ -158,12 +158,12 @@ API entity değil **DTO** döndürür.
   - İlk migration ve `database update`
   - Bitti: tablolar oluştu, `main`'de (Agah bunu bekliyor)
 
-- [ ] **M2 · 9 Aralık · Hizmet CRUD**
+- [x] **M2 · 9 Aralık · Hizmet CRUD**
   - Listele, ekle, düzenle, detay, sil; değiştirme yalnızca `Admin`
   - Doğrulama: ad zorunlu, süre 5–480 dakika, ücret 0 veya üzeri
   - Başlangıç verisi: muayene, aşı, kısırlaştırma, diş temizliği, tıraş ve bakım
 
-- [ ] **M3 · 10 Aralık · Klinik çalışma saatleri**
+- [x] **M3 · 10 Aralık · Klinik çalışma saatleri**
   - Gün, açılış, kapanış (`Admin`)
   - Doğrulama: kapanış açılıştan sonra, bir güne tek kayıt
 
@@ -172,21 +172,21 @@ API entity değil **DTO** döndürür.
   - Veteriner eklenince giriş hesabı açılır ve `Veteriner` rolü verilir
   - Randevusu olan hekim silinemez, uyarı gösterilir
 
-- [ ] **M5 · 12 Aralık · Müsaitlik saatleri**
+- [x] **M5 · 12 Aralık · Müsaitlik saatleri**
   - Hekim başına gün, başlangıç, bitiş
   - Doğrulama: klinik saatleri içinde, aynı gün aralıklar çakışmaz
 
-- [ ] **M6 · 13 Aralık · Randevu servisi ve uygun saat API'si**
+- [x] **M6 · 13 Aralık · Randevu servisi ve uygun saat API'si**
   - `IRandevuService`, `RandevuService` ve yukarıdaki 6 kural
   - `GET /api/veterinerler/uygun`
   - Bitti: çakışan, mesai dışı ve geçmiş tarihli denemeler reddediliyor
 
-- [ ] **M7 · 14 Aralık · Onay/red ve muayene notu**
+- [x] **M7 · 14 Aralık · Onay/red ve muayene notu**
   - `Admin` tüm randevuları, `Veteriner` **yalnızca kendi** randevularını görür
   - `Bekliyor` → `Onaylandi` / `Reddedildi`; `Onaylandi` → `Tamamlandi` ve muayene notu
   - `Admin` randevu silebilir
 
-- [ ] **M8 · 15 Aralık · Admin paneli ve tema**
+- [x] **M8 · 15 Aralık · Admin paneli ve tema**
   - Yönetim sayfalarına bağlantılar, bekleyen randevu sayısı
   - Bootstrap 5 tema, Türkçe menü (role göre), ana sayfa
 
