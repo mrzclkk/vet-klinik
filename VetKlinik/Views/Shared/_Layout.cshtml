@@ -11,7 +11,7 @@
 <body>
     @{
         var sayfa = ViewContext.RouteData.Values["controller"] + "/" + ViewContext.RouteData.Values["action"];
-        string Aktif(string onEk) => sayfa.StartsWith(onEk) ? "active" : "";
+        string Aktif(params string[] onEkler) => onEkler.Any(sayfa.StartsWith) ? "active" : "";
         // Kapak fotoğrafı olan sayfada menü fotoğrafın üzerinde şeffaf durur
         var kapakli = IsSectionDefined("Kapak");
     }
@@ -34,24 +34,15 @@
                         @if (User.Identity?.IsAuthenticated != true || User.IsInRole("Uye"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link @Aktif("Randevular/")" asp-controller="Randevular" asp-action="Create">Randevu al</a>
+                                <a class="nav-link @Aktif("Randevular/Create")" asp-controller="Randevular" asp-action="Create">Randevu al</a>
                             </li>
                         }
                         @if (User.IsInRole("Uye"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link @Aktif("Randevular/Index")" asp-controller="Randevular" asp-action="Index">Randevularım</a>
+                                <a class="nav-link @(sayfa.StartsWith("Randevular/") && sayfa != "Randevular/Create" ? "active" : "")" asp-controller="Randevular" asp-action="Index">Randevularım</a>
                             </li>
                         }
-                        <li class="nav-item">
-                            <a class="nav-link @Aktif("Hizmetler/")" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @Aktif("Veterinerler/")" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @Aktif("CalismaSaatleri/")" asp-controller="CalismaSaatleri" asp-action="Index">Çalışma saatleri</a>
-                        </li>
                         @if (User.IsInRole("Uye"))
                         {
                             <li class="nav-item">
@@ -76,21 +67,32 @@
                                 <a class="nav-link @Aktif("Admin/")" asp-controller="Admin" asp-action="Index">Yönetim</a>
                             </li>
                         }
-                        <li class="nav-item">
-                            <a class="nav-link @Aktif("Home/Hakkimizda")" asp-controller="Home" asp-action="Hakkimizda">Hakkımızda</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @Aktif("Home/Iletisim")" asp-controller="Home" asp-action="Iletisim">İletişim</a>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle @Aktif("Hizmetler/", "Veterinerler/", "CalismaSaatleri/", "Home/Hakkimizda", "Home/Iletisim")" href="#" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">Klinik</a>
+                            <ul class="dropdown-menu dropdown-menu-end" data-bs-theme="light">
+                                <li><a class="dropdown-item @Aktif("Hizmetler/")" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
+                                <li><a class="dropdown-item @Aktif("Veterinerler/")" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a></li>
+                                <li><a class="dropdown-item @Aktif("CalismaSaatleri/")" asp-controller="CalismaSaatleri" asp-action="Index">Çalışma saatleri</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item @Aktif("Home/Hakkimizda")" asp-controller="Home" asp-action="Hakkimizda">Hakkımızda</a></li>
+                                <li><a class="dropdown-item @Aktif("Home/Iletisim")" asp-controller="Home" asp-action="Iletisim">İletişim</a></li>
+                            </ul>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link @Aktif("Account/Profile")" asp-controller="Account" asp-action="Profile">Profilim</a>
-                            </li>
-                            <li class="nav-item">
-                                <form asp-controller="Account" asp-action="Logout" method="post">
-                                    <button type="submit" class="nav-link border-0 bg-transparent">Çıkış yap</button>
-                                </form>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @Aktif("Account/Profile")" href="#" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">Hesabım</a>
+                                <ul class="dropdown-menu dropdown-menu-end" data-bs-theme="light">
+                                    <li><a class="dropdown-item @Aktif("Account/Profile")" asp-controller="Account" asp-action="Profile">Profilim</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item">Çıkış yap</button>
+                                        </form>
+                                    </li>
+                                </ul>
                             </li>
                         }
                         else
