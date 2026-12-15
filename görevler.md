@@ -218,7 +218,7 @@ API entity değil **DTO** döndürür.
   - Doğrulama: doğum tarihi gelecekte olamaz, kilo 0'dan büyük
   - Fotoğraf yükleme isteğe bağlı, en sona bırakın
 
-- [ ] **A4 · 11 Aralık · Sahiplik kontrolü**
+- [x] **A4 · 11 Aralık · Sahiplik kontrolü**
   - Her sorgu giriş yapan kullanıcıya göre süzülür
   - Başkasının hayvanına `id` ile gidilince 404
   - Bitti: iki ayrı üye hesabıyla denendi
@@ -246,7 +246,7 @@ API entity değil **DTO** döndürür.
   - Anahtarsız istek reddedilir; MCP Inspector ile denenir
   - Yeni migration gerekir: önce Melik'e haber ver
 
-- [ ] **A10 · 17 Aralık · MCP araçları ve rapor**
+- [x] **A10 · 17 Aralık · MCP araçları ve rapor**
   - `asi_takvimi` ve `randevu_olustur` (yalnızca o kullanıcının verisi)
   - README: MCP araçları ve istemciden çağrı ekran görüntüsü, kurulum, test hesapları, kendi ekran görüntüleri
 
