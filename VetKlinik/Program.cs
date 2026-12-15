@@ -53,7 +53,8 @@ builder.Services.AddSingleton<McpApiKeyService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMcpServer()
     .WithHttpTransport()
-    .WithTools<HayvanSahibiTools>();
+    .WithTools<HayvanSahibiTools>()
+    .WithTools<KlinikTools>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
