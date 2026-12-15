@@ -290,6 +290,28 @@ anahtarın SHA-256 özeti tutulur. Yenileme, önceki anahtarı hemen geçersiz k
 |---|---|---|
 | `asi_takvimi` | `hayvanAdi` | Yalnızca anahtar sahibinin aynı adlı hayvanına ait geçmiş ve yaklaşan aşıları döndürür. |
 | `randevu_olustur` | `hayvanAdi`, `hizmetId`, `veterinerId`, `tarihSaat` | Yalnızca anahtar sahibinin hayvanı için `IRandevuService.OlusturAsync` çağırır; başarılı randevuyu `Bekliyor` durumunda açar, kural hatasını açıklar. |
+| `hizmetleri_listele` | — | Kliniğin hizmetlerini `id`, `ad`, `sureDakika` ve `ucret` ile listeler (salt okunur). Asistan `hizmetId` değerini buradan öğrenir. |
+| `uygun_saatler` | `hizmetId`, `tarih` (`yyyy-AA-gg`) | Hizmeti veren hekimlerin o gün için uygun başlangıç saatlerini 15 dakikalık adımlarla döndürür (salt okunur). `IRandevuService.UygunSaatleriGetirAsync` çağırır; yani `GET /api/veterinerler/uygun` ile aynı sonucu verir. Geçmiş tarih veya olmayan hizmet için açıklayıcı hata döner. |
+
+Klinik araçları ortak bir klinik bilgisini okur; hayvan sahibine özel veri döndürmez. Yine de `/mcp` ucuna
+erişim için geçerli bir MCP anahtarı gerekir. Araçlar [VetKlinik/Mcp/KlinikTools.cs](VetKlinik/Mcp/KlinikTools.cs)
+ve [VetKlinik/Mcp/HayvanSahibiTools.cs](VetKlinik/Mcp/HayvanSahibiTools.cs) dosyalarındadır.
+
+Örnek `uygun_saatler` çağrısı (JSON-RPC):
+
+```json
+{ "jsonrpc": "2.0", "id": 4, "method": "tools/call",
+  "params": { "name": "uygun_saatler", "arguments": { "hizmetId": 1, "tarih": "2026-12-17" } } }
+```
+
+Örnek sonuç:
+
+```json
+[
+  { "veterinerId": 5, "veterinerAdi": "Dr. Test", "baslangic": "2026-12-17T09:00:00" },
+  { "veterinerId": 5, "veterinerAdi": "Dr. Test", "baslangic": "2026-12-17T09:15:00" }
+]
+```
 
 Hayvan adı, yalnızca anahtar sahibinin kayıtları içinde aranır. Başka kullanıcıya ait hayvanlar
 görünmez; hayvan bulunamazsa veya aynı ad birden fazla kayıtta varsa araç açıklayıcı hata döndürür.
@@ -302,8 +324,8 @@ kuralları dahil mevcut randevu servisi kurallarını kullanır.
 2. `/Account/Profile` sayfasında MCP erişim anahtarı üretin ve güvenli biçimde kopyalayın.
 3. MCP Inspector'da **Streamable HTTP** taşımasını, `http://localhost:5244/mcp` adresini ve
    `Authorization: Bearer <anahtar>` özel başlığını ayarlayın.
-4. `tools/list` ile araçları görün; `asi_takvimi` ve `randevu_olustur` araçlarını kendi hayvan
-   kayıtlarınızla deneyin.
+4. `tools/list` ile dört aracı görün. Önce `hizmetleri_listele` ile `hizmetId` öğrenin, sonra `uygun_saatler`
+   ile boş saatlere bakın; `asi_takvimi` ve `randevu_olustur` araçlarını kendi hayvan kayıtlarınızla deneyin.
 
 Örnek çağrılar (MCP anahtarı ekran görüntülerine dahil edilmemiştir):
 
