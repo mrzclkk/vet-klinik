@@ -195,7 +195,7 @@ API entity değil **DTO** döndürür.
   - Rapor sayfası bu API'yi **jQuery AJAX** ile çağırır
   - SQLite'ta `decimal` toplamayı erkenden deneyin
 
-- [ ] **M10 · 17 Aralık · MCP aracı ve rapor**
+- [x] **M10 · 17 Aralık · MCP aracı ve rapor**
   - `uygun_saatler` (`IRandevuService` kullanır), istenirse `hizmetleri_listele`
   - README: tanıtım, ER diyagramı, kendi ekran görüntüleri ve API örnekleri
 
