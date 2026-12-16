@@ -2,11 +2,28 @@
     ViewData["Title"] = "Hakkımızda";
 }
 
+@section Kapak {
+    <section class="vk-serit">
+        <img src="~/images/kedi-ve-kopek.webp" alt="" />
+        <div class="container">
+            <h1>Hakkımızda</h1>
+            <p>Can dostlarınızın sağlık takibini tek bir yerde toplayan veteriner kliniği.</p>
+            <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-light">Hizmetleri incele</a>
+        </div>
+    </section>
+}
+
 <div class="row justify-content-center">
-    <div class="col-lg-8 vk-kart">
-        <img src="~/images/kedi-ve-kopek.webp" alt="Yan yana uzanan bir kedi ve köpek" class="vk-kapak mb-4" />
-        <h1 class="h2">Hakkımızda</h1>
-        <p class="lead">VetKlinik, evcil hayvanların sağlık takibini tek bir yerde toplayan bir veteriner kliniğidir.</p>
-        <p class="mb-0">Hizmetlerimizi, ücretlerini ve çalışma saatlerimizi bu siteden inceleyebilirsiniz.</p>
+    <div class="col-lg-8">
+        <div class="vk-kart vk-ayrinti">
+            <div>
+                <h2>Kliniğimiz</h2>
+                <p class="lead mb-0">VetKlinik, evcil hayvanların sağlık takibini tek bir yerde toplayan bir veteriner kliniğidir.</p>
+            </div>
+            <div>
+                <h2>Neler yapabilirsiniz?</h2>
+                <p class="mb-0">Hizmetlerimizi, ücretlerini ve çalışma saatlerimizi bu siteden inceleyebilir; üye olarak evcil hayvanlarınızı kaydedip randevu alabilir, aşı geçmişini takip edebilirsiniz.</p>
+            </div>
+        </div>
     </div>
 </div>

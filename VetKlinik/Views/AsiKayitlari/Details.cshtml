@@ -4,26 +4,69 @@
     var tumHayvanlariGorebilir = User.IsInRole("Admin") || User.IsInRole("Veteriner");
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-3">@Model.AsiAdi</h1>
+@section Kapak {
+    <section class="vk-serit vk-serit-kisa">
+        <img src="~/images/yavru-kedi.webp" alt="" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId">Aşı kayıtları</a>
+            <h1>@Model.AsiAdi</h1>
+            <p>@Model.EvcilHayvan?.Ad için aşı kaydı</p>
+        </div>
+    </section>
+}
 
-        <dl class="row">
-            <dt class="col-sm-4">Evcil hayvan</dt>
-            <dd class="col-sm-8">@Model.EvcilHayvan?.Ad</dd>
-            @if (tumHayvanlariGorebilir)
+<div class="vk-kart vk-ayrinti">
+    <div class="row g-4">
+        <div class="col-md-6 d-flex align-items-center gap-3">
+            <partial name="_TarihKutusu" model="Model.YapildigiTarih.ToDateTime(TimeOnly.MinValue)" />
+            <div>
+                <h2>Aşı tarihi</h2>
+                <p class="mb-0">@Model.YapildigiTarih.ToString("d MMMM yyyy dddd")</p>
+            </div>
+        </div>
+        <div class="col-md-6 d-flex align-items-center gap-3">
+            @if (Model.SonrakiDozTarihi is DateOnly sonraki)
             {
-                <dt class="col-sm-4">Sahip</dt>
-                <dd class="col-sm-8">@Model.EvcilHayvan?.Sahip?.AdSoyad</dd>
+                <partial name="_TarihKutusu" model="sonraki.ToDateTime(TimeOnly.MinValue)" />
+                <div>
+                    <h2>Sonraki doz</h2>
+                    <p class="mb-2">@sonraki.ToString("d MMMM yyyy dddd")</p>
+                    @if ((bool)ViewBag.SonrakiDozYapildi)
+                    {
+                        <span class="vk-cip vk-cip-mavi">Yapıldı</span>
+                    }
+                    else
+                    {
+                        <partial name="_DozDurumu" model="sonraki" />
+                    }
+                </div>
             }
-            <dt class="col-sm-4">Aşı tarihi</dt>
-            <dd class="col-sm-8">@Model.YapildigiTarih.ToString("dd.MM.yyyy")</dd>
-            <dt class="col-sm-4">Sonraki doz</dt>
-            <dd class="col-sm-8">@(Model.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")</dd>
-        </dl>
+            else
+            {
+                <div>
+                    <h2>Sonraki doz</h2>
+                    <p class="text-muted mb-0">Belirtilmedi</p>
+                </div>
+            }
+        </div>
+    </div>
 
+    <dl class="vk-bilgiler">
+        <div>
+            <dt>Evcil hayvan</dt>
+            <dd>@Model.EvcilHayvan?.Ad <small>@Model.EvcilHayvan?.Tur, @Model.EvcilHayvan?.Irk</small></dd>
+        </div>
+        @if (tumHayvanlariGorebilir)
+        {
+            <div>
+                <dt>Sahibi</dt>
+                <dd>@Model.EvcilHayvan?.Sahip?.AdSoyad</dd>
+            </div>
+        }
+    </dl>
+
+    <div class="d-flex flex-wrap gap-2">
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
-        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
-        <a asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-link">Listeye dön</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-link link-danger">Sil</a>
     </div>
 </div>

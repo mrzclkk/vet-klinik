@@ -38,6 +38,16 @@ public class EvcilHayvan : IValidatableObject
     public List<AsiKaydi> AsiKayitlari { get; set; } = [];
     public List<Randevu> Randevular { get; set; } = [];
 
+    // "3 yaşında", bir yaşından küçükse "8 aylık"
+    public string Yas()
+    {
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+        var ay = (bugun.Year - DogumTarihi.Year) * 12 + bugun.Month - DogumTarihi.Month;
+        if (bugun.Day < DogumTarihi.Day)
+            ay--;
+        return ay >= 12 ? $"{ay / 12} yaşında" : ay > 0 ? $"{ay} aylık" : "Yeni doğan";
+    }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (DogumTarihi == default)

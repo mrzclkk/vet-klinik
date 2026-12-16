@@ -1,67 +1,66 @@
 @model List<Randevu>
 @{
     ViewData["Title"] = "Randevular";
+    ViewData["TarihGizle"] = true; // gün zaten başlıkta yazıyor
     var secili = ViewBag.Durum as RandevuDurumu?;
+    var sayilar = (Dictionary<RandevuDurumu, int>)ViewBag.Sayilar;
+    var durumlar = new (RandevuDurumu Durum, string Ad)[]
+    {
+        (RandevuDurumu.Bekliyor, "Bekliyor"),
+        (RandevuDurumu.Onaylandi, "Onaylandı"),
+        (RandevuDurumu.Tamamlandi, "Tamamlandı"),
+        (RandevuDurumu.Reddedildi, "Reddedildi"),
+        (RandevuDurumu.Iptal, "İptal")
+    };
+    string GunAdi(DateTime gun) => (gun - DateTime.Today).Days switch
+    {
+        0 => "Bugün",
+        1 => "Yarın",
+        -1 => "Dün",
+        _ => gun.ToString("d MMMM dddd")
+    };
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <div>
-        <h1 class="mb-1">Randevular</h1>
-        <p class="text-muted mb-0">
-            @(User.IsInRole("Admin") ? "Kliniğin tüm randevuları." : "Size ait randevular.")
-        </p>
-    </div>
-    <form method="get" class="d-flex gap-2">
-        <select name="durum" class="form-select" aria-label="Duruma göre süz" onchange="this.form.submit()">
-            <option value="">Tüm durumlar</option>
-            <option value="Bekliyor" selected="@(secili == RandevuDurumu.Bekliyor)">Bekliyor</option>
-            <option value="Onaylandi" selected="@(secili == RandevuDurumu.Onaylandi)">Onaylandı</option>
-            <option value="Reddedildi" selected="@(secili == RandevuDurumu.Reddedildi)">Reddedildi</option>
-            <option value="Tamamlandi" selected="@(secili == RandevuDurumu.Tamamlandi)">Tamamlandı</option>
-            <option value="Iptal" selected="@(secili == RandevuDurumu.Iptal)">İptal</option>
-        </select>
-        <noscript><button type="submit" class="btn btn-secondary">Süz</button></noscript>
-    </form>
-</div>
+@section Kapak {
+    <section class="vk-serit">
+        <img src="~/images/kopek-yatakta.webp" alt="" class="ust" />
+        <div class="container">
+            <h1>Randevular</h1>
+            <p>@(User.IsInRole("Admin") ? "Kliniğin tüm randevuları." : "Size ait randevular.")</p>
+        </div>
+    </section>
+}
 
 @if (TempData["Mesaj"] is string mesaj)
 {
     <div class="alert alert-success">@mesaj</div>
 }
 
+<nav class="vk-suzgec" aria-label="Duruma göre süz">
+    <a asp-action="Index" class="@(secili is null ? "active" : "")">Tümü <span>@sayilar.Values.Sum()</span></a>
+    @foreach (var (durum, ad) in durumlar)
+    {
+        <a asp-action="Index" asp-route-durum="@durum" class="@(secili == durum ? "active" : "")">@ad <span>@sayilar.GetValueOrDefault(durum)</span></a>
+    }
+</nav>
+
 @if (Model.Count == 0)
 {
-    <div class="alert alert-info">Gösterilecek randevu yok.</div>
-}
-else
-{
-    <div class="vk-kart table-responsive">
-        <table class="table align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Tarih ve saat</th>
-                    <th>Hayvan</th>
-                    <th>Hizmet</th>
-                    <th>Veteriner</th>
-                    <th>Durum</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var r in Model)
-                {
-                    <tr>
-                        <td>@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
-                        <td>@r.EvcilHayvan?.Ad <small class="text-muted">(@r.EvcilHayvan?.Sahip?.AdSoyad)</small></td>
-                        <td>@r.Hizmet?.Ad</td>
-                        <td>@r.Veteriner?.AdSoyad</td>
-                        <td><partial name="_RandevuDurumu" model="r.Durum" /></td>
-                        <td class="text-end">
-                            <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Ayrıntı</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    <div class="vk-bos">
+        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <p>Gösterilecek randevu yok.</p>
     </div>
+}
+
+@foreach (var gun in Model.GroupBy(r => r.Baslangic.Date))
+{
+    <section class="mb-4">
+        <h2 class="vk-gun-baslik">@GunAdi(gun.Key)</h2>
+        <div class="vk-liste">
+            @foreach (var randevu in gun.OrderBy(r => r.Baslangic))
+            {
+                <partial name="_RandevuSatiri" model="randevu" />
+            }
+        </div>
+    </section>
 }

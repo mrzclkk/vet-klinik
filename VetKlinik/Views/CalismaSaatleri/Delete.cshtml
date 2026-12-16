@@ -4,19 +4,26 @@
     ViewData["Title"] = "Çalışma saatini sil";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-3">Çalışma saatini sil</h1>
+@section Kapak {
+    <section class="vk-serit vk-serit-kisa">
+        <img src="~/images/kapak.webp" alt="" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Index">Çalışma saatleri</a>
+            <h1>Çalışma saatini sil</h1>
+            <p>Silerseniz klinik o gün kapalı sayılır.</p>
+        </div>
+    </section>
+}
 
-        <p>
-            <strong>@CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(Model.Gun)</strong>
-            (@Model.Acilis.ToString("HH:mm") - @Model.Kapanis.ToString("HH:mm"))
-        </p>
-        <p>Bu kaydı silerseniz klinik o gün kapalı sayılır. Emin misiniz?</p>
-
-        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-            <button type="submit" class="btn btn-danger">Sil</button>
-            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
-        </form>
+<div class="vk-kart vk-onay">
+    <div class="vk-onay-ne">
+        <div>
+            <h2>@CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(Model.Gun)</h2>
+            <p>@Model.Acilis.ToString("HH:mm") – @Model.Kapanis.ToString("HH:mm")</p>
+        </div>
     </div>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Çalışma saatini sil</button>
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+    </form>
 </div>

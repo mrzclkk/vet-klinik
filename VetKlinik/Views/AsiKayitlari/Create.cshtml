@@ -3,16 +3,24 @@
     ViewData["Title"] = "Aşı kaydı ekle";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-4">Aşı kaydı ekle</h1>
-        <form asp-action="Create" method="post">
-            <partial name="_Form" />
-            <button type="submit" class="btn btn-primary">Kaydet</button>
-            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
-        </form>
+@section Kapak {
+    <section class="vk-serit vk-serit-kisa">
+        <img src="~/images/yavru-kedi.webp" alt="" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Index">Aşı kayıtları</a>
+            <h1>Aşı kaydı ekle</h1>
+            <p>Sonraki doz tarihini de yazarsanız sıradaki dozlarda görünür.</p>
+        </div>
+    </section>
+}
+
+<form asp-action="Create" method="post" class="vk-kart vk-form">
+    <partial name="_Form" />
+    <div class="vk-form-alt">
+        <button type="submit" class="btn btn-primary btn-lg">Kaydet</button>
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
     </div>
-</div>
+</form>
 
 @section Scripts {
     <partial name="_Scripts" />

@@ -1,15 +1,25 @@
 @model List<Randevu>
 @{
     ViewData["Title"] = "Randevularım";
+    var yaklasanlar = Model
+        .Where(r => r.Baslangic >= DateTime.Now)
+        .Where(r => r.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi)
+        .OrderBy(r => r.Baslangic)
+        .ToList();
+    var gecmis = Model.Except(yaklasanlar).ToList();
+    var ilk = yaklasanlar.FirstOrDefault();
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <div>
-        <h1 class="mb-1">Randevularım</h1>
-        <p class="text-muted mb-0">Randevu taleplerinizin durumunu ve ayrıntılarını görüntüleyin.</p>
-    </div>
-    <a asp-action="Create" class="btn btn-primary">Yeni randevu al</a>
-</div>
+@section Kapak {
+    <section class="vk-serit">
+        <img src="~/images/kedi-uyuyan.webp" alt="" />
+        <div class="container">
+            <h1>Randevularım</h1>
+            <p>Yaklaşan randevularınız ve geçmiş ziyaretleriniz.</p>
+            <a asp-action="Create" class="btn btn-light">Yeni randevu al</a>
+        </div>
+    </section>
+}
 
 @if (TempData["Mesaj"] is string mesaj)
 {
@@ -18,41 +28,51 @@
 
 @if (Model.Count == 0)
 {
-    <div class="vk-kart text-center">
-        <p class="mb-3">Henüz randevunuz bulunmuyor.</p>
+    <div class="vk-bos">
+        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <p>Henüz randevunuz bulunmuyor.</p>
         <a asp-action="Create" class="btn btn-primary">Randevu al</a>
     </div>
 }
-else
+
+@if (ilk is not null)
 {
-    <div class="table-responsive vk-kart">
-        <table class="table align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Tarih ve saat</th>
-                    <th>Hayvan</th>
-                    <th>Hizmet</th>
-                    <th>Veteriner</th>
-                    <th>Durum</th>
-                    <th><span class="visually-hidden">İşlem</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var randevu in Model)
-                {
-                    <tr>
-                        <td>@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
-                        <td>@randevu.EvcilHayvan?.Ad</td>
-                        <td>@randevu.Hizmet?.Ad</td>
-                        <td>@randevu.Veteriner?.AdSoyad</td>
-                        <td><partial name="_RandevuDurumu" model="randevu.Durum" /></td>
-                        <td class="text-end">
-                            <a asp-action="Details" asp-route-id="@randevu.Id"
-                               class="btn btn-sm btn-outline-primary">Ayrıntı</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    var gun = (ilk.Baslangic.Date - DateTime.Today).Days;
+    <section class="vk-siradaki mb-5">
+        <div>
+            <h2>Sıradaki randevunuz @(gun == 0 ? "bugün" : gun == 1 ? "yarın" : $"{gun} gün sonra")</h2>
+            <p class="vk-siradaki-zaman">@ilk.Baslangic.ToString("d MMMM dddd, HH:mm")</p>
+            <p>@ilk.EvcilHayvan?.Ad için @ilk.Hizmet?.Ad?.ToLower(), @ilk.Veteriner?.AdSoyad</p>
+        </div>
+        <div class="vk-siradaki-yan">
+            <partial name="_RandevuDurumu" model="ilk.Durum" />
+            <a asp-action="Details" asp-route-id="@ilk.Id" class="btn btn-light">Ayrıntı</a>
+        </div>
+    </section>
+}
+
+@if (yaklasanlar.Count > 1)
+{
+    <section class="mb-5">
+        <h2 class="h4 mb-3">Diğer yaklaşan randevular</h2>
+        <div class="vk-liste">
+            @foreach (var randevu in yaklasanlar.Skip(1))
+            {
+                <partial name="_RandevuSatiri" model="randevu" />
+            }
+        </div>
+    </section>
+}
+
+@if (gecmis.Count > 0)
+{
+    <section>
+        <h2 class="h4 mb-3">Geçmiş ve kapanan randevular</h2>
+        <div class="vk-liste">
+            @foreach (var randevu in gecmis)
+            {
+                <partial name="_RandevuSatiri" model="randevu" />
+            }
+        </div>
+    </section>
 }

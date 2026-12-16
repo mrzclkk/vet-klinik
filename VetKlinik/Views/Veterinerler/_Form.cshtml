@@ -1,35 +1,58 @@
 @model VeterinerFormViewModel
 
-<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div asp-validation-summary="ModelOnly" class="vk-hata text-danger"></div>
 
-<div class="mb-3">
-    <label asp-for="AdSoyad" class="form-label"></label>
-    <input asp-for="AdSoyad" class="form-control" />
-    <span asp-validation-for="AdSoyad" class="text-danger"></span>
-</div>
-
-<fieldset class="mb-3">
-    <legend class="form-label fs-6">Uzmanlık alanları</legend>
-    @foreach (var uzmanlik in Model.TumUzmanliklar)
-    {
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="UzmanlikIdleri" value="@uzmanlik.Id" id="uzmanlik-@uzmanlik.Id"
-                   checked="@Model.UzmanlikIdleri.Contains(uzmanlik.Id)" />
-            <label class="form-check-label" for="uzmanlik-@uzmanlik.Id">@uzmanlik.Ad</label>
+<section class="vk-bolum">
+    <div>
+        <h2>Veteriner</h2>
+        <p>Unvanıyla birlikte yazın.</p>
+    </div>
+    <div class="vk-alanlar">
+        <div class="genis">
+            <label asp-for="AdSoyad" class="form-label"></label>
+            <input asp-for="AdSoyad" class="form-control" />
+            <span asp-validation-for="AdSoyad" class="text-danger"></span>
         </div>
-    }
-    <span asp-validation-for="UzmanlikIdleri" class="text-danger"></span>
-</fieldset>
+    </div>
+</section>
 
-<fieldset class="mb-3">
-    <legend class="form-label fs-6">Verebildiği hizmetler</legend>
-    @foreach (var hizmet in Model.TumHizmetler)
-    {
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="HizmetIdleri" value="@hizmet.Id" id="hizmet-@hizmet.Id"
-                   checked="@Model.HizmetIdleri.Contains(hizmet.Id)" />
-            <label class="form-check-label" for="hizmet-@hizmet.Id">@hizmet.Ad</label>
+<section class="vk-bolum" role="group" aria-labelledby="uzmanlik-baslik">
+    <div>
+        <h2 id="uzmanlik-baslik">Uzmanlık alanları</h2>
+        <p>En az birini seçin.</p>
+    </div>
+    <div>
+        <div class="vk-secenekler">
+            @foreach (var uzmanlik in Model.TumUzmanliklar)
+            {
+                <input class="btn-check" type="checkbox" name="UzmanlikIdleri" value="@uzmanlik.Id" id="uzmanlik-@uzmanlik.Id"
+                       checked="@Model.UzmanlikIdleri.Contains(uzmanlik.Id)" />
+                <label class="vk-secim" for="uzmanlik-@uzmanlik.Id">
+                    <strong>@uzmanlik.Ad</strong>
+                </label>
+            }
         </div>
-    }
-    <span asp-validation-for="HizmetIdleri" class="text-danger"></span>
-</fieldset>
+        <span asp-validation-for="UzmanlikIdleri" class="text-danger"></span>
+    </div>
+</section>
+
+<section class="vk-bolum" role="group" aria-labelledby="hizmet-baslik">
+    <div>
+        <h2 id="hizmet-baslik">Verebildiği hizmetler</h2>
+        <p>Randevu formunda yalnızca bu hizmetlerde çıkar.</p>
+    </div>
+    <div>
+        <div class="vk-secenekler">
+            @foreach (var hizmet in Model.TumHizmetler)
+            {
+                <input class="btn-check" type="checkbox" name="HizmetIdleri" value="@hizmet.Id" id="hizmet-@hizmet.Id"
+                       checked="@Model.HizmetIdleri.Contains(hizmet.Id)" />
+                <label class="vk-secim" for="hizmet-@hizmet.Id">
+                    <strong>@hizmet.Ad</strong>
+                    <small>@hizmet.SureDakika dk</small>
+                </label>
+            }
+        </div>
+        <span asp-validation-for="HizmetIdleri" class="text-danger"></span>
+    </div>
+</section>

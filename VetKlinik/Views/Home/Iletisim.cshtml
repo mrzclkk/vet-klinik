@@ -3,26 +3,34 @@
     ViewData["Title"] = "İletişim";
 }
 
-<div class="mb-4">
-    <h1 class="mb-1">İletişim</h1>
-    <p class="text-muted mb-0">Sorularınız için bize telefonla ya da e-postayla ulaşabilirsiniz.</p>
-</div>
+@section Kapak {
+    <section class="vk-serit">
+        <img src="~/images/kopek-yatakta.webp" alt="" class="ust" />
+        <div class="container">
+            <h1>İletişim</h1>
+            <p>Sorularınız için bize telefonla ya da e-postayla ulaşabilirsiniz.</p>
+            <a href="@KlinikBilgileri.TelefonBaglantisi" class="btn btn-light">Hemen arayın</a>
+        </div>
+    </section>
+}
 
 <div class="row g-4">
     <div class="col-lg-7">
-        <div class="vk-kart mb-3">
-            <h2 class="h5">Adres</h2>
-            <p class="mb-0">@KlinikBilgileri.Adres</p>
-        </div>
-        <div class="vk-kart mb-3">
-            <h2 class="h5">Telefon</h2>
-            <p>@KlinikBilgileri.Telefon</p>
-            <a href="@KlinikBilgileri.TelefonBaglantisi" class="btn btn-primary">Hemen arayın</a>
-        </div>
-        <div class="vk-kart">
-            <h2 class="h5">E-posta</h2>
-            <p>@KlinikBilgileri.Eposta</p>
-            <a href="mailto:@KlinikBilgileri.Eposta" class="btn btn-outline-primary">E-posta gönderin</a>
+        <div class="vk-kart vk-ayrinti">
+            <div>
+                <h2>Adres</h2>
+                <p class="mb-0">@KlinikBilgileri.Adres</p>
+            </div>
+            <div>
+                <h2>Telefon</h2>
+                <p>@KlinikBilgileri.Telefon</p>
+                <a href="@KlinikBilgileri.TelefonBaglantisi" class="btn btn-primary">Hemen arayın</a>
+            </div>
+            <div>
+                <h2>E-posta</h2>
+                <p>@KlinikBilgileri.Eposta</p>
+                <a href="mailto:@KlinikBilgileri.Eposta" class="btn btn-outline-primary">E-posta gönderin</a>
+            </div>
         </div>
     </div>
     <div class="col-lg-5">

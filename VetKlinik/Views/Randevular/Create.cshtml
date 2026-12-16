@@ -3,189 +3,159 @@
     ViewData["Title"] = "Randevu al";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-4">Randevu al</h1>
+@section Kapak {
+    <section class="vk-serit">
+        <img src="~/images/kopek-yatakta.webp" alt="" class="ust" />
+        <div class="container">
+            <h1>Randevu al</h1>
+            <p>Dostunuzu, hizmeti ve size uyan saati seçin.</p>
+        </div>
+    </section>
+}
 
-        @if (Model.Hayvanlar.Count == 0)
-        {
-            <div class="alert alert-warning">
-                Randevu alabilmek için önce bir evcil hayvan eklemelisiniz.
-                <a asp-controller="EvcilHayvanlar" asp-action="Create">Evcil hayvan ekle</a>
-            </div>
-        }
-        else if (Model.Hizmetler.Count == 0)
-        {
-            <div class="alert alert-warning">Şu anda randevu alınabilecek bir hizmet bulunmuyor.</div>
-        }
-        else
-        {
-            <div id="randevuMesaj" class="d-none" role="status" aria-live="polite"></div>
-            <form id="randevuForm">
-                @Html.AntiForgeryToken()
+@if (Model.Hayvanlar.Count == 0)
+{
+    <div class="vk-bos">
+        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <p>Randevu alabilmek için önce bir evcil hayvan eklemelisiniz.</p>
+        <a asp-controller="EvcilHayvanlar" asp-action="Create" class="btn btn-primary">Evcil hayvan ekle</a>
+    </div>
+}
+else if (Model.Hizmetler.Count == 0)
+{
+    <div class="vk-bos">
+        <p>Şu anda randevu alınabilecek bir hizmet bulunmuyor.</p>
+    </div>
+}
+else
+{
+    <form id="randevuForm" class="row g-4">
+        @Html.AntiForgeryToken()
 
-                <div class="mb-3">
-                    <label for="evcilHayvanId" class="form-label">Evcil hayvan</label>
-                    <select id="evcilHayvanId" class="form-select" required>
-                        <option value="">Evcil hayvan seçin</option>
+        <div class="col-lg-8">
+            <div class="vk-kart vk-adimlar">
+                <fieldset>
+                    <legend>Kim için?</legend>
+                    <div class="vk-secenekler">
                         @foreach (var hayvan in Model.Hayvanlar)
                         {
-                            <option value="@hayvan.Value" selected="@(hayvan.Value == Model.SeciliHayvanId?.ToString())">@hayvan.Text</option>
+                            <input type="radio" class="btn-check" name="hayvan" id="hayvan-@hayvan.Id" value="@hayvan.Id"
+                                   data-ad="@hayvan.Ad" checked="@(hayvan.Id == Model.SeciliHayvanId || Model.Hayvanlar.Count == 1)" />
+                            <label class="vk-secim" for="hayvan-@hayvan.Id">
+                                <strong>@hayvan.Ad</strong>
+                                <small>@hayvan.Tur, @hayvan.Irk</small>
+                            </label>
                         }
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label for="hizmetId" class="form-label">Hizmet</label>
-                    <select id="hizmetId" class="form-select" required>
-                        <option value="">Hizmet seçin</option>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Hangi hizmet?</legend>
+                    <div class="vk-secenekler">
                         @foreach (var hizmet in Model.Hizmetler)
                         {
-                            <option value="@hizmet.Value" selected="@(hizmet.Value == Model.SeciliHizmetId?.ToString())">@hizmet.Text</option>
+                            <input type="radio" class="btn-check" name="hizmet" id="hizmet-@hizmet.Id" value="@hizmet.Id"
+                                   data-ad="@hizmet.Ad" data-ucret="@hizmet.Ucret.ToString("C")" checked="@(hizmet.Id == Model.SeciliHizmetId)" />
+                            <label class="vk-secim" for="hizmet-@hizmet.Id">
+                                <strong>@hizmet.Ad</strong>
+                                <small>@hizmet.SureDakika dk · @hizmet.Ucret.ToString("C")</small>
+                            </label>
                         }
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label for="tarih" class="form-label">Tarih</label>
-                    <input id="tarih" type="date" class="form-control"
-                           min="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")"
-                           value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" required />
-                </div>
-                <div class="mb-3">
-                    <label for="veterinerId" class="form-label">Veteriner</label>
-                    <select id="veterinerId" class="form-select" disabled required>
-                        <option value="">Önce hizmet ve tarih seçin</option>
-                    </select>
-                </div>
-                <div class="mb-4">
-                    <label for="baslangic" class="form-label">Uygun saat</label>
-                    <select id="baslangic" class="form-select" disabled required>
-                        <option value="">Önce veteriner seçin</option>
-                    </select>
-                </div>
-                <button id="randevuGonder" type="submit" class="btn btn-primary">Randevu talep et</button>
-            </form>
-        }
-    </div>
-</div>
+                    </div>
+                </fieldset>
+
+                <partial name="_GunSaat" />
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <aside class="vk-kart vk-ozet">
+                <h2 class="h5 mb-3">Randevu özeti</h2>
+                <dl>
+                    <div><dt>Hayvan</dt><dd id="ozetHayvan"></dd></div>
+                    <div><dt>Hizmet</dt><dd id="ozetHizmet"></dd></div>
+                    <div><dt>Tarih</dt><dd id="ozetTarih"></dd></div>
+                    <div><dt>Saat</dt><dd id="ozetSaat"></dd></div>
+                    <div><dt>Veteriner</dt><dd id="ozetVeteriner"></dd></div>
+                    <div><dt>Ücret</dt><dd id="ozetUcret"></dd></div>
+                </dl>
+                <div id="randevuMesaj" class="d-none" role="status" aria-live="polite"></div>
+                <button id="randevuGonder" type="submit" class="btn btn-primary btn-lg w-100" disabled>Randevu talep et</button>
+                <p class="text-muted small mt-3 mb-0">Talebiniz klinik onaylayınca kesinleşir.</p>
+            </aside>
+        </div>
+    </form>
+}
 
 @section Scripts {
+    <partial name="_Scripts" />
     <script>
         $(function () {
-            const $hizmet = $("#hizmetId");
-            const $tarih = $("#tarih");
-            const $veteriner = $("#veterinerId");
-            const $baslangic = $("#baslangic");
+            const $form = $("#randevuForm");
             const $mesaj = $("#randevuMesaj");
-            let uygunSaatler = [];
-            let aramaNo = 0;
+            const $gonder = $("#randevuGonder");
+
+            if (!$form.length)
+                return;
+
+            const secili = ad => $form.find("input[name=" + ad + "]:checked");
+            const saatler = saatSecici({ hizmetId: () => secili("hizmet").val(), degisti: ozetiYaz });
 
             function mesajGoster(tur, metin) {
-                $mesaj.removeClass("d-none alert-success alert-warning alert-danger")
-                    .addClass("alert " + tur)
-                    .text(metin);
+                $mesaj.attr("class", "alert " + tur).text(metin);
             }
 
-            function saatleriYukle() {
-                const mevcutArama = ++aramaNo;
-                uygunSaatler = [];
-                $veteriner.empty().append($("<option>").val("").text("Veteriner seçin")).prop("disabled", true);
-                $baslangic.empty().append($("<option>").val("").text("Önce veteriner seçin")).prop("disabled", true);
+            // Sağdaki özet her seçimde yenilenir; her şey seçilince düğme açılır
+            function ozetiYaz() {
+                const saat = saatler.secili();
 
-                if (!$hizmet.val() || !$tarih.val())
-                    return;
-
-                $.getJSON("/api/veterinerler/uygun", {
-                    hizmetId: $hizmet.val(),
-                    tarih: $tarih.val()
-                })
-                    .done(function (sonuc) {
-                        if (mevcutArama !== aramaNo)
-                            return;
-
-                        uygunSaatler = sonuc;
-                        const veterinerler = new Map();
-                        uygunSaatler.forEach(function (saat) {
-                            veterinerler.set(saat.veterinerId, saat.veterinerAdi);
-                        });
-
-                        if (veterinerler.size === 0) {
-                            mesajGoster("alert-warning", "Seçilen hizmet ve tarih için uygun saat bulunamadı.");
-                            return;
-                        }
-
-                        veterinerler.forEach(function (ad, id) {
-                            $veteriner.append($("<option>").val(id).text(ad));
-                        });
-                        $veteriner.prop("disabled", false);
-                    })
-                    .fail(function (xhr, durum) {
-                        if (mevcutArama !== aramaNo || durum === "abort")
-                            return;
-
-                        const hata = xhr.responseJSON?.detail || xhr.responseJSON?.title;
-                        mesajGoster("alert-danger", hata || "Uygun saatler alınamadı. Lütfen tekrar deneyin.");
-                    });
+                ozetYaz("#ozetHayvan", secili("hayvan").data("ad"));
+                ozetYaz("#ozetHizmet", secili("hizmet").data("ad"));
+                ozetYaz("#ozetUcret", secili("hizmet").data("ucret"));
+                ozetYaz("#ozetTarih", saatler.tarihYazisi());
+                ozetYaz("#ozetSaat", saat?.baslangic.slice(11, 16));
+                ozetYaz("#ozetVeteriner", saat?.veterinerAdi);
+                $gonder.prop("disabled", !(secili("hayvan").length && secili("hizmet").length && saat));
             }
 
-            $hizmet.add($tarih).on("change", function () {
+            $form.on("change", "input[name=hayvan]", ozetiYaz);
+            $form.on("change", "input[name=hizmet]", saatler.yukle);
+            $form.on("change", "input", function () {
                 $mesaj.addClass("d-none");
-                saatleriYukle();
             });
 
-            // Hizmet sayfasından gelindiyse uygun saatler hemen yüklensin
-            if ($hizmet.val())
-                saatleriYukle();
-
-            $veteriner.on("change", function () {
-                const veterinerId = Number($veteriner.val());
-                $baslangic.empty().append($("<option>").val("").text("Saat seçin"));
-                uygunSaatler
-                    .filter(function (saat) { return saat.veterinerId === veterinerId; })
-                    .forEach(function (saat) {
-                        const zaman = saat.baslangic.split("T")[1].slice(0, 5);
-                        $baslangic.append($("<option>").val(saat.baslangic).text(zaman));
-                    });
-                $baslangic.prop("disabled", !veterinerId);
-            });
-
-            $("#randevuForm").on("submit", function (event) {
+            $form.on("submit", function (event) {
                 event.preventDefault();
-
-                const $gonder = $("#randevuGonder");
                 $gonder.prop("disabled", true);
+
+                const saat = saatler.secili();
                 $.ajax({
                     url: "/api/randevular",
                     method: "POST",
                     contentType: "application/json",
                     headers: {
-                        RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                        RequestVerificationToken: $form.find("input[name=__RequestVerificationToken]").val()
                     },
                     data: JSON.stringify({
-                        evcilHayvanId: Number($("#evcilHayvanId").val()),
-                        hizmetId: Number($hizmet.val()),
-                        veterinerId: Number($veteriner.val()),
-                        baslangic: $baslangic.val()
+                        evcilHayvanId: Number(secili("hayvan").val()),
+                        hizmetId: Number(secili("hizmet").val()),
+                        veterinerId: saat.veterinerId,
+                        baslangic: saat.baslangic
                     })
                 })
                     .done(function () {
-                        $mesaj.removeClass("d-none alert-warning alert-danger")
-                            .addClass("alert alert-success")
-                            .empty()
-                            .append(document.createTextNode("Randevu talebiniz oluşturuldu. "));
-                        $("<a>")
-                            .attr("href", '@Url.Action("Index", "Randevular")')
-                            .text("Randevularım")
-                            .appendTo($mesaj);
-                        saatleriYukle();
+                        mesajGoster("alert-success", "Randevu talebiniz oluşturuldu. ");
+                        $("<a>").attr("href", '@Url.Action("Index", "Randevular")').text("Randevularım").appendTo($mesaj);
+                        saatler.yukle();
                     })
                     .fail(function (xhr) {
-                        const hata = xhr.responseJSON?.detail || xhr.responseJSON?.title;
-                        mesajGoster("alert-danger", hata || "Randevu oluşturulamadı. Bilgileri kontrol edip tekrar deneyin.");
-                    })
-                    .always(function () {
-                        $gonder.prop("disabled", false);
+                        mesajGoster("alert-danger", xhr.responseJSON?.detail || xhr.responseJSON?.title
+                            || "Randevu oluşturulamadı. Bilgileri kontrol edip tekrar deneyin.");
+                        ozetiYaz();
                     });
             });
+
+            saatler.yukle();
         });
     </script>
 }

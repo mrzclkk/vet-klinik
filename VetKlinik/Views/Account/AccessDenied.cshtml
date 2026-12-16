@@ -2,11 +2,24 @@
     ViewData["Title"] = "Erişim reddedildi";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart text-center">
-        <div class="vk-ikon vk-ikon-buyuk mx-auto mb-3 text-danger" style="background:#fdecec">&#128274;</div>
-        <h1 class="h3 mb-3">Erişim reddedildi</h1>
-        <p>Bu sayfayı görüntülemek için gerekli yetkiniz bulunmuyor.</p>
+@section Kapak {
+    <section class="vk-serit vk-serit-kisa">
+        <img src="~/images/kapak.webp" alt="" />
+        <div class="container">
+            <h1>Erişim reddedildi</h1>
+            <p>Bu sayfayı görüntülemek için gerekli yetkiniz bulunmuyor.</p>
+        </div>
+    </section>
+}
+
+<div class="vk-bos">
+    <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+    <p>Yanlış bir bağlantıya tıklamış olabilirsiniz ya da bu bölüm başka bir rol için ayrılmış olabilir.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
         <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana sayfaya dön</a>
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">Giriş yap</a>
+        }
     </div>
 </div>

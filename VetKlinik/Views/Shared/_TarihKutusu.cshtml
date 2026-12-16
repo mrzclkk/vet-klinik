@@ -1,0 +1,7 @@
+@model DateTime
+
+<span class="vk-tarih">
+    <small>@Model.ToString("ddd")</small>
+    <b>@Model.Day</b>
+    <small>@Model.ToString(Model.Year == DateTime.Today.Year ? "MMM" : "MMM yy")</small>
+</span>

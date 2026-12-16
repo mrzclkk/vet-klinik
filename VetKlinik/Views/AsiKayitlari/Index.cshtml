@@ -2,62 +2,90 @@
 @{
     ViewData["Title"] = "Aşı kayıtları";
     var tumHayvanlariGorebilir = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+    var suzulu = Context.Request.Query.ContainsKey("evcilHayvanId");
+    var bekleyenler = AsiKaydi.BekleyenDozlar(Model);
+    var hayvanlar = Model.Select(a => a.EvcilHayvan!).DistinctBy(h => h.Id).OrderBy(h => h.Ad).ToList();
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <div>
-        <h1 class="mb-1">Aşı kayıtları</h1>
-        <p class="text-muted mb-0">Aşı geçmişini ve sonraki doz tarihlerini yönetin.</p>
-    </div>
-    <a asp-action="Create" class="btn btn-primary">Aşı kaydı ekle</a>
-</div>
+@section Kapak {
+    <section class="vk-serit">
+        <img src="~/images/yavru-kedi.webp" alt="" />
+        <div class="container">
+            <h1>Aşı kayıtları</h1>
+            <p>@(tumHayvanlariGorebilir ? "Klinikteki tüm hayvanların aşı geçmişi ve sıradaki dozları." : "Hangi aşı ne zaman yapıldı, sırada ne var?")</p>
+            <a asp-action="Create" class="btn btn-light">Aşı kaydı ekle</a>
+        </div>
+    </section>
+}
 
 @if (TempData["Mesaj"] is string mesaj)
 {
     <div class="alert alert-success">@mesaj</div>
 }
 
+@if (suzulu || hayvanlar.Count is > 1 and <= 8)
+{
+    <nav class="vk-suzgec" aria-label="Hayvana göre süz">
+        <a asp-action="Index" class="@(suzulu ? "" : "active")">Tümü</a>
+        @foreach (var hayvan in hayvanlar)
+        {
+            <a asp-action="Index" asp-route-evcilHayvanId="@hayvan.Id" class="@(suzulu ? "active" : "")">@hayvan.Ad</a>
+        }
+    </nav>
+}
+
 @if (Model.Count == 0)
 {
-    <div class="vk-kart">Görüntülenecek aşı kaydı bulunmuyor.</div>
+    <div class="vk-bos">
+        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <p>Görüntülenecek aşı kaydı bulunmuyor.</p>
+        <a asp-action="Create" class="btn btn-primary">Aşı kaydı ekle</a>
+    </div>
 }
 else
 {
-    <div class="table-responsive vk-kart">
-        <table class="table align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Aşı</th>
-                    <th>Hayvan</th>
-                    @if (tumHayvanlariGorebilir)
-                    {
-                        <th>Sahip</th>
-                    }
-                    <th>Aşı tarihi</th>
-                    <th>Sonraki doz</th>
-                    <th><span class="visually-hidden">İşlemler</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var kayit in Model)
+    @if (bekleyenler.Count > 0)
+    {
+        <section class="mb-5">
+            <h2 class="h4 mb-3">Sıradaki dozlar</h2>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3">
+                @foreach (var doz in bekleyenler.Take(4))
                 {
-                    <tr>
-                        <td>@kayit.AsiAdi</td>
-                        <td>@kayit.EvcilHayvan?.Ad</td>
-                        @if (tumHayvanlariGorebilir)
-                        {
-                            <td>@kayit.EvcilHayvan?.Sahip?.AdSoyad</td>
-                        }
-                        <td>@kayit.YapildigiTarih.ToString("dd.MM.yyyy")</td>
-                        <td>@(kayit.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")</td>
-                        <td class="text-end text-nowrap">
-                            <a asp-action="Details" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
-                            <a asp-action="Edit" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-                            <a asp-action="Delete" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-danger">Sil</a>
-                        </td>
-                    </tr>
+                    <div class="col">
+                        <div class="vk-kart vk-doz">
+                            <partial name="_TarihKutusu" model="doz.SonrakiDozTarihi!.Value.ToDateTime(TimeOnly.MinValue)" />
+                            <div>
+                                <strong>@doz.AsiAdi</strong>
+                                <small>@doz.EvcilHayvan?.Ad@(tumHayvanlariGorebilir ? $", {doz.EvcilHayvan?.Sahip?.AdSoyad}" : "")</small>
+                                <partial name="_DozDurumu" model="doz.SonrakiDozTarihi.Value" />
+                            </div>
+                        </div>
+                    </div>
                 }
-            </tbody>
-        </table>
+            </div>
+        </section>
+    }
+
+    <h2 class="h4 mb-3">Aşı geçmişi</h2>
+    <div class="vk-liste">
+        @foreach (var kayit in Model)
+        {
+            <div class="vk-satir">
+                <partial name="_TarihKutusu" model="kayit.YapildigiTarih.ToDateTime(TimeOnly.MinValue)" />
+                <span class="vk-satir-orta">
+                    <strong>@kayit.AsiAdi</strong>
+                    <small>@kayit.EvcilHayvan?.Ad@(tumHayvanlariGorebilir ? $" · Sahibi {kayit.EvcilHayvan?.Sahip?.AdSoyad}" : "")</small>
+                </span>
+                <span class="vk-satir-yan">
+                    <small>Sonraki doz</small>
+                    @(kayit.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")
+                </span>
+                <span class="vk-satir-dugme">
+                    <a asp-action="Details" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                    <a asp-action="Edit" asp-route-id="@kayit.Id" class="btn btn-sm btn-link">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@kayit.Id" class="btn btn-sm btn-link link-danger">Sil</a>
+                </span>
+            </div>
+        }
     </div>
 }

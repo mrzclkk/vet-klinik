@@ -33,7 +33,14 @@ public class AsiKayitlariController(ApplicationDbContext db) : Controller
         var kayit = await KapsamliKayitlar()
             .AsNoTracking()
             .FirstOrDefaultAsync(a => a.Id == id);
-        return kayit is null ? NotFound() : View(kayit);
+        if (kayit is null)
+            return NotFound();
+
+        // Aynı aşı sonradan yeniden yapıldıysa bu kaydın dozu artık beklenmez
+        ViewBag.SonrakiDozYapildi = await db.AsiKayitlari.AnyAsync(a =>
+            a.EvcilHayvanId == kayit.EvcilHayvanId && a.AsiAdi == kayit.AsiAdi
+            && a.YapildigiTarih > kayit.YapildigiTarih);
+        return View(kayit);
     }
 
     public async Task<IActionResult> Create(int? evcilHayvanId)

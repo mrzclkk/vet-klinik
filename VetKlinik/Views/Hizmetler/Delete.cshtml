@@ -4,24 +4,34 @@
     var randevusuVar = (bool)ViewBag.RandevusuVar;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-3">Hizmeti sil</h1>
+@section Kapak {
+    <section class="vk-serit vk-serit-kisa">
+        <img src="~/images/kapak.webp" alt="" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Index">Hizmetler</a>
+            <h1>Hizmeti sil</h1>
+            <p>@(randevusuVar ? "Bu kayıt şu anda silinemez." : "Bu işlem geri alınamaz.")</p>
+        </div>
+    </section>
+}
 
-        <p><strong>@Model.Ad</strong> (@Model.SureDakika dk, @Model.Ucret.ToString("C"))</p>
-
-        @if (randevusuVar)
-        {
-            <div class="alert alert-warning">Bu hizmete ait randevular olduğu için silinemez.</div>
-            <a asp-action="Index" class="btn btn-secondary">Listeye dön</a>
-        }
-        else
-        {
-            <p>Bu hizmeti silmek istediğinize emin misiniz?</p>
-            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-                <button type="submit" class="btn btn-danger">Sil</button>
-                <a asp-action="Index" class="btn btn-link">Vazgeç</a>
-            </form>
-        }
+<div class="vk-kart vk-onay">
+    <div class="vk-onay-ne">
+        <div>
+            <h2>@Model.Ad</h2>
+            <p>@Model.SureDakika dk · @Model.Ucret.ToString("C")</p>
+        </div>
     </div>
+    @if (randevusuVar)
+    {
+        <a asp-action="Index" class="btn btn-primary">Geri dön</a>
+        <div class="alert alert-warning">Bu hizmete ait randevular olduğu için silinemez.</div>
+    }
+    else
+    {
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Hizmeti sil</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    }
 </div>

@@ -3,75 +3,102 @@
 @{
     ViewData["Title"] = Model.AdSoyad;
     var admin = User.IsInRole("Admin");
+    var randevuAlabilir = User.Identity?.IsAuthenticated != true || User.IsInRole("Uye");
+    // Pazartesi ile başlayan hafta
+    var hafta = Enumerable.Range(1, 7).Select(i => (DayOfWeek)(i % 7));
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-3">@Model.AdSoyad</h1>
-
-        @if (TempData["Mesaj"] is string mesaj)
-        {
-            <div class="alert alert-success">@mesaj</div>
-        }
-
-        @if (admin)
-        {
-            <p class="text-muted">
-                Giriş hesabı: @(Model.Kullanici?.Email ?? "yok")
-            </p>
-        }
-
-        <h2 class="h6">Uzmanlık alanları</h2>
-        <div class="d-flex flex-wrap gap-1 mb-3">
-            @foreach (var uzmanlik in Model.Uzmanliklar.OrderBy(u => u.Ad))
+@section Kapak {
+    <section class="vk-serit">
+        <img src="~/images/kapak.webp" alt="" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Index">Veterinerler</a>
+            <h1>@Model.AdSoyad</h1>
+            <p>@string.Join(", ", Model.Uzmanliklar.Select(u => u.Ad).Order())</p>
+            @if (randevuAlabilir)
             {
-                <span class="vk-rozet">@uzmanlik.Ad</span>
+                <a asp-controller="Randevular" asp-action="Create" class="btn btn-light">Randevu al</a>
+            }
+            @if (admin)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-light">Düzenle</a>
             }
         </div>
+    </section>
+}
 
-        <h2 class="h6">Verebildiği hizmetler</h2>
-        <ul>
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h2 class="h4 mb-3">Verdiği hizmetler</h2>
+        <div class="vk-liste">
             @foreach (var hizmet in Model.Hizmetler.OrderBy(h => h.Ad))
             {
-                <li>@hizmet.Ad (@hizmet.SureDakika dk, @hizmet.Ucret.ToString("C"))</li>
+                <a asp-controller="Hizmetler" asp-action="Details" asp-route-id="@hizmet.Id" class="vk-satir">
+                    <span class="vk-satir-orta ps-2">
+                        <strong>@hizmet.Ad</strong>
+                        <small>@hizmet.SureDakika dakika</small>
+                    </span>
+                    <span class="vk-satir-saat">@hizmet.Ucret.ToString("C")</span>
+                    <span class="vk-satir-ok">Detay</span>
+                </a>
             }
-        </ul>
+        </div>
+    </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 class="h6 mb-0">Müsaitlik saatleri</h2>
+    <div class="col-lg-5">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h4 mb-0">Müsaitlik saatleri</h2>
             @if (admin)
             {
                 <a asp-controller="Musaitlikler" asp-action="Create" asp-route-veterinerId="@Model.Id" class="btn btn-sm btn-outline-primary">Saat ekle</a>
             }
         </div>
-        @if (Model.Musaitlikler.Count == 0)
-        {
-            <p class="text-muted">Henüz müsaitlik saati girilmedi.</p>
-        }
-        else
-        {
-            <ul class="vk-saatler list-unstyled">
-                @foreach (var m in Model.Musaitlikler.OrderBy(m => m.HaftaSirasi).ThenBy(m => m.Baslangic))
-                {
-                    <li>
-                        <span>@CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(m.Gun)</span>
-                        <span class="d-flex align-items-center gap-2">
-                            @m.Baslangic.ToString("HH:mm") – @m.Bitis.ToString("HH:mm")
-                            @if (admin)
+        <div class="vk-kart">
+            @if (Model.Musaitlikler.Count == 0)
+            {
+                <p class="text-muted mb-0">Henüz müsaitlik saati girilmedi.</p>
+            }
+            else
+            {
+                <ul class="vk-program">
+                    @foreach (var gun in hafta)
+                    {
+                        var saatler = Model.Musaitlikler.Where(m => m.Gun == gun).OrderBy(m => m.Baslangic).ToList();
+                        <li>
+                            <span>@CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(gun)</span>
+                            @if (saatler.Count == 0)
                             {
-                                <a asp-controller="Musaitlikler" asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
-                                <a asp-controller="Musaitlikler" asp-action="Delete" asp-route-id="@m.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                                <span class="kapali">Çalışmıyor</span>
                             }
-                        </span>
-                    </li>
-                }
-            </ul>
-        }
-
+                            else
+                            {
+                                <div>
+                                    @foreach (var m in saatler)
+                                    {
+                                        <div class="vk-program-saat">
+                                            @m.Baslangic.ToString("HH:mm") – @m.Bitis.ToString("HH:mm")
+                                            @if (admin)
+                                            {
+                                                <a asp-controller="Musaitlikler" asp-action="Edit" asp-route-id="@m.Id">Düzenle</a>
+                                                <a asp-controller="Musaitlikler" asp-action="Delete" asp-route-id="@m.Id" class="link-danger">Sil</a>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
         @if (admin)
         {
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+            <p class="text-muted mt-3 mb-0">Giriş hesabı: @(Model.Kullanici?.Email ?? "yok")</p>
         }
-        <a asp-action="Index" class="btn btn-link">Listeye dön</a>
     </div>
 </div>

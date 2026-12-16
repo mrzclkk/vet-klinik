@@ -1,0 +1,74 @@
+@* Randevunun bilgileri: üyenin ve kliniğin ayrıntı sayfaları bu parçayı ortak kullanır *@
+@model Randevu
+@{
+    // Talep alındı (1), onaylandı (2), muayene yapıldı (3); reddedilen ve iptal edilen randevuda yol çizilmez
+    var asama = Model.Durum switch
+    {
+        RandevuDurumu.Bekliyor => 1,
+        RandevuDurumu.Onaylandi => 2,
+        RandevuDurumu.Tamamlandi => 3,
+        _ => 0
+    };
+    string[] asamalar = ["Talep alındı", "Onaylandı", "Muayene yapıldı"];
+}
+
+<div class="vk-kart vk-ayrinti">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <partial name="_TarihKutusu" model="Model.Baslangic" />
+        <div class="vk-zaman">
+            <h2 class="h4 mb-1">@Model.Baslangic.ToString("d MMMM yyyy dddd, HH:mm")</h2>
+            <p class="text-muted mb-0">@Model.SureDakika dakika sürer, @Model.Baslangic.AddMinutes(Model.SureDakika).ToString("HH:mm") gibi biter.</p>
+        </div>
+        <partial name="_RandevuDurumu" model="Model.Durum" />
+    </div>
+
+    @if (asama > 0)
+    {
+        <ol class="vk-yol">
+            @for (var i = 0; i < asamalar.Length; i++)
+            {
+                <li class="@(i < asama ? "oldu" : "")">
+                    @asamalar[i]
+                    @if (i >= asama)
+                    {
+                        <span class="visually-hidden">(henüz değil)</span>
+                    }
+                </li>
+            }
+        </ol>
+    }
+
+    <dl class="vk-bilgiler">
+        <div>
+            <dt>Hayvan</dt>
+            <dd>@Model.EvcilHayvan?.Ad <small>@Model.EvcilHayvan?.Tur, @Model.EvcilHayvan?.Irk</small></dd>
+        </div>
+        @if (Model.EvcilHayvan?.Sahip is not null)
+        {
+            <div>
+                <dt>Sahibi</dt>
+                <dd>@Model.EvcilHayvan.Sahip.AdSoyad</dd>
+            </div>
+        }
+        <div>
+            <dt>Veteriner</dt>
+            <dd>@Model.Veteriner?.AdSoyad</dd>
+        </div>
+        <div>
+            <dt>Ücret</dt>
+            <dd>@Model.Ucret.ToString("C")</dd>
+        </div>
+    </dl>
+
+    <div>
+        <h3>Muayene notu</h3>
+        @if (string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+        {
+            <p class="text-muted mb-0">Henüz not yok.</p>
+        }
+        else
+        {
+            <p class="vk-not">@Model.MuayeneNotu</p>
+        }
+    </div>
+</div>

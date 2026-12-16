@@ -23,8 +23,8 @@ else
                     @saat.Acilis.ToString("HH:mm") – @saat.Kapanis.ToString("HH:mm")
                     @if (User.IsInRole("Admin") && ViewData["Yonetim"] is true)
                     {
-                        <a asp-controller="CalismaSaatleri" asp-action="Edit" asp-route-id="@saat.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
-                        <a asp-controller="CalismaSaatleri" asp-action="Delete" asp-route-id="@saat.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        <a asp-controller="CalismaSaatleri" asp-action="Edit" asp-route-id="@saat.Id" class="btn btn-sm btn-link">Düzenle</a>
+                        <a asp-controller="CalismaSaatleri" asp-action="Delete" asp-route-id="@saat.Id" class="btn btn-sm btn-link link-danger">Sil</a>
                     }
                 </span>
             </li>

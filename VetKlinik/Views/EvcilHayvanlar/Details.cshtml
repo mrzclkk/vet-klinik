@@ -1,106 +1,81 @@
 @model EvcilHayvan
 @{
     ViewData["Title"] = Model.Ad;
+    var bekleyenler = AsiKaydi.BekleyenDozlar(Model.AsiKayitlari);
+    var (foto, sinif) = Model.Tur.ToLower() switch
+    {
+        "kedi" => ("yavru-kedi", ""),
+        "köpek" => ("kopek-yatakta", "ust"),
+        _ => ("kedi-ve-kopek", "")
+    };
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-3">@Model.Ad</h1>
+@section Kapak {
+    <section class="vk-serit">
+        <img src="~/images/@(foto).webp" alt="" class="@sinif" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Index">Evcil hayvanlarım</a>
+            <h1>@Model.Ad</h1>
+            <p>@Model.Tur · @Model.Irk · @Model.Yas()</p>
+            <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-light">Randevu al</a>
+        </div>
+    </section>
+}
 
-        <dl class="row">
-            <dt class="col-sm-4">Tür</dt>
-            <dd class="col-sm-8">@Model.Tur</dd>
-            <dt class="col-sm-4">Irk</dt>
-            <dd class="col-sm-8">@Model.Irk</dd>
-            <dt class="col-sm-4">Doğum tarihi</dt>
-            <dd class="col-sm-8">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
-            <dt class="col-sm-4">Kilo</dt>
-            <dd class="col-sm-8">@Model.Kilo.ToString("0.##") kg</dd>
-        </dl>
-
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 class="h5 mb-0">Aşı kayıtları</h2>
-            <a asp-controller="AsiKayitlari" asp-action="Create" asp-route-evcilHayvanId="@Model.Id"
-               class="btn btn-sm btn-outline-primary">Aşı kaydı ekle</a>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h4 mb-0">Aşı kayıtları</h2>
+            <a asp-controller="AsiKayitlari" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-sm btn-outline-primary">Aşı kaydı ekle</a>
         </div>
         @if (Model.AsiKayitlari.Count == 0)
         {
-            <p class="text-muted">Henüz aşı kaydı eklenmedi.</p>
+            <div class="vk-bos"><p>Henüz aşı kaydı eklenmedi.</p></div>
         }
-        else
-        {
-            <div class="table-responsive mb-3">
-                <table class="table table-sm align-middle">
-                    <thead>
-                        <tr>
-                            <th>Aşı</th>
-                            <th>Aşı tarihi</th>
-                            <th>Sonraki doz</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var asi in Model.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
-                        {
-                            <tr>
-                                <td>@asi.AsiAdi</td>
-                                <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
-                                <td>@(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")</td>
-                                <td class="text-end">
-                                    <a asp-controller="AsiKayitlari" asp-action="Details" asp-route-id="@asi.Id"
-                                       class="btn btn-sm btn-outline-secondary">Detay</a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 class="h5 mb-0">Randevu geçmişi</h2>
-            <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@Model.Id"
-               class="btn btn-sm btn-outline-primary">Randevu al</a>
+        <div class="vk-liste">
+            @foreach (var asi in Model.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+            {
+                <a asp-controller="AsiKayitlari" asp-action="Details" asp-route-id="@asi.Id" class="vk-satir">
+                    <partial name="_TarihKutusu" model="asi.YapildigiTarih.ToDateTime(TimeOnly.MinValue)" />
+                    <span class="vk-satir-orta">
+                        <strong>@asi.AsiAdi</strong>
+                        <small>@(asi.SonrakiDozTarihi is DateOnly sonraki ? $"Sonraki doz {sonraki:d MMMM yyyy}" : "Sonraki doz belirtilmedi")</small>
+                    </span>
+                    @if (bekleyenler.Contains(asi))
+                    {
+                        <partial name="_DozDurumu" model="asi.SonrakiDozTarihi!.Value" />
+                    }
+                    <span class="vk-satir-ok">Detay</span>
+                </a>
+            }
         </div>
+
+        <h2 class="h4 mt-5 mb-3">Randevu geçmişi</h2>
         @if (Model.Randevular.Count == 0)
         {
-            <p class="text-muted">Henüz randevu geçmişi bulunmuyor.</p>
+            <div class="vk-bos"><p>Henüz randevu geçmişi bulunmuyor.</p></div>
         }
-        else
-        {
-            <div class="table-responsive mb-3">
-                <table class="table table-sm align-middle">
-                    <thead>
-                        <tr>
-                            <th>Tarih ve saat</th>
-                            <th>Hizmet</th>
-                            <th>Veteriner</th>
-                            <th>Durum</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var randevu in Model.Randevular.OrderByDescending(r => r.Baslangic))
-                        {
-                            <tr>
-                                <td>@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
-                                <td>@randevu.Hizmet?.Ad</td>
-                                <td>@randevu.Veteriner?.AdSoyad</td>
-                                <td><partial name="_RandevuDurumu" model="randevu.Durum" /></td>
-                                <td class="text-end">
-                                    <a asp-controller="Randevular" asp-action="Details" asp-route-id="@randevu.Id"
-                                       class="btn btn-sm btn-outline-secondary">Ayrıntı</a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
+        <div class="vk-liste">
+            @foreach (var randevu in Model.Randevular.OrderByDescending(r => r.Baslangic))
+            {
+                <partial name="_RandevuSatiri" model="randevu" />
+            }
+        </div>
+    </div>
 
-        <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-primary">Randevu al</a>
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
-        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
-        <a asp-action="Index" class="btn btn-link">Listeye dön</a>
+    <div class="col-lg-4">
+        <aside class="vk-kart vk-ozet">
+            <h2 class="h5 mb-3">Bilgileri</h2>
+            <dl>
+                <div><dt>Tür</dt><dd>@Model.Tur</dd></div>
+                <div><dt>Irk</dt><dd>@Model.Irk</dd></div>
+                <div><dt>Doğum tarihi</dt><dd>@Model.DogumTarihi.ToString("d MMMM yyyy")</dd></div>
+                <div><dt>Kilo</dt><dd>@Model.Kilo.ToString("0.##") kg</dd></div>
+            </dl>
+            <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-link link-danger">Sil</a>
+            </div>
+        </aside>
     </div>
 </div>

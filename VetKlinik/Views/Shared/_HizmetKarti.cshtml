@@ -15,8 +15,8 @@
         }
         @if (User.IsInRole("Admin"))
         {
-            <a asp-controller="Hizmetler" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
-            <a asp-controller="Hizmetler" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+            <a asp-controller="Hizmetler" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-link ms-auto">Düzenle</a>
+            <a asp-controller="Hizmetler" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-link link-danger">Sil</a>
         }
     </div>
 </div>
