@@ -83,24 +83,40 @@ public class AccountController(
         if (!ModelState.IsValid)
             return View(model);
 
-        var result = await signInManager.PasswordSignInAsync(
-            model.Email.Trim(),
-            model.Password,
-            model.RememberMe,
-            lockoutOnFailure: true);
-
-        if (result.Succeeded)
+        var hata = await GirisYapAsync(model, yoneticiGirisi: false);
+        if (hata is null)
             return YerelAdreseYonlendir(returnUrl);
 
-        if (result.IsLockedOut)
-        {
-            ModelState.AddModelError(string.Empty, "Hesabınız geçici olarak kilitlendi. Daha sonra tekrar deneyin.");
-        }
-        else
-        {
-            ModelState.AddModelError(string.Empty, "E-posta veya şifre hatalı.");
-        }
+        ModelState.AddModelError(string.Empty, hata);
+        return View(model);
+    }
 
+    // Yöneticilerin ayrı giriş sayfası; üye ve veteriner hesapları buradan giremez
+    [AllowAnonymous]
+    [HttpGet]
+    public IActionResult AdminLogin(string? returnUrl = null)
+    {
+        if (User.IsInRole(Roller.Admin))
+            return YoneticiyiYonlendir(returnUrl);
+
+        ViewData["ReturnUrl"] = returnUrl;
+        return View(new LoginViewModel());
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AdminLogin(LoginViewModel model, string? returnUrl = null)
+    {
+        ViewData["ReturnUrl"] = returnUrl;
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var hata = await GirisYapAsync(model, yoneticiGirisi: true);
+        if (hata is null)
+            return YoneticiyiYonlendir(returnUrl);
+
+        ModelState.AddModelError(string.Empty, hata);
         return View(model);
     }
 
@@ -152,6 +168,36 @@ public class AccountController(
     [AllowAnonymous]
     [HttpGet]
     public IActionResult AccessDenied() => View();
+
+    // Başarılıysa oturumu açıp null, değilse gösterilecek hata mesajını döner
+    private async Task<string?> GirisYapAsync(LoginViewModel model, bool yoneticiGirisi)
+    {
+        const string hataliBilgi = "E-posta veya şifre hatalı.";
+
+        var user = await userManager.FindByEmailAsync(model.Email.Trim());
+        if (user is null)
+            return hataliBilgi;
+
+        var result = await signInManager.CheckPasswordSignInAsync(user, model.Password, lockoutOnFailure: true);
+        if (result.IsLockedOut)
+            return "Hesabınız geçici olarak kilitlendi. Daha sonra tekrar deneyin.";
+        if (!result.Succeeded)
+            return hataliBilgi;
+
+        // Rol uyarısı yalnızca şifre doğruysa verilir; hangi e-postanın yönetici olduğu dışarı sızmaz
+        if (await userManager.IsInRoleAsync(user, Roller.Admin) != yoneticiGirisi)
+            return yoneticiGirisi
+                ? "Bu hesap yönetici hesabı değil. Kullanıcı girişini kullanın."
+                : "Yönetici hesapları yönetici girişi sayfasından giriş yapar.";
+
+        await signInManager.SignInAsync(user, model.RememberMe);
+        return null;
+    }
+
+    private IActionResult YoneticiyiYonlendir(string? returnUrl) =>
+        !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)
+            ? LocalRedirect(returnUrl)
+            : RedirectToAction("Index", "Admin");
 
     private IActionResult YerelAdreseYonlendir(string? returnUrl) =>
         !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)

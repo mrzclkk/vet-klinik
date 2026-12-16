@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Server;
@@ -70,7 +71,13 @@ builder.Services.ConfigureApplicationCookie(options =>
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return Task.CompletedTask;
         }
-        context.Response.Redirect(context.RedirectUri);
+        // Yalnızca yöneticilere açık sayfalar yönetici girişine, diğerleri kullanıcı girişine gider
+        var yoneticiSayfasi = context.HttpContext.GetEndpoint()?.Metadata
+            .GetOrderedMetadata<IAuthorizeData>()
+            .Any(yetki => yetki.Roles == Roller.Admin) == true;
+        context.Response.Redirect(yoneticiSayfasi
+            ? context.RedirectUri.Replace("/Account/Login", "/Account/AdminLogin")
+            : context.RedirectUri);
         return Task.CompletedTask;
     };
     options.Events.OnRedirectToAccessDenied = context =>
