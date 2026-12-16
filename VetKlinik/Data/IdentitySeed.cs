@@ -40,7 +40,7 @@ public static class IdentitySeed
         foreach (var (eposta, adSoyad) in AdminHesaplari)
             await HesapHazirlaAsync(kullaniciYoneticisi, eposta, adSoyad, Roller.Admin);
 
-        await HesapHazirlaAsync(kullaniciYoneticisi, UyeEposta, UyeAdSoyad, Roller.Uye);
+        var uyeHesabi = await HesapHazirlaAsync(kullaniciYoneticisi, UyeEposta, UyeAdSoyad, Roller.Uye);
 
         // Örnek veterinerin hesabı, veteriner kaydına bağlanır
         var veterinerHesabi = await HesapHazirlaAsync(
@@ -58,6 +58,7 @@ public static class IdentitySeed
         }
 
         await VeterinerBaslangicTanimlariniHazirlaAsync(db, veterinerHesabi.Id);
+        await OrnekVeriSeed.EkleAsync(db, uyeHesabi.Id, veterinerHesabi.Id);
     }
 
     // Örnek veterinerin müsaitlik saatleri, hizmetleri ve uzmanlık alanları. Her biri yalnızca boşsa eklenir;
