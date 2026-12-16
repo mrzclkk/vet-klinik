@@ -26,10 +26,6 @@ Uygulama ayrıca kendi işlevlerini bir yapay zekâ asistanının çağırabilec
 - ModelContextProtocol.AspNetCore (MCP C# SDK)
 - Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
 
-## Durum
-
-Proje geliştirme aşamasındadır. Aşağıdaki bölümler çalışma ilerledikçe doldurulacaktır.
-
 ## Veritabanı Modeli (ER Diyagramı)
 
 Veritabanı SQLite, şema EF Core Code First migration'larıyla oluşur. Kullanıcı tablosu ASP.NET Core Identity'ye aittir (`ApplicationUser`, `AdSoyad` alanıyla genişletilmiştir).
@@ -120,7 +116,61 @@ erDiagram
 
 ## Ekran Görüntüleri
 
-_Yapılacak._
+Görüntüler örnek verilerle alınmıştır.
+
+### Herkese açık sayfalar
+
+**Ana sayfa:** hizmetler, bugünün çalışma saati ve haftalık çalışma saatleri.
+
+![Ana sayfa](docs/screenshots/01-ana-sayfa.jpg)
+
+**Giriş ve kayıt:** hayvan sahipleri `Uye` rolüyle kayıt olur. Zorunlu alanlar istemci ve sunucu tarafında doğrulanır.
+
+![Giriş](docs/screenshots/02-giris.png)
+
+![Kayıt](docs/screenshots/03-kayit.png)
+
+### Üye (hayvan sahibi)
+
+**Evcil hayvanlarım:** üye yalnızca kendi hayvanlarını görür, ekler, düzenler ve siler.
+
+![Evcil hayvanlarım](docs/screenshots/04-evcil-hayvanlarim.png)
+
+**Aşı kayıtları:** aşı adı, yapıldığı tarih ve sonraki doz tarihi.
+
+![Aşı kayıtları](docs/screenshots/05-asi-kayitlari.png)
+
+**Randevu alma:** hayvan, hizmet ve tarih seçilince uygun veterinerler ve saatler AJAX ile gelir. Çakışan veya müsait olmayan saatler listelenmez.
+
+![Randevu alma](docs/screenshots/06-randevu-alma.png)
+
+**Randevularım:** durum (`Bekliyor`, `Onaylandı`, `Reddedildi`, `Tamamlandı`) ve ayrıntılar.
+
+![Randevularım](docs/screenshots/07-randevularim.png)
+
+### Admin ve veteriner
+
+**Admin paneli:** klinik özeti ve yönetim bağlantıları.
+
+![Admin paneli](docs/screenshots/08-admin-paneli.png)
+
+**Hizmetler:** süre ve ücretiyle hizmet listesi. Ekleme, düzenleme ve silme yalnızca `Admin` içindir.
+
+![Hizmetler](docs/screenshots/09-hizmetler.png)
+
+**Veterinerler:** hekimler, uzmanlık alanları ve verebildikleri hizmetler.
+
+![Veterinerler](docs/screenshots/10-veterinerler.png)
+
+**Randevu yönetimi:** admin tüm randevuları, veteriner yalnızca kendi randevularını görür. Bekleyen randevu onaylanır veya reddedilir, tamamlanan randevuya muayene notu girilir.
+
+![Randevu yönetimi](docs/screenshots/11-randevu-yonetimi.png)
+
+**Hizmet raporu:** `/api/raporlar/hizmet-ozeti` ucunu jQuery AJAX ile çağırır. Randevu sayısı ve ciro gösterilir.
+
+![Hizmet raporu](docs/screenshots/12-raporlar.png)
+
+MCP araçlarının ekran görüntüleri [MCP Araçları](#mcp-araçları) bölümündedir.
 
 ## REST API Uçları
 
@@ -345,14 +395,34 @@ dotnet ef database update --project VetKlinik
 dotnet run --project VetKlinik --urls http://localhost:5244
 ```
 
-Uygulama ilk çalıştırmada veritabanı migration'larını ve başlangıç Identity rollerini uygular.
-MCP araçlarını denemek için `/Account/Register` üzerinden bir üye hesabı oluşturun; ardından
-evcil hayvan kaydedip `/Account/Profile` üzerinden MCP erişim anahtarı üretin.
+Uygulama ilk çalıştırmada veritabanı migration'larını, rolleri ve [test hesaplarını](#test-hesapları) uygular.
+MCP araçlarını denemek için `zeynep.kaya@ornek.com` hesabıyla giriş yapın, bir evcil hayvan kaydedin ve
+`/Account/Profile` üzerinden MCP erişim anahtarı üretin.
 
-Geliştirme/test ortamı için başlangıç admin hesapları (parola: `sau`):
+## Test Hesapları
 
-- `b241200060@sakarya.edu.tr`
-- `b241200004@sakarya.edu.tr`
+Tüm test hesaplarının parolası `sau`'dur. Hesaplar uygulama ilk açıldığında kendiliğinden oluşur
+([`IdentitySeed.cs`](VetKlinik/Data/IdentitySeed.cs)); var olan hesapların parolasına dokunulmaz.
+Bu sabit parolayı yerel geliştirme dışında kullanmayın.
 
-Bu sabit test parolasını yerel geliştirme dışında kullanmayın. MCP araçları evcil hayvan sahibi
-hesabıyla denenmelidir.
+| Rol | E-posta | Not |
+|---|---|---|
+| Admin | `b241200060@sakarya.edu.tr` | Tüm yönetim sayfaları |
+| Admin | `b241200004@sakarya.edu.tr` | Tüm yönetim sayfaları |
+| Veteriner | `ayse.demir@ornek.com` | "Dr. Ayşe Demir" veteriner kaydına bağlıdır; yalnızca kendi randevularını görür |
+| Üye (hayvan sahibi) | `zeynep.kaya@ornek.com` | Evcil hayvan ve randevu işlemleri |
+
+Kliniğin çalışma saatleri (Pazartesi–Cuma 09:00–18:00, Cumartesi 10:00–15:00, Pazar kapalı) ve Dr. Ayşe Demir'in
+tanımları da hazır gelir: Pazartesi–Cuma 09:00–17:00 müsaitlik, muayene, aşı, kısırlaştırma ve diş temizliği
+hizmetleri, küçük hayvan ve cerrahi uzmanlık alanları. Bu tanımlar yalnızca tablo veya veteriner kaydı boşsa eklenir; admin sonradan değiştirdiğinde yeniden
+yazılmaz. Böylece ek bir tanımlama yapmadan şu sırayla denenebilir:
+
+1. Üye hesabıyla giriş yapıp bir evcil hayvan ekleyin ve randevu alın. Randevu `Bekliyor` durumunda oluşur.
+2. Veteriner hesabıyla giriş yapıp **Randevular** sayfasından randevuyu onaylayın ya da reddedin, tamamlanan randevuya
+   muayene notu girin.
+3. Admin hesabıyla tüm randevuları, hizmetleri ve raporu yönetin.
+
+Başka bir veteriner hesabı gerekirse admin ile **Klinik → Veterinerler → Yeni veteriner** yolu kullanılır.
+Yeni üyeler `/Account/Register` sayfasından kayıt olur.
+
+MCP araçları evcil hayvan sahibi (`Uye`) hesabıyla denenmelidir.
