@@ -22,3 +22,12 @@ public class Randevu
     public RandevuDurumu Durum { get; set; } = RandevuDurumu.Bekliyor;
     public string? MuayeneNotu { get; set; }
 }
+
+public enum RandevuDurumu
+{
+    Bekliyor,
+    Onaylandi,
+    Reddedildi,
+    Tamamlandi,
+    Iptal
+}

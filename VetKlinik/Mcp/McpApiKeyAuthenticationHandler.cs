@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using VetKlinik.Models;
 
-namespace VetKlinik.Security;
+namespace VetKlinik.Mcp;
 
 public sealed class McpApiKeyAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,

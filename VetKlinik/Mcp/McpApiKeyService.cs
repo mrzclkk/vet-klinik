@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.WebUtilities;
 
-namespace VetKlinik.Security;
+namespace VetKlinik.Mcp;
 
 public sealed class McpApiKeyService
 {

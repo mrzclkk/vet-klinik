@@ -6,7 +6,6 @@ using ModelContextProtocol.Server;
 using VetKlinik.Data;
 using VetKlinik.Mcp;
 using VetKlinik.Models;
-using VetKlinik.Security;
 using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
