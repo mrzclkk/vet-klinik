@@ -19,6 +19,7 @@ public class RandevuYonetimController(ApplicationDbContext db) : Controller
 
         ViewBag.Durum = durum;
         var liste = await randevular
+            .AsNoTracking()
             .OrderByDescending(r => r.Baslangic)
             .ToListAsync();
         return View(liste);
@@ -26,7 +27,7 @@ public class RandevuYonetimController(ApplicationDbContext db) : Controller
 
     public async Task<IActionResult> Details(int id)
     {
-        var randevu = await KapsamliSorgu().FirstOrDefaultAsync(r => r.Id == id);
+        var randevu = await KapsamliSorgu().AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
         return randevu is null ? NotFound() : View(randevu);
     }
 
@@ -87,7 +88,7 @@ public class RandevuYonetimController(ApplicationDbContext db) : Controller
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
-        var randevu = await KapsamliSorgu().FirstOrDefaultAsync(r => r.Id == id);
+        var randevu = await KapsamliSorgu().AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
         return randevu is null ? NotFound() : View(randevu);
     }
 
@@ -132,7 +133,7 @@ public class RandevuYonetimController(ApplicationDbContext db) : Controller
             return NotFound();
 
         if (randevu.Durum != beklenen)
-            return Uyar(id, $"Bu randevu şu an '{randevu.Durum}' durumunda, işlem yapılamaz.");
+            return Uyar(id, "Bu randevu artık onay beklemiyor, işlem yapılamaz.");
 
         randevu.Durum = yeni;
         await db.SaveChangesAsync();

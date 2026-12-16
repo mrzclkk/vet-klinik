@@ -48,8 +48,8 @@ else
                         {
                             <td>@kayit.EvcilHayvan?.Sahip?.AdSoyad</td>
                         }
-                        <td>@kayit.YapildigiTarih.ToString("d")</td>
-                        <td>@(kayit.SonrakiDozTarihi?.ToString("d") ?? "Belirtilmedi")</td>
+                        <td>@kayit.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                        <td>@(kayit.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")</td>
                         <td class="text-end text-nowrap">
                             <a asp-action="Details" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
                             <a asp-action="Edit" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>

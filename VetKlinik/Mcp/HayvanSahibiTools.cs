@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -96,7 +97,7 @@ public sealed class HayvanSahibiTools(
             .ToListAsync(cancellationToken);
 
         var eslesenler = eslesenHayvanlar
-            .Where(h => string.Equals(h.Ad, hayvanAdi.Trim(), StringComparison.OrdinalIgnoreCase))
+            .Where(h => AdlarAyniMi(h.Ad, hayvanAdi.Trim()))
             .ToList();
 
         return eslesenler.Count switch
@@ -106,6 +107,12 @@ public sealed class HayvanSahibiTools(
             _ => throw new McpException("Aynı adda birden fazla evcil hayvanınız var; randevu için adını benzersizleştirin.")
         };
     }
+
+    // Büyük/küçük harf farkı önemsizdir. Türkçe kuralla "ışık" = "Işık" olur;
+    // ikinci karşılaştırma "LIMON" gibi Türkçe karaktersiz yazımları da kabul eder.
+    private static bool AdlarAyniMi(string kayitliAd, string arananAd) =>
+        string.Compare(kayitliAd, arananAd, CultureInfo.GetCultureInfo("tr-TR"), CompareOptions.IgnoreCase) == 0
+        || string.Equals(kayitliAd, arananAd, StringComparison.OrdinalIgnoreCase);
 }
 
 public sealed record RandevuOlusturMcpCevabi(bool Basarili, string Mesaj, int? RandevuId);

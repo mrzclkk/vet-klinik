@@ -1,9 +1,9 @@
 /* VetKlinik teması: Bootstrap 5 değişkenleri üzerine */
 :root {
-    --bs-primary: #1d8a4a;
-    --bs-primary-rgb: 29, 138, 74;
-    --bs-link-color: #1d8a4a;
-    --bs-link-color-rgb: 29, 138, 74;
+    --bs-primary: #1a7f43;
+    --bs-primary-rgb: 26, 127, 67;
+    --bs-link-color: #1a7f43;
+    --bs-link-color-rgb: 26, 127, 67;
     --bs-link-hover-color: #166c3a;
     --bs-link-hover-color-rgb: 22, 108, 58;
     --bs-body-bg: #f6f8f6;
@@ -39,28 +39,28 @@ main {
 }
 
 .btn-primary {
-    --bs-btn-bg: #1d8a4a;
-    --bs-btn-border-color: #1d8a4a;
+    --bs-btn-bg: #1a7f43;
+    --bs-btn-border-color: #1a7f43;
     --bs-btn-hover-bg: #166c3a;
     --bs-btn-hover-border-color: #166c3a;
     --bs-btn-active-bg: #14452a;
     --bs-btn-active-border-color: #14452a;
-    --bs-btn-disabled-bg: #1d8a4a;
-    --bs-btn-disabled-border-color: #1d8a4a;
+    --bs-btn-disabled-bg: #1a7f43;
+    --bs-btn-disabled-border-color: #1a7f43;
 }
 
 .btn-outline-primary {
-    --bs-btn-color: #1d8a4a;
-    --bs-btn-border-color: #1d8a4a;
-    --bs-btn-hover-bg: #1d8a4a;
-    --bs-btn-hover-border-color: #1d8a4a;
+    --bs-btn-color: #1a7f43;
+    --bs-btn-border-color: #1a7f43;
+    --bs-btn-hover-bg: #1a7f43;
+    --bs-btn-hover-border-color: #1a7f43;
     --bs-btn-active-bg: #166c3a;
     --bs-btn-active-border-color: #166c3a;
 }
 
 .btn:focus-visible, .form-control:focus, .form-select:focus, .nav-link:focus-visible {
-    border-color: #1d8a4a;
-    box-shadow: 0 0 0 .25rem rgba(29, 138, 74, .25);
+    border-color: #1a7f43;
+    box-shadow: 0 0 0 .25rem rgba(26, 127, 67, .25);
 }
 
 /* Menü */
@@ -83,7 +83,7 @@ main {
     width: 2.25rem;
     height: 2.25rem;
     border-radius: .7rem;
-    background: #1d8a4a;
+    background: #1a7f43;
     color: #fff;
 }
 
@@ -186,7 +186,7 @@ main {
     display: inline-block;
     padding: .35rem .85rem;
     border-radius: .4rem;
-    background: rgba(29, 138, 74, .92);
+    background: rgba(26, 127, 67, .92);
     font-size: .8rem;
     font-weight: 700;
     letter-spacing: .08em;
@@ -281,7 +281,7 @@ main {
     height: 2.75rem;
     border-radius: .8rem;
     background: var(--vk-acik);
-    color: #1d8a4a;
+    color: #1a7f43;
 }
 
 .vk-fiyat {
@@ -315,6 +315,9 @@ main {
     background: var(--vk-acik);
     font-weight: 700;
 }
+
+/* Yeşil zeminde düğme yazıları okunaklı kalsın */
+.vk-saatler .btn { --bs-btn-bg: #fff; }
 
 /* Alt bilgi */
 .vk-footer {
@@ -386,7 +389,7 @@ main > h1::after, main > div > h1:not(.h3)::after, main > div > div > h1:not(.h3
 
 .vk-logo {
     background: var(--vk-gradyan);
-    box-shadow: 0 6px 16px rgba(29, 138, 74, .35);
+    box-shadow: 0 6px 16px rgba(26, 127, 67, .35);
 }
 
 .vk-navbar .nav-link {
@@ -405,11 +408,11 @@ main > h1::after, main > div > h1:not(.h3)::after, main > div > div > h1:not(.h3
 .btn-primary {
     --bs-btn-hover-color: #fff;
     background-image: var(--vk-gradyan);
-    box-shadow: 0 6px 16px rgba(29, 138, 74, .28);
+    box-shadow: 0 6px 16px rgba(26, 127, 67, .28);
 }
 
 .btn-primary:hover {
-    box-shadow: 0 10px 22px rgba(29, 138, 74, .38);
+    box-shadow: 0 10px 22px rgba(26, 127, 67, .38);
 }
 
 .btn-lg {
@@ -426,17 +429,17 @@ main > h1::after, main > div > h1:not(.h3)::after, main > div > div > h1:not(.h3
 }
 
 .form-control:hover, .form-select:hover {
-    border-color: rgba(29, 138, 74, .5);
+    border-color: rgba(26, 127, 67, .5);
 }
 
 .form-check-input:checked {
-    background-color: #1d8a4a;
-    border-color: #1d8a4a;
+    background-color: #1a7f43;
+    border-color: #1a7f43;
 }
 
 .form-check-input:focus {
-    border-color: #1d8a4a;
-    box-shadow: 0 0 0 .25rem rgba(29, 138, 74, .25);
+    border-color: #1a7f43;
+    box-shadow: 0 0 0 .25rem rgba(26, 127, 67, .25);
 }
 
 /* Kartlar */
@@ -475,7 +478,7 @@ a:has(> .vk-hizmet) {
 
 .vk-fiyat.text-warning {
     background: none;
-    color: var(--bs-warning) !important;
+    color: #b45309 !important;
 }
 
 .vk-foto-kart {
@@ -529,7 +532,7 @@ a:has(> .vk-hizmet) {
 }
 
 .vk-rozet {
-    border: 1px solid rgba(29, 138, 74, .18);
+    border: 1px solid rgba(26, 127, 67, .18);
 }
 
 /* Giriş / kayıt: ikiye bölünmüş kart */
@@ -772,7 +775,7 @@ a:has(> .vk-hizmet) {
 /* Yönetim asistanının kayıt listesi */
 .vk-sohbet-liste {
     padding: .7rem .85rem;
-    border: 1px solid rgba(29, 138, 74, .25);
+    border: 1px solid rgba(26, 127, 67, .25);
     border-radius: 1rem;
     font-size: .88rem;
 }
@@ -799,7 +802,7 @@ a:has(> .vk-hizmet) {
 
 .vk-sohbet-oneriler button {
     padding: .35rem .8rem;
-    border: 1px solid rgba(29, 138, 74, .35);
+    border: 1px solid rgba(26, 127, 67, .35);
     border-radius: 2rem;
     background: #fff;
     color: var(--vk-koyu);

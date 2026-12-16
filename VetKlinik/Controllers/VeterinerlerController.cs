@@ -16,6 +16,7 @@ public class VeterinerlerController(
         var veterinerler = await db.Veterinerler
             .Include(v => v.Uzmanliklar)
             .Include(v => v.Hizmetler)
+            .AsNoTracking()
             .OrderBy(v => v.AdSoyad)
             .ToListAsync();
         return View(veterinerler);

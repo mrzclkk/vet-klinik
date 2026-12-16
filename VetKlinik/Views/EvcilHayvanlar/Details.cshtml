@@ -13,7 +13,7 @@
             <dt class="col-sm-4">Irk</dt>
             <dd class="col-sm-8">@Model.Irk</dd>
             <dt class="col-sm-4">Doğum tarihi</dt>
-            <dd class="col-sm-8">@Model.DogumTarihi.ToString("d")</dd>
+            <dd class="col-sm-8">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
             <dt class="col-sm-4">Kilo</dt>
             <dd class="col-sm-8">@Model.Kilo.ToString("0.##") kg</dd>
         </dl>
@@ -44,8 +44,8 @@
                         {
                             <tr>
                                 <td>@asi.AsiAdi</td>
-                                <td>@asi.YapildigiTarih.ToString("d")</td>
-                                <td>@(asi.SonrakiDozTarihi?.ToString("d") ?? "Belirtilmedi")</td>
+                                <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                <td>@(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")</td>
                                 <td class="text-end">
                                     <a asp-controller="AsiKayitlari" asp-action="Details" asp-route-id="@asi.Id"
                                        class="btn btn-sm btn-outline-secondary">Detay</a>

@@ -16,7 +16,8 @@
 </div>
 <div class="mb-3">
     <label asp-for="YapildigiTarih" class="form-label"></label>
-    <input asp-for="YapildigiTarih" class="form-control" />
+    <input asp-for="YapildigiTarih" class="form-control"
+           max="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" />
     <span asp-validation-for="YapildigiTarih" class="text-danger"></span>
 </div>
 <div class="mb-3">

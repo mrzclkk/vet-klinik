@@ -7,6 +7,7 @@ public class AsiKaydi : IValidatableObject
     public int Id { get; set; }
 
     [Display(Name = "Evcil hayvan")]
+    [Required(ErrorMessage = "Evcil hayvan seçin.")]
     [Range(1, int.MaxValue, ErrorMessage = "Evcil hayvan seçin.")]
     public int EvcilHayvanId { get; set; }
     public EvcilHayvan? EvcilHayvan { get; set; }
@@ -31,6 +32,11 @@ public class AsiKaydi : IValidatableObject
         {
             yield return new ValidationResult(
                 "Aşı tarihi zorunludur.", [nameof(YapildigiTarih)]);
+        }
+        else if (YapildigiTarih > DateOnly.FromDateTime(DateTime.Today))
+        {
+            yield return new ValidationResult(
+                "Aşı tarihi gelecekte olamaz.", [nameof(YapildigiTarih)]);
         }
 
         if (SonrakiDozTarihi is DateOnly sonrakiDoz && sonrakiDoz <= YapildigiTarih)
