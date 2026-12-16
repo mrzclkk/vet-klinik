@@ -13,6 +13,12 @@ public static class IdentitySeed
         ("b241200004@sakarya.edu.tr", "Agah Faruk Küçük")
     ];
 
+    // Veteriner ve üye rollerini elle denemek için örnek hesaplar (parola: sau)
+    private const string VeterinerEposta = "ayse.demir@ornek.com";
+    private const string VeterinerAdSoyad = "Dr. Ayşe Demir";
+    private const string UyeEposta = "zeynep.kaya@ornek.com";
+    private const string UyeAdSoyad = "Zeynep Kaya";
+
     public static async Task BaslatAsync(IServiceProvider servisler)
     {
         var db = servisler.GetRequiredService<ApplicationDbContext>();
@@ -28,29 +34,104 @@ public static class IdentitySeed
             }
         }
 
+        await CalismaSaatleriniHazirlaAsync(db);
+
         var kullaniciYoneticisi = servisler.GetRequiredService<UserManager<ApplicationUser>>();
         foreach (var (eposta, adSoyad) in AdminHesaplari)
-        {
-            var admin = await kullaniciYoneticisi.FindByEmailAsync(eposta);
-            if (admin is null)
-            {
-                admin = new ApplicationUser
-                {
-                    UserName = eposta,
-                    Email = eposta,
-                    AdSoyad = adSoyad,
-                    EmailConfirmed = true
-                };
-                var sonuc = await kullaniciYoneticisi.CreateAsync(admin, "sau");
-                SonucKontrolEt(sonuc, $"Admin hesabı oluşturulamadı: {eposta}");
-            }
+            await HesapHazirlaAsync(kullaniciYoneticisi, eposta, adSoyad, Roller.Admin);
 
-            if (!await kullaniciYoneticisi.IsInRoleAsync(admin, Roller.Admin))
-            {
-                var sonuc = await kullaniciYoneticisi.AddToRoleAsync(admin, Roller.Admin);
-                SonucKontrolEt(sonuc, $"Admin rolü atanamadı: {eposta}");
-            }
+        await HesapHazirlaAsync(kullaniciYoneticisi, UyeEposta, UyeAdSoyad, Roller.Uye);
+
+        // Örnek veterinerin hesabı, veteriner kaydına bağlanır
+        var veterinerHesabi = await HesapHazirlaAsync(
+            kullaniciYoneticisi, VeterinerEposta, VeterinerAdSoyad, Roller.Veteriner);
+        if (!await db.Veterinerler.AnyAsync(v => v.KullaniciId == veterinerHesabi.Id))
+        {
+            // Hesabı olmayan aynı adlı kayıt varsa onu bağla, yoksa yeni kayıt aç
+            var kayit = await db.Veterinerler
+                .FirstOrDefaultAsync(v => v.AdSoyad == VeterinerAdSoyad && v.KullaniciId == null);
+            if (kayit is null)
+                db.Veterinerler.Add(new Veteriner { AdSoyad = VeterinerAdSoyad, KullaniciId = veterinerHesabi.Id });
+            else
+                kayit.KullaniciId = veterinerHesabi.Id;
+            await db.SaveChangesAsync();
         }
+
+        await VeterinerBaslangicTanimlariniHazirlaAsync(db, veterinerHesabi.Id);
+    }
+
+    // Örnek veterinerin müsaitlik saatleri, hizmetleri ve uzmanlık alanları. Her biri yalnızca boşsa eklenir;
+    // admin sonradan düzenlediyse üzerine yazılmaz.
+    private static async Task VeterinerBaslangicTanimlariniHazirlaAsync(ApplicationDbContext db, string kullaniciId)
+    {
+        var veteriner = await db.Veterinerler
+            .Include(v => v.Musaitlikler)
+            .Include(v => v.Hizmetler)
+            .Include(v => v.Uzmanliklar)
+            .FirstAsync(v => v.KullaniciId == kullaniciId);
+
+        if (veteriner.Musaitlikler.Count == 0)
+        {
+            var haftaIci = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
+            foreach (var gun in haftaIci)
+                veteriner.Musaitlikler.Add(new Musaitlik { Gun = gun, Baslangic = new TimeOnly(9, 0), Bitis = new TimeOnly(17, 0) });
+        }
+
+        if (veteriner.Hizmetler.Count == 0)
+        {
+            string[] hizmetAdlari = ["Muayene", "Aşı", "Kısırlaştırma", "Diş temizliği"];
+            veteriner.Hizmetler.AddRange(await db.Hizmetler.Where(h => hizmetAdlari.Contains(h.Ad)).ToListAsync());
+        }
+
+        if (veteriner.Uzmanliklar.Count == 0)
+        {
+            string[] uzmanlikAdlari = ["Küçük hayvan", "Cerrahi"];
+            veteriner.Uzmanliklar.AddRange(await db.UzmanlikAlanlari.Where(u => uzmanlikAdlari.Contains(u.Ad)).ToListAsync());
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    // Klinik başlangıç çalışma saatleri. Yalnızca tablo boşsa eklenir; admin sonradan sildiği veya
+    // değiştirdiği günler (örneğin kapalı bir gün) her açılışta geri gelmez.
+    private static async Task CalismaSaatleriniHazirlaAsync(ApplicationDbContext db)
+    {
+        if (await db.CalismaSaatleri.AnyAsync())
+            return;
+
+        var haftaIci = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
+        foreach (var gun in haftaIci)
+            db.CalismaSaatleri.Add(new CalismaSaati { Gun = gun, Acilis = new TimeOnly(9, 0), Kapanis = new TimeOnly(18, 0) });
+
+        db.CalismaSaatleri.Add(new CalismaSaati { Gun = DayOfWeek.Saturday, Acilis = new TimeOnly(10, 0), Kapanis = new TimeOnly(15, 0) });
+        await db.SaveChangesAsync();
+    }
+
+    // Hesap yoksa oluşturur, rolü yoksa atar. Var olan hesabın parolasına dokunmaz.
+    private static async Task<ApplicationUser> HesapHazirlaAsync(
+        UserManager<ApplicationUser> kullaniciYoneticisi, string eposta, string adSoyad, string rol)
+    {
+        var kullanici = await kullaniciYoneticisi.FindByEmailAsync(eposta);
+        if (kullanici is null)
+        {
+            kullanici = new ApplicationUser
+            {
+                UserName = eposta,
+                Email = eposta,
+                AdSoyad = adSoyad,
+                EmailConfirmed = true
+            };
+            var sonuc = await kullaniciYoneticisi.CreateAsync(kullanici, "sau");
+            SonucKontrolEt(sonuc, $"Hesap oluşturulamadı: {eposta}");
+        }
+
+        if (!await kullaniciYoneticisi.IsInRoleAsync(kullanici, rol))
+        {
+            var sonuc = await kullaniciYoneticisi.AddToRoleAsync(kullanici, rol);
+            SonucKontrolEt(sonuc, $"{rol} rolü atanamadı: {eposta}");
+        }
+
+        return kullanici;
     }
 
     private static void SonucKontrolEt(IdentityResult sonuc, string mesaj)
