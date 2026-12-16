@@ -123,9 +123,18 @@
             <span>@VetKlinik.Models.KlinikBilgileri.Telefon · @VetKlinik.Models.KlinikBilgileri.Eposta</span>
         </div>
     </footer>
+    @* Üye sohbet eder; ziyaretçi kayıt sayfasına yönlendirilir (giriş/kayıt sayfaları hariç) *@
+    @if (User.IsInRole("Uye") || (User.Identity?.IsAuthenticated != true && !sayfa.StartsWith("Account/")))
+    {
+        <partial name="_Sohbet" />
+    }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (User.IsInRole("Uye"))
+    {
+        <script src="~/js/sohbet.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

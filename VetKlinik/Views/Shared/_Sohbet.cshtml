@@ -1,0 +1,48 @@
+@using System.Security.Claims
+<button type="button" class="vk-sohbet-dugme" data-bs-toggle="offcanvas"
+        data-bs-target="#sohbet" aria-controls="sohbet">
+    <span class="vk-sohbet-pati"><partial name="_Pati" /></span>
+    Asistana sor
+</button>
+
+<div class="offcanvas vk-sohbet @(User.IsInRole("Uye") ? "" : "vk-sohbet-ziyaretci")" tabindex="-1" id="sohbet" aria-labelledby="sohbetBaslik"
+     data-bs-backdrop="false" data-bs-scroll="true">
+    <div class="vk-sohbet-ust">
+        <span class="vk-sohbet-pati"><partial name="_Pati" /></span>
+        <div class="me-auto">
+            <h2 class="h6 mb-0" id="sohbetBaslik">VetKlinik Asistanı</h2>
+            <small><span class="vk-sohbet-nokta"></span> Size yardıma hazır</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
+    </div>
+    @if (!User.IsInRole("Uye"))
+    {
+        var donus = Context.Request.Path + Context.Request.QueryString;
+        <div class="offcanvas-body">
+            <div class="vk-balon vk-balon-asistan mb-3">Merhaba! Size yardımcı olabilmem için önce üye olmanız gerekiyor. Kayıt olduktan sonra bu sayfaya dönersiniz.</div>
+            <a class="btn btn-primary w-100 mb-2" asp-controller="Account" asp-action="Register" asp-route-returnUrl="@donus">Kayıt ol</a>
+            <a class="btn btn-outline-primary w-100" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@donus">Zaten üyeyim, giriş yap</a>
+        </div>
+    }
+    else
+    {
+        <div class="offcanvas-body d-flex flex-column gap-2">
+            <div id="sohbetMesajlar" data-kullanici="@User.FindFirstValue(ClaimTypes.NameIdentifier)"
+                 data-hayvan-ekle="@Url.Action("Create", "EvcilHayvanlar")" class="vk-sohbet-mesajlar" aria-live="polite">
+                <div class="vk-balon vk-balon-asistan">Merhaba! Hizmetler, uygun saatler, aşı takvimi ve randevu konusunda yardımcı olabilirim.</div>
+            </div>
+            <div id="sohbetOneriler" class="vk-sohbet-oneriler">
+                <button type="button">Hizmetler ve ücretler neler?</button>
+                <button type="button">Yarın muayene için boş saatler?</button>
+                <button type="button">Hayvanlarımın aşı takvimi</button>
+                <button type="button">Randevu almak istiyorum</button>
+            </div>
+            <form id="sohbetFormu" class="d-flex gap-2">
+                <input id="sohbetGirdi" class="form-control" maxlength="1000" autocomplete="off"
+                       placeholder="Sorunuzu yazın" aria-label="Sorunuz" required />
+                <button type="submit" class="btn btn-primary">Gönder</button>
+            </form>
+            <small class="text-muted">Yazdıklarınız cevap üretmek için Google Gemini'ye gönderilir.</small>
+        </div>
+    }
+</div>
