@@ -90,6 +90,7 @@ builder.Services.AddScoped<IRandevuService, RandevuService>();
 // Sohbet asistanı, MCP araç sınıflarını da kullanır
 builder.Services.AddScoped<KlinikTools>();
 builder.Services.AddScoped<HayvanSahibiTools>();
+builder.Services.AddScoped<YonetimAraclari>();
 builder.Services.AddScoped<SohbetService>();
 
 var app = builder.Build();

@@ -7,6 +7,7 @@ using ModelContextProtocol;
 using VetKlinik.Controllers.Api;
 using VetKlinik.Data;
 using VetKlinik.Mcp;
+using VetKlinik.Models;
 
 namespace VetKlinik.Services;
 
@@ -17,6 +18,7 @@ public class SohbetService(
     IRandevuService randevuService,
     KlinikTools klinikAraclari,
     HayvanSahibiTools sahipAraclari,
+    YonetimAraclari yonetimAraclari,
     IHttpContextAccessor httpContextAccessor)
 {
     // randevu_oner aracının hazırladığı, kullanıcının onayını bekleyen randevu
@@ -30,6 +32,9 @@ public class SohbetService(
     public async Task<SohbetCevabi> CevaplaAsync(
         IEnumerable<SohbetMesaji> gecmis, CancellationToken cancellationToken)
     {
+        // Admin yönetim asistanını, üye kendi asistanını kullanır; araçları ve talimatları ayrıdır
+        var yonetici = httpContextAccessor.HttpContext?.User.IsInRole(Roller.Admin) == true;
+
         using var istemci = new Client(apiKey: ayarlar["Gemini:ApiKey"])
             .AsIChatClient(ayarlar["Gemini:Model"])
             .AsBuilder()
@@ -51,36 +56,76 @@ public class SohbetService(
             })
             .Build();
 
-        var mesajlar = new List<ChatMessage> { new(ChatRole.System, Talimat()) };
+        var mesajlar = new List<ChatMessage> { new(ChatRole.System, yonetici ? YonetimTalimati() : UyeTalimati()) };
         mesajlar.AddRange(gecmis.Select(m =>
             new ChatMessage(m.Rol == "asistan" ? ChatRole.Assistant : ChatRole.User, m.Metin)));
 
         var secenekler = new ChatOptions
         {
+            Temperature = 0,
             Tools =
             [
                 AIFunctionFactory.Create(klinikAraclari.HizmetleriListele, "hizmetleri_listele"),
                 AIFunctionFactory.Create(klinikAraclari.UygunSaatler, "uygun_saatler"),
-                AIFunctionFactory.Create(HayvanlarimAsync, "hayvanlarim"),
-                AIFunctionFactory.Create(sahipAraclari.AsiTakvimi, "asi_takvimi"),
-                AIFunctionFactory.Create(RandevuOnerAsync, "randevu_oner"),
-                AIFunctionFactory.Create(HayvanKaydinaYonlendir, "hayvan_kaydina_yonlendir")
+                .. yonetici ? YonetimAracListesi() : UyeAracListesi()
             ]
         };
 
         var cevap = await istemci.GetResponseAsync(mesajlar, secenekler, cancellationToken);
-        return new SohbetCevabi(cevap.Text, oneri, hayvanKaydiGerekli);
+        return new SohbetCevabi(cevap.Text, oneri, hayvanKaydiGerekli, yonetimAraclari.Listeler);
     }
 
-    private static string Talimat()
+    private List<AITool> UyeAracListesi() =>
+    [
+        AIFunctionFactory.Create(HayvanlarimAsync, "hayvanlarim"),
+        AIFunctionFactory.Create(sahipAraclari.AsiTakvimi, "asi_takvimi"),
+        AIFunctionFactory.Create(RandevuOnerAsync, "randevu_oner"),
+        AIFunctionFactory.Create(HayvanKaydinaYonlendir, "hayvan_kaydina_yonlendir")
+    ];
+
+    private List<AITool> YonetimAracListesi() =>
+    [
+        AIFunctionFactory.Create(yonetimAraclari.RandevulariListeleAsync, "randevulari_listele"),
+        AIFunctionFactory.Create(yonetimAraclari.AsilariListeleAsync, "asilari_listele")
+    ];
+
+    private static string YonetimTalimati()
     {
-        // Model "cuma" gibi gün adlarının tarihini yanlış hesaplayabildiği için liste hazır verilir
-        var gunler = string.Join(", ", Enumerable.Range(0, 14)
-            .Select(i => DateTime.Today.AddDays(i).ToString("yyyy-MM-dd dddd")));
+        // Hafta ve ay sınırları hazır verilir; model tarih hesabında yanılabiliyor
+        var bugun = DateTime.Today;
+        var pazartesi = bugun.AddDays(-(((int)bugun.DayOfWeek + 6) % 7));
+        var ayBasi = new DateTime(bugun.Year, bugun.Month, 1);
+        string Aralik(DateTime ilk, DateTime son) => $"{ilk:yyyy-MM-dd} – {son:yyyy-MM-dd}";
 
         return $"""
+        Sen VetKlinik veteriner kliniğinin yönetim asistanısın; klinik yöneticisiyle konuşuyorsun.
+        Şu an: {DateTime.Now:yyyy-MM-dd HH:mm, dddd}. Günler: {GunListesi(pazartesi, 21)}.
+        Bu hafta: {Aralik(pazartesi, pazartesi.AddDays(6))}.
+        Geçen hafta: {Aralik(pazartesi.AddDays(-7), pazartesi.AddDays(-1))}.
+        Gelecek hafta: {Aralik(pazartesi.AddDays(7), pazartesi.AddDays(13))}.
+        Bu ay: {Aralik(ayBasi, ayBasi.AddMonths(1).AddDays(-1))}.
+        Tarihleri bu listeden bul, kendin hesaplama.
+        Kısa ve sade Türkçe ile, düz metin olarak cevap ver; yıldız, kalın yazı veya tablo kullanma.
+        Araçların bulduğu kayıtlar cevabının altında liste olarak zaten gösterilir. Kayıtları tek tek yazma;
+        sayıları içeren bir iki cümlelik özet yaz. Yalnızca tek bir kayıt sorulursa onun bilgisini yaz.
+        Bilgiyi yalnızca araçlardan al, tahmin etme. Sayıları araçların verdiği toplamlardan söyle.
+        Randevu sayısı olarak geçerli randevu sayısını söyle; iptal ve reddedilenleri ayrıca belirt.
+        Yalnızca sorulanla ilgili aracı çağır. Genel durum veya özet istenirse randevuları,
+        dozu gelen aşıları ve geciken aşıları ayrı ayrı listele.
+        Sen kayıt değiştiremezsin; onay, ret ve düzenleme için ilgili yönetim sayfasına yönlendir.
+        Klinik dışındaki konuları nazikçe reddet.
+        """;
+    }
+
+    // Model "cuma" gibi gün adlarının tarihini yanlış hesaplayabildiği için liste hazır verilir
+    private static string GunListesi(DateTime ilk, int adet) =>
+        string.Join(", ", Enumerable.Range(0, adet).Select(i => ilk.AddDays(i).ToString("yyyy-MM-dd dddd")));
+
+    private static string UyeTalimati()
+    {
+        return $"""
         Sen VetKlinik veteriner kliniğinin sohbet asistanısın. Şu an: {DateTime.Now:yyyy-MM-dd HH:mm, dddd}.
-        Önümüzdeki günler: {gunler}. Gün adı geçerse tarihi bu listeden bul.
+        Önümüzdeki günler: {GunListesi(DateTime.Today, 14)}. Gün adı geçerse tarihi bu listeden bul.
         Kısa ve sade Türkçe ile, düz metin olarak cevap ver.
         Hizmet, saat, hayvan ve aşı bilgisini yalnızca araçlardan al; tahmin etme.
         Randevu için önce randevu_oner aracını çağır. Sen randevu oluşturamazsın:
@@ -140,6 +185,7 @@ public class SohbetService(
         ?? throw new InvalidOperationException("Sohbet için giriş yapılmış olmalıdır.");
 }
 
-public record SohbetCevabi(string Cevap, RandevuOnerisi? Oneri, bool HayvanKaydiGerekli);
+public record SohbetCevabi(
+    string Cevap, RandevuOnerisi? Oneri, bool HayvanKaydiGerekli, List<SohbetListesi> Listeler);
 
 public record RandevuOnerisi(int EvcilHayvanId, int VeterinerId, int HizmetId, DateTime Baslangic, string Ozet);

@@ -5,7 +5,7 @@ $(function () {
     const $oneriler = $("#sohbetOneriler");
 
     // sessionStorage sayfa değişince korunur, sekme kapanınca tarayıcı tarafından silinir.
-    // Kayıt türleri: kullanici, asistan (metin) · oneri (onay bekleyen randevu) · hayvanEkle
+    // Kayıt türleri: kullanici, asistan (metin) · oneri (onay bekleyen randevu) · hayvanEkle · liste
     const ANAHTAR = "sohbet-" + $mesajlar.data("kullanici");
     let kayitlar = JSON.parse(sessionStorage.getItem(ANAHTAR) ?? "[]");
 
@@ -22,6 +22,7 @@ $(function () {
     function goster(kayit) {
         if (kayit.tur === "oneri") oneriGoster(kayit);
         else if (kayit.tur === "hayvanEkle") hayvanEkleGoster();
+        else if (kayit.tur === "liste") listeGoster(kayit);
         else balonEkle(kayit.metin, "vk-balon-" + kayit.tur);
     }
 
@@ -40,6 +41,15 @@ $(function () {
         $("<a class='btn btn-sm btn-primary align-self-start'>Evcil hayvan ekle</a>")
             .attr("href", $mesajlar.data("hayvan-ekle"))
             .appendTo($mesajlar);
+        sonaKaydir();
+    }
+
+    // Yönetim asistanının bulduğu kayıtlar; veritabanından gelir, modelin yazdığı metin değildir
+    function listeGoster(liste) {
+        const $kart = $("<div class='vk-sohbet-liste'>").append($("<strong>").text(liste.baslik));
+        const $satirlar = $("<ul>").appendTo($kart);
+        liste.satirlar.forEach(satir => $satirlar.append($("<li>").text(satir)));
+        $kart.appendTo($mesajlar);
         sonaKaydir();
     }
 
@@ -98,6 +108,7 @@ $(function () {
                 kayitlar.push({ tur: "kullanici", metin: metin });
                 const cevap = sonuc.cevap || "Cevap üretemedim, soruyu başka türlü sorar mısınız?";
                 ekle({ tur: "asistan", metin: cevap.slice(0, 4000) });
+                sonuc.listeler.forEach(l => ekle({ tur: "liste", baslik: l.baslik, satirlar: l.satirlar }));
                 if (sonuc.oneri) ekle({ tur: "oneri", oneri: sonuc.oneri });
                 if (sonuc.hayvanKaydiGerekli) ekle({ tur: "hayvanEkle" });
             })
