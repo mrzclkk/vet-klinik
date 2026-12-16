@@ -1,21 +1,32 @@
 @using System.Security.Claims
+@{
+    var yonetici = User.IsInRole("Admin");
+    var uye = User.IsInRole("Uye");
+
+    var karsilama = yonetici
+        ? "Merhaba! Kliniğin randevularını, aşı durumunu ve bekleyen işleri sorabilirsiniz."
+        : "Merhaba! Hizmetler, uygun saatler, aşı takvimi ve randevu konusunda yardımcı olabilirim.";
+    string[] hazirSorular = yonetici
+        ? ["Bugün hangi randevular var?", "Bu haftanın randevuları", "Bu hafta dozu gelen aşılar", "Geciken aşılar var mı?", "Onay bekleyen randevular"]
+        : ["Hizmetler ve ücretler neler?", "Yarın muayene için boş saatler?", "Hayvanlarımın aşı takvimi", "Randevu almak istiyorum"];
+}
 <button type="button" class="vk-sohbet-dugme" data-bs-toggle="offcanvas"
         data-bs-target="#sohbet" aria-controls="sohbet">
     <span class="vk-sohbet-pati"><partial name="_Pati" /></span>
     Asistana sor
 </button>
 
-<div class="offcanvas vk-sohbet @(User.IsInRole("Uye") ? "" : "vk-sohbet-ziyaretci")" tabindex="-1" id="sohbet" aria-labelledby="sohbetBaslik"
+<div class="offcanvas vk-sohbet @(uye || yonetici ? "" : "vk-sohbet-ziyaretci")" tabindex="-1" id="sohbet" aria-labelledby="sohbetBaslik"
      data-bs-backdrop="false" data-bs-scroll="true">
     <div class="vk-sohbet-ust">
         <span class="vk-sohbet-pati"><partial name="_Pati" /></span>
         <div class="me-auto">
-            <h2 class="h6 mb-0" id="sohbetBaslik">VetKlinik Asistanı</h2>
+            <h2 class="h6 mb-0" id="sohbetBaslik">@(yonetici ? "Yönetim Asistanı" : "VetKlinik Asistanı")</h2>
             <small><span class="vk-sohbet-nokta"></span> Size yardıma hazır</small>
         </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
     </div>
-    @if (!User.IsInRole("Uye"))
+    @if (!uye && !yonetici)
     {
         var donus = Context.Request.Path + Context.Request.QueryString;
         <div class="offcanvas-body">
@@ -29,13 +40,13 @@
         <div class="offcanvas-body d-flex flex-column gap-2">
             <div id="sohbetMesajlar" data-kullanici="@User.FindFirstValue(ClaimTypes.NameIdentifier)"
                  data-hayvan-ekle="@Url.Action("Create", "EvcilHayvanlar")" class="vk-sohbet-mesajlar" aria-live="polite">
-                <div class="vk-balon vk-balon-asistan">Merhaba! Hizmetler, uygun saatler, aşı takvimi ve randevu konusunda yardımcı olabilirim.</div>
+                <div class="vk-balon vk-balon-asistan">@karsilama</div>
             </div>
             <div id="sohbetOneriler" class="vk-sohbet-oneriler">
-                <button type="button">Hizmetler ve ücretler neler?</button>
-                <button type="button">Yarın muayene için boş saatler?</button>
-                <button type="button">Hayvanlarımın aşı takvimi</button>
-                <button type="button">Randevu almak istiyorum</button>
+                @foreach (var soru in hazirSorular)
+                {
+                    <button type="button">@soru</button>
+                }
             </div>
             <form id="sohbetFormu" class="d-flex gap-2">
                 <input id="sohbetGirdi" class="form-control" maxlength="1000" autocomplete="off"

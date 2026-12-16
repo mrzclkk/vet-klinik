@@ -14,6 +14,7 @@
         string Aktif(params string[] onEkler) => onEkler.Any(sayfa.StartsWith) ? "active" : "";
         // Kapak fotoğrafı olan sayfada menü fotoğrafın üzerinde şeffaf durur
         var kapakli = IsSectionDefined("Kapak");
+        var sohbetEdebilir = User.IsInRole("Uye") || User.IsInRole("Admin");
     }
     <header class="@(kapakli ? "vk-ust-kapak" : "sticky-top")">
         <nav class="navbar navbar-expand-xl vk-navbar py-2" data-bs-theme="@(kapakli ? "dark" : "light")">
@@ -123,15 +124,15 @@
             <span>@VetKlinik.Models.KlinikBilgileri.Telefon · @VetKlinik.Models.KlinikBilgileri.Eposta</span>
         </div>
     </footer>
-    @* Üye sohbet eder; ziyaretçi kayıt sayfasına yönlendirilir (giriş/kayıt sayfaları hariç) *@
-    @if (User.IsInRole("Uye") || (User.Identity?.IsAuthenticated != true && !sayfa.StartsWith("Account/")))
+    @* Üye ve admin sohbet eder; ziyaretçi kayıt sayfasına yönlendirilir (giriş/kayıt sayfaları hariç) *@
+    @if (sohbetEdebilir || (User.Identity?.IsAuthenticated != true && !sayfa.StartsWith("Account/")))
     {
         <partial name="_Sohbet" />
     }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-    @if (User.IsInRole("Uye"))
+    @if (sohbetEdebilir)
     {
         <script src="~/js/sohbet.js" asp-append-version="true"></script>
     }

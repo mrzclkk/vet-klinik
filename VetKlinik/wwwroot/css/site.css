@@ -756,6 +756,18 @@ a:has(> .vk-hizmet) {
 
 .vk-balon-hata { align-self: flex-start; background: #fdecea; color: #842029; }
 
+/* Yönetim asistanının kayıt listesi */
+.vk-sohbet-liste {
+    padding: .7rem .85rem;
+    border: 1px solid rgba(29, 138, 74, .25);
+    border-radius: 1rem;
+    font-size: .88rem;
+}
+
+.vk-sohbet-liste strong { color: var(--vk-koyu); }
+.vk-sohbet-liste ul { margin: .35rem 0 0; padding: 0; list-style: none; }
+.vk-sohbet-liste li { padding: .4rem 0; border-top: 1px solid rgba(20, 69, 42, .1); }
+
 /* Cevap beklenirken zıplayan üç nokta */
 .vk-yaziyor { display: flex; gap: .3rem; padding: .85rem 1rem; }
 

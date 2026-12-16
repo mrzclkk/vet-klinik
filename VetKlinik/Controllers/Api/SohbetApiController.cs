@@ -9,7 +9,7 @@ namespace VetKlinik.Controllers.Api;
 
 [ApiController]
 [Route("api/sohbet")]
-[Authorize(Roles = Roller.Uye)]
+[Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
 public class SohbetApiController(SohbetService sohbetService, ILogger<SohbetApiController> gunluk) : ControllerBase
 {
     [HttpPost]
