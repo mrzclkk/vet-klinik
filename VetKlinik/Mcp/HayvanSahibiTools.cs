@@ -83,7 +83,7 @@ public sealed class HayvanSahibiTools(
             : throw new McpException("Kimliği doğrulanmış kullanıcı bulunamadı.");
     }
 
-    private async Task<(int Id, string Ad)> HayvaniniBulAsync(
+    internal async Task<(int Id, string Ad)> HayvaniniBulAsync(
         string hayvanAdi, string kullaniciId, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(hayvanAdi) || hayvanAdi.Trim().Length > 50)
