@@ -27,6 +27,22 @@ Uygulama ayrıca kendi işlevlerini bir yapay zekâ asistanının çağırabilec
 - Google.GenAI ve Microsoft.Extensions.AI (Gemini sohbet asistanı)
 - Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
 
+### Klasör Yapısı
+
+| Klasör | Ne işe yarar |
+|---|---|
+| `Controllers` | Tarayıcıdan gelen isteği karşılar, veriyi hazırlayıp sayfayı gösterir |
+| `Controllers/Api` | JSON dönen REST API uçları |
+| `Models` | Veritabanı tablolarının sınıfları, form modelleri ve doğrulama kuralları |
+| `Views` | Sayfaların HTML'i (Razor); her controller'ın aynı adlı klasörü vardır, ortak parçalar `Shared` içindedir |
+| `Data` | Veritabanı bağlantısı (`ApplicationDbContext`), başlangıç verileri ve `Migrations` |
+| `Services` | İş kuralları: randevu çakışması ve müsaitlik (`RandevuService`), sohbet asistanları |
+| `Mcp` | Yapay zekâ asistanlarının çağırdığı MCP araçları ve erişim anahtarı kontrolü |
+| `wwwroot` | Tarayıcıya giden dosyalar: CSS, JavaScript, görseller, Bootstrap ve jQuery (`lib`) |
+| `Properties` | Yalnızca geliştirme sırasındaki çalıştırma ayarları (port) |
+
+Uygulama `Program.cs` dosyasından başlar.
+
 ## Veritabanı Modeli (ER Diyagramı)
 
 Veritabanı SQLite, şema EF Core Code First migration'larıyla oluşur. Kullanıcı tablosu ASP.NET Core Identity'ye aittir (`ApplicationUser`, `AdSoyad` alanıyla genişletilmiştir).
@@ -123,53 +139,53 @@ Görüntüler örnek verilerle alınmıştır.
 
 **Ana sayfa:** hizmetler, bugünün çalışma saati ve haftalık çalışma saatleri.
 
-![Ana sayfa](docs/screenshots/01-ana-sayfa.jpg)
+![Ana sayfa](docs/01-ana-sayfa.jpg)
 
 **Giriş ve kayıt:** hayvan sahipleri `Uye` rolüyle kayıt olur. Zorunlu alanlar istemci ve sunucu tarafında doğrulanır.
 
-![Giriş](docs/screenshots/02-giris.png)
+![Giriş](docs/02-giris.png)
 
-![Kayıt](docs/screenshots/03-kayit.png)
+![Kayıt](docs/03-kayit.png)
 
 ### Üye (hayvan sahibi)
 
 **Evcil hayvanlarım:** üye yalnızca kendi hayvanlarını görür, ekler, düzenler ve siler.
 
-![Evcil hayvanlarım](docs/screenshots/04-evcil-hayvanlarim.png)
+![Evcil hayvanlarım](docs/04-evcil-hayvanlarim.png)
 
 **Aşı kayıtları:** aşı adı, yapıldığı tarih ve sonraki doz tarihi.
 
-![Aşı kayıtları](docs/screenshots/05-asi-kayitlari.png)
+![Aşı kayıtları](docs/05-asi-kayitlari.png)
 
 **Randevu alma:** hayvan, hizmet ve tarih seçilince uygun veterinerler ve saatler AJAX ile gelir. Çakışan veya müsait olmayan saatler listelenmez.
 
-![Randevu alma](docs/screenshots/06-randevu-alma.png)
+![Randevu alma](docs/06-randevu-alma.png)
 
 **Randevularım:** durum (`Bekliyor`, `Onaylandı`, `Reddedildi`, `Tamamlandı`) ve ayrıntılar.
 
-![Randevularım](docs/screenshots/07-randevularim.png)
+![Randevularım](docs/07-randevularim.png)
 
 ### Admin ve veteriner
 
 **Admin paneli:** klinik özeti ve yönetim bağlantıları.
 
-![Admin paneli](docs/screenshots/08-admin-paneli.png)
+![Admin paneli](docs/08-admin-paneli.png)
 
 **Hizmetler:** süre ve ücretiyle hizmet listesi. Ekleme, düzenleme ve silme yalnızca `Admin` içindir.
 
-![Hizmetler](docs/screenshots/09-hizmetler.png)
+![Hizmetler](docs/09-hizmetler.png)
 
 **Veterinerler:** hekimler, uzmanlık alanları ve verebildikleri hizmetler.
 
-![Veterinerler](docs/screenshots/10-veterinerler.png)
+![Veterinerler](docs/10-veterinerler.png)
 
 **Randevu yönetimi:** admin tüm randevuları, veteriner yalnızca kendi randevularını görür. Bekleyen randevu onaylanır veya reddedilir, tamamlanan randevuya muayene notu girilir.
 
-![Randevu yönetimi](docs/screenshots/11-randevu-yonetimi.png)
+![Randevu yönetimi](docs/11-randevu-yonetimi.png)
 
 **Hizmet raporu:** `/api/raporlar/hizmet-ozeti` ucunu jQuery AJAX ile çağırır. Randevu sayısı ve ciro gösterilir.
 
-![Hizmet raporu](docs/screenshots/12-raporlar.png)
+![Hizmet raporu](docs/12-raporlar.png)
 
 MCP araçlarının ekran görüntüleri [MCP Araçları](#mcp-araçları) bölümündedir.
 
@@ -381,9 +397,9 @@ kuralları dahil mevcut randevu servisi kurallarını kullanır.
 
 Örnek çağrılar (MCP anahtarı ekran görüntülerine dahil edilmemiştir):
 
-![MCP Inspector ile aşı takvimi çağrısı](docs/screenshots/a10-mcp-vaccine-inspector.png)
+![MCP Inspector ile aşı takvimi çağrısı](docs/a10-mcp-vaccine-inspector.png)
 
-![MCP Inspector ile başarılı randevu oluşturma çağrısı](docs/screenshots/a10-mcp-appointment-inspector.png)
+![MCP Inspector ile başarılı randevu oluşturma çağrısı](docs/a10-mcp-appointment-inspector.png)
 
 Anahtarsız veya geçersiz anahtarlı HTTP isteği `401 Unauthorized` döndürür. Anahtarınızı README,
 komut geçmişi veya ekran görüntülerine koymayın.
@@ -467,3 +483,7 @@ Başka bir veteriner hesabı gerekirse admin ile **Klinik → Veterinerler → Y
 Yeni üyeler `/Account/Register` sayfasından kayıt olur.
 
 MCP araçları evcil hayvan sahibi (`Uye`) hesabıyla denenmelidir.
+
+## Fotoğraf Kaynakları
+
+Fotoğrafların hepsi CC0 (kamu malı) lisanslıdır: [kedi-uyuyan.webp](https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZnJjYXRfYWRpZGFzX3JlZF90b21jYXQtaW1hZ2Uta3liZTBmNjkuanBn.jpg), [kopek-yatakta.webp](https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvaXMxMzg0NC1pbWFnZS1rd3Z5ZzV5eS5qcGc.jpg), [yavru-kedi.webp](https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdXB3azYxODU2Njc0LXdpa2ltZWRpYS1pbWFnZS1rb3dwaHc1bi5qcGc.jpg), [kedi-ve-kopek.webp](https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdXB3azYxODYyMTkyLXdpa2ltZWRpYS1pbWFnZS1rb3djdnZyci5qcGc.jpg), [kapak.webp](https://commons.wikimedia.org/wiki/File:Animals-gfce1d0472_1280.jpg). Kapak fotoğrafı Wikimedia Commons'tan, diğerleri Openverse üzerinden rawpixel'den alınmıştır.
