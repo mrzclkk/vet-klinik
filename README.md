@@ -24,6 +24,7 @@ Uygulama ayrıca kendi işlevlerini bir yapay zekâ asistanının çağırabilec
 - SQLite
 - ASP.NET Core Identity (rol bazlı yetkilendirme: Admin, Veteriner, Üye)
 - ModelContextProtocol.AspNetCore (MCP C# SDK)
+- Google.GenAI ve Microsoft.Extensions.AI (Gemini sohbet asistanı)
 - Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
 
 ## Veritabanı Modeli (ER Diyagramı)
@@ -182,6 +183,7 @@ Tüm uçlar JSON döner ve entity yerine **DTO** kullanır. Kimlik doğrulama, s
 | `GET /api/veterinerler/uygun?hizmetId=&tarih=` | Giriş yapmış kullanıcı | 200, 400, 401, 404 | Hizmet ve tarih için uygun hekim ve randevu saatleri |
 | `GET /api/hayvanlar/{id}/asilar` | Hayvanın sahibi (Admin ve Veteriner hepsini görür) | 200, 401, 404 | Geçmiş ve yaklaşan aşılar |
 | `POST /api/randevular` | `Uye` | 201, 400, 401, 403 | `Bekliyor` durumunda randevu oluşturur |
+| `POST /api/sohbet` | `Uye` | 200, 400, 401, 403, 429, 503 | Sohbet asistanının cevabı ve varsa randevu önerisi |
 | `GET /api/raporlar/hizmet-ozeti` | `Admin` | 200, 401, 403 | Hizmet başına randevu sayısı ve ciro |
 
 Başkasının evcil hayvanı sorulursa `403` yerine `404` döner, böylece kaydın var olduğu bile sızmaz.
@@ -385,6 +387,29 @@ kuralları dahil mevcut randevu servisi kurallarını kullanır.
 
 Anahtarsız veya geçersiz anahtarlı HTTP isteği `401 Unauthorized` döndürür. Anahtarınızı README,
 komut geçmişi veya ekran görüntülerine koymayın.
+
+## Sohbet Asistanı (Gemini)
+
+Sağ altta **Asistana sor** düğmesi vardır; sohbet için üye girişi gerekir. Asistan hizmetleri, uygun saatleri, üyenin
+evcil hayvanlarını ve aşı takvimini söyler, randevu önerir. Kod: [`SohbetService.cs`](VetKlinik/Services/SohbetService.cs).
+
+- Gemini veritabanına doğrudan erişmez. Yalnızca tanımlı araçları çağırır; bunların çoğu MCP araçlarıyla aynı metotlardır.
+- Asistan randevu oluşturamaz, yalnızca önerir. Randevu, üye **Onayla** düğmesine basınca `POST /api/randevular` ile oluşur.
+- Üye yalnızca kendi hayvanlarının bilgisine ulaşır.
+- Üye olmayan ziyaretçi kayıt sayfasına, hayvanı kayıtlı olmayan üye hayvan ekleme sayfasına yönlendirilir.
+- Sohbet geçmişi sunucuda saklanmaz. Tarayıcıda (`sessionStorage`) tutulur; sayfa değişince kalır, sekme kapanınca veya
+  çıkış yapınca silinir.
+
+Asistan için [Google AI Studio](https://aistudio.google.com) üzerinden ücretsiz bir API anahtarı alınır. Anahtar depoya
+yazılmaz, user-secrets ile bilgisayarda saklanır:
+
+```powershell
+dotnet user-secrets set "Gemini:ApiKey" "ANAHTARINIZ" --project VetKlinik
+```
+
+Komuttan sonra uygulamayı yeniden başlatın. Anahtar yoksa uygulamanın geri kalanı normal çalışır, asistan
+"yapılandırılmadı" mesajı verir. Model `appsettings.json` içindeki `Gemini:Model` ayarından değişir. Ücretsiz katmanda
+gönderilen içerik Google tarafından ürün geliştirmede kullanılabilir; gerçek kişi verisi girmeyin.
 
 ## Kurulum ve Çalıştırma
 
