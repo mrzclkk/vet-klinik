@@ -122,6 +122,10 @@
             <span>&copy; 2026 VetKlinik</span>
             <span>@VetKlinik.Models.KlinikBilgileri.Adres</span>
             <span>@VetKlinik.Models.KlinikBilgileri.Telefon · @VetKlinik.Models.KlinikBilgileri.Eposta</span>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="link-light" asp-controller="Account" asp-action="AdminLogin">Yönetici girişi</a>
+            }
         </div>
     </footer>
     @* Üye ve admin sohbet eder; ziyaretçi kayıt sayfasına yönlendirilir (giriş/kayıt sayfaları hariç) *@
