@@ -436,6 +436,9 @@ Tüm test hesaplarının parolası `sau`'dur. Hesaplar uygulama ilk açıldığ�
 ([`IdentitySeed.cs`](VetKlinik/Data/IdentitySeed.cs)); var olan hesapların parolasına dokunulmaz.
 Bu sabit parolayı yerel geliştirme dışında kullanmayın.
 
+Giriş sayfaları ayrıdır: admin hesapları **Yönetici girişi** (`/Account/AdminLogin`), veteriner ve üye hesapları
+**Giriş yap** (`/Account/Login`) sayfasını kullanır. Bağlantı sayfaların altında ve giriş formunda vardır.
+
 | Rol | E-posta | Not |
 |---|---|---|
 | Admin | `b241200060@sakarya.edu.tr` | Tüm yönetim sayfaları |
