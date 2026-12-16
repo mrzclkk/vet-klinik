@@ -183,7 +183,7 @@ Tüm uçlar JSON döner ve entity yerine **DTO** kullanır. Kimlik doğrulama, s
 | `GET /api/veterinerler/uygun?hizmetId=&tarih=` | Giriş yapmış kullanıcı | 200, 400, 401, 404 | Hizmet ve tarih için uygun hekim ve randevu saatleri |
 | `GET /api/hayvanlar/{id}/asilar` | Hayvanın sahibi (Admin ve Veteriner hepsini görür) | 200, 401, 404 | Geçmiş ve yaklaşan aşılar |
 | `POST /api/randevular` | `Uye` | 201, 400, 401, 403 | `Bekliyor` durumunda randevu oluşturur |
-| `POST /api/sohbet` | `Uye` | 200, 400, 401, 403, 429, 503 | Sohbet asistanının cevabı ve varsa randevu önerisi |
+| `POST /api/sohbet` | `Uye`, `Admin` | 200, 400, 401, 403, 429, 503 | Sohbet asistanının cevabı ve varsa randevu önerisi |
 | `GET /api/raporlar/hizmet-ozeti` | `Admin` | 200, 401, 403 | Hizmet başına randevu sayısı ve ciro |
 
 Başkasının evcil hayvanı sorulursa `403` yerine `404` döner, böylece kaydın var olduğu bile sızmaz.
@@ -390,7 +390,7 @@ komut geçmişi veya ekran görüntülerine koymayın.
 
 ## Sohbet Asistanı (Gemini)
 
-Sağ altta **Asistana sor** düğmesi vardır; sohbet için üye girişi gerekir. Asistan hizmetleri, uygun saatleri, üyenin
+Sağ altta **Asistana sor** düğmesi vardır; sohbet için giriş gerekir. Üyenin asistanı hizmetleri, uygun saatleri, üyenin
 evcil hayvanlarını ve aşı takvimini söyler, randevu önerir. Kod: [`SohbetService.cs`](VetKlinik/Services/SohbetService.cs).
 
 - Gemini veritabanına doğrudan erişmez. Yalnızca tanımlı araçları çağırır; bunların çoğu MCP araçlarıyla aynı metotlardır.
@@ -399,6 +399,12 @@ evcil hayvanlarını ve aşı takvimini söyler, randevu önerir. Kod: [`SohbetS
 - Üye olmayan ziyaretçi kayıt sayfasına, hayvanı kayıtlı olmayan üye hayvan ekleme sayfasına yönlendirilir.
 - Sohbet geçmişi sunucuda saklanmaz. Tarayıcıda (`sessionStorage`) tutulur; sayfa değişince kalır, sekme kapanınca veya
   çıkış yapınca silinir.
+
+**Yönetim asistanı:** Admin hesabında aynı pencere **Yönetim Asistanı** olarak açılır ve tüm kliniğin verisini okur:
+bugünün veya haftanın randevuları, onay bekleyenler, yapılan, dozu gelen ve geciken aşılar. Kayıt değiştiremez.
+Araçları [`YonetimAraclari.cs`](VetKlinik/Services/YonetimAraclari.cs) dosyasındadır ve modele yalnızca `Admin` rolünde verilir.
+Kayıt listeleri ekrana doğrudan veritabanından basılır; model yalnızca özet cümlesini yazar.
+Üyelerin e-postası ve muayene notları Gemini'ye gönderilmez; hayvan ve sahip adları gönderilir.
 
 Asistan için [Google AI Studio](https://aistudio.google.com) üzerinden ücretsiz bir API anahtarı alınır. Anahtar depoya
 yazılmaz, user-secrets ile bilgisayarda saklanır:
@@ -421,7 +427,7 @@ dotnet run --project VetKlinik --urls http://localhost:5244
 ```
 
 Uygulama ilk çalıştırmada veritabanı migration'larını, rolleri ve [test hesaplarını](#test-hesapları) uygular.
-MCP araçlarını denemek için `zeynep.kaya@ornek.com` hesabıyla giriş yapın, bir evcil hayvan kaydedin ve
+MCP araçlarını denemek için `zeynep.kaya@ornek.com` hesabıyla giriş yapın (örnek hayvanları hazırdır) ve
 `/Account/Profile` üzerinden MCP erişim anahtarı üretin.
 
 ## Test Hesapları
@@ -440,9 +446,16 @@ Bu sabit parolayı yerel geliştirme dışında kullanmayın.
 Kliniğin çalışma saatleri (Pazartesi–Cuma 09:00–18:00, Cumartesi 10:00–15:00, Pazar kapalı) ve Dr. Ayşe Demir'in
 tanımları da hazır gelir: Pazartesi–Cuma 09:00–17:00 müsaitlik, muayene, aşı, kısırlaştırma ve diş temizliği
 hizmetleri, küçük hayvan ve cerrahi uzmanlık alanları. Bu tanımlar yalnızca tablo veya veteriner kaydı boşsa eklenir; admin sonradan değiştirdiğinde yeniden
-yazılmaz. Böylece ek bir tanımlama yapmadan şu sırayla denenebilir:
+yazılmaz.
 
-1. Üye hesabıyla giriş yapıp bir evcil hayvan ekleyin ve randevu alın. Randevu `Bekliyor` durumunda oluşur.
+Veritabanında hiç evcil hayvan yoksa örnek üye Zeynep Kaya'ya dört hayvan (Pamuk, Karabaş, Boncuk, Limon), aşı kayıtları
+ve farklı durumlarda randevular da eklenir ([`OrnekVeriSeed.cs`](VetKlinik/Data/OrnekVeriSeed.cs)). Tarihler ilk açılış
+gününe göre hesaplanır; yeniden güncel tarihli örnek veri için uygulamayı kapatıp `VetKlinik/vetklinik.db` dosyalarını silin ve
+yeniden açın (bütün kayıtlar silinir).
+
+Böylece ek bir tanımlama yapmadan şu sırayla denenebilir:
+
+1. Üye hesabıyla giriş yapıp hayvanlardan biri için randevu alın. Randevu `Bekliyor` durumunda oluşur.
 2. Veteriner hesabıyla giriş yapıp **Randevular** sayfasından randevuyu onaylayın ya da reddedin, tamamlanan randevuya
    muayene notu girin.
 3. Admin hesabıyla tüm randevuları, hizmetleri ve raporu yönetin.
