@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Models;
-using VetKlinik.Security;
 
 namespace VetKlinik.Controllers;
 
@@ -206,12 +206,13 @@ public class AccountController(
 
     private void KimlikHatalariniEkle(IdentityResult result)
     {
-        foreach (var error in result.Errors)
-        {
-            var message = error.Code is "DuplicateEmail" or "DuplicateUserName"
+        // E-posta aynı zamanda kullanıcı adı olduğu için Identity aynı hatayı iki kez döner
+        var mesajlar = result.Errors
+            .Select(error => error.Code is "DuplicateEmail" or "DuplicateUserName"
                 ? "Bu e-posta adresi zaten kayıtlı."
-                : error.Description;
-            ModelState.AddModelError(string.Empty, message);
-        }
+                : error.Description)
+            .Distinct();
+        foreach (var mesaj in mesajlar)
+            ModelState.AddModelError(string.Empty, mesaj);
     }
 }

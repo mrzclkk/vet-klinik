@@ -10,6 +10,7 @@ public class Musaitlik : IValidatableObject
     public Veteriner? Veteriner { get; set; }
 
     [Display(Name = "Gün")]
+    [Required(ErrorMessage = "Gün seçin.")]
     [EnumDataType(typeof(DayOfWeek), ErrorMessage = "Geçerli bir gün seçin.")]
     public DayOfWeek Gun { get; set; }
 

@@ -1,2 +1,14 @@
-﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
-<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+﻿<script src="~/lib/jquery.validate.min.js"></script>
+<script src="~/lib/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // Kütüphanenin İngilizce varsayılan uyarıları yerine Türkçeleri
+    $.extend($.validator.messages, {
+        required: "Bu alan zorunludur.",
+        email: "Geçerli bir e-posta adresi girin.",
+        number: "Geçerli bir sayı girin.",
+        date: "Geçerli bir tarih girin.",
+        step: "Geçerli bir değer girin.",
+        min: function (sinir, oge) { return oge.type === "date" ? "Geçmiş bir tarih seçilemez." : "En az " + sinir + " olabilir."; },
+        max: function (sinir, oge) { return oge.type === "date" ? "İleri bir tarih seçilemez." : "En fazla " + sinir + " olabilir."; }
+    });
+</script>

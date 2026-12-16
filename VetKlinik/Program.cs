@@ -6,7 +6,6 @@ using ModelContextProtocol.Server;
 using VetKlinik.Data;
 using VetKlinik.Mcp;
 using VetKlinik.Models;
-using VetKlinik.Security;
 using VetKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,10 +16,14 @@ builder.Services.AddControllersWithViews(options =>
     var mesajlar = options.ModelBindingMessageProvider;
     mesajlar.SetValueMustNotBeNullAccessor(_ => "Bu alan zorunludur.");
     mesajlar.SetAttemptedValueIsInvalidAccessor((deger, _) => $"'{deger}' geçerli bir değer değil.");
+    mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} sayı olmalıdır.");
 });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlite(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        // Birden çok liste birlikte çekilirken satırlar birbiriyle çarpılıp çoğalmasın
+        sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
@@ -109,6 +112,11 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+// Bulunamayan sayfalarda boş ekran yerine hata sayfası gösterilir; API ve MCP yalnızca durum kodu döner
+app.UseWhen(
+    context => !ApiVeyaMcpIstegiMi(context.Request.Path),
+    dal => dal.UseStatusCodePagesWithReExecute("/Home/Error/{0}"));
 
 app.UseHttpsRedirection();
 // Tarih ve para her bilgisayarda Türkçe biçimde görünsün

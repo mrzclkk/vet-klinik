@@ -17,9 +17,9 @@
                 <dd class="col-sm-8">@Model.EvcilHayvan?.Sahip?.AdSoyad</dd>
             }
             <dt class="col-sm-4">Aşı tarihi</dt>
-            <dd class="col-sm-8">@Model.YapildigiTarih.ToString("d")</dd>
+            <dd class="col-sm-8">@Model.YapildigiTarih.ToString("dd.MM.yyyy")</dd>
             <dt class="col-sm-4">Sonraki doz</dt>
-            <dd class="col-sm-8">@(Model.SonrakiDozTarihi?.ToString("d") ?? "Belirtilmedi")</dd>
+            <dd class="col-sm-8">@(Model.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")</dd>
         </dl>
 
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>

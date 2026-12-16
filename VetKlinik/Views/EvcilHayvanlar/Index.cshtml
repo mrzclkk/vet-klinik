@@ -48,7 +48,7 @@ else
                         <td>@hayvan.Ad</td>
                         <td>@hayvan.Tur</td>
                         <td>@hayvan.Irk</td>
-                        <td>@hayvan.DogumTarihi.ToString("d")</td>
+                        <td>@hayvan.DogumTarihi.ToString("dd.MM.yyyy")</td>
                         <td>@hayvan.Kilo.ToString("0.##") kg</td>
                         <td class="text-end text-nowrap">
                             <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@hayvan.Id" class="btn btn-sm btn-primary">Randevu al</a>

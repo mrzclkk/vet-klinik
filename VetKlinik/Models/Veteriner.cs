@@ -18,3 +18,11 @@ public class Veteriner
     public List<Musaitlik> Musaitlikler { get; set; } = [];
     public List<Randevu> Randevular { get; set; } = [];
 }
+
+public class UzmanlikAlani
+{
+    public int Id { get; set; }
+    public string Ad { get; set; } = "";
+
+    public List<Veteriner> Veterinerler { get; set; } = [];
+}

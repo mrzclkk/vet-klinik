@@ -21,10 +21,12 @@ public class RandevuService(ApplicationDbContext db) : IRandevuService
             .OrderBy(v => v.AdSoyad)
             .ToListAsync();
 
+        var gunler = await GunBilgileriGetirAsync(veterinerler.Select(v => v.Id).ToList(), tarih);
+
         var sonuc = new List<UygunSaatDto>();
         foreach (var veteriner in veterinerler)
         {
-            var gun = await GunBilgisiGetirAsync(veteriner.Id, tarih);
+            var gun = gunler[veteriner.Id];
             foreach (var musaitlik in gun.Musaitlikler.OrderBy(m => m.Baslangic))
             {
                 for (var saat = musaitlik.Baslangic.ToTimeSpan(); saat < musaitlik.Bitis.ToTimeSpan(); saat += Adim)
@@ -107,12 +109,13 @@ public class RandevuService(ApplicationDbContext db) : IRandevuService
         if (!await db.Veterinerler.AnyAsync(v => v.Id == veterinerId && v.Hizmetler.Any(h => h.Id == hizmetId)))
             return "Seçilen veteriner bu hizmeti vermiyor.";
 
-        var gun = await GunBilgisiGetirAsync(veterinerId, DateOnly.FromDateTime(baslangic), haricRandevuId);
-        return ZamanHatasi(baslangic, sureDakika, gun);
+        var gunler = await GunBilgileriGetirAsync([veterinerId], DateOnly.FromDateTime(baslangic), haricRandevuId);
+        return ZamanHatasi(baslangic, sureDakika, gunler[veterinerId]);
     }
 
-    // Bir hekimin belirli bir gündeki durumu
-    private async Task<GunBilgisi> GunBilgisiGetirAsync(int veterinerId, DateOnly tarih, int? haricRandevuId = null)
+    // Hekimlerin belirli bir gündeki durumu; kaç hekim olursa olsun üç sorgu yapılır
+    private async Task<Dictionary<int, GunBilgisi>> GunBilgileriGetirAsync(
+        List<int> veterinerIdleri, DateOnly tarih, int? haricRandevuId = null)
     {
         var gunBasi = tarih.ToDateTime(TimeOnly.MinValue);
         var gunSonu = gunBasi.AddDays(1);
@@ -123,20 +126,23 @@ public class RandevuService(ApplicationDbContext db) : IRandevuService
 
         var musaitlikler = await db.Musaitlikler
             .AsNoTracking()
-            .Where(m => m.VeterinerId == veterinerId && m.Gun == tarih.DayOfWeek)
+            .Where(m => veterinerIdleri.Contains(m.VeterinerId) && m.Gun == tarih.DayOfWeek)
             .ToListAsync();
 
         // Reddedilen ve iptal edilen randevular saati meşgul etmez
         var randevular = await db.Randevular
             .AsNoTracking()
-            .Where(r => r.VeterinerId == veterinerId
+            .Where(r => veterinerIdleri.Contains(r.VeterinerId)
                 && r.Baslangic >= gunBasi && r.Baslangic < gunSonu
                 && r.Id != haricRandevuId
                 && r.Durum != RandevuDurumu.Reddedildi
                 && r.Durum != RandevuDurumu.Iptal)
             .ToListAsync();
 
-        return new GunBilgisi(klinik, musaitlikler, randevular);
+        return veterinerIdleri.ToDictionary(id => id, id => new GunBilgisi(
+            klinik,
+            musaitlikler.Where(m => m.VeterinerId == id).ToList(),
+            randevular.Where(r => r.VeterinerId == id).ToList()));
     }
 
     // Zamanla ilgili kurallar; sorun yoksa null döner

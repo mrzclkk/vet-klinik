@@ -12,7 +12,7 @@ public class CalismaSaatleriController(ApplicationDbContext db) : Controller
 {
     public async Task<IActionResult> Index()
     {
-        var saatler = await db.CalismaSaatleri.ToListAsync();
+        var saatler = await db.CalismaSaatleri.AsNoTracking().ToListAsync();
         return View(saatler.OrderBy(c => c.HaftaSirasi).ToList());
     }
 

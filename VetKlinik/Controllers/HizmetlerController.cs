@@ -10,7 +10,7 @@ public class HizmetlerController(ApplicationDbContext db) : Controller
 {
     public async Task<IActionResult> Index()
     {
-        var hizmetler = await db.Hizmetler.OrderBy(h => h.Ad).ToListAsync();
+        var hizmetler = await db.Hizmetler.AsNoTracking().OrderBy(h => h.Ad).ToListAsync();
         return View(hizmetler);
     }
 

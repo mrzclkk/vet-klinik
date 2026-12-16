@@ -1,13 +1,14 @@
 @model ErrorViewModel
 @{
-    ViewData["Title"] = "Hata";
+    var bulunamadi = ViewBag.Bulunamadi == true;
+    ViewData["Title"] = bulunamadi ? "Sayfa bulunamadı" : "Hata";
 }
 
 <div class="row justify-content-center">
     <div class="col-lg-8 vk-kart text-center">
-        <h1 class="h2">Bir şeyler ters gitti</h1>
-        <p>İsteğiniz işlenirken bir hata oluştu. Lütfen tekrar deneyin.</p>
-        @if (Model.ShowRequestId)
+        <h1 class="h3 mb-3">@(bulunamadi ? "Sayfa bulunamadı" : "Bir şeyler ters gitti")</h1>
+        <p>@(bulunamadi ? "Aradığınız sayfa yok ya da bu kayda erişiminiz bulunmuyor." : "İsteğiniz işlenirken bir hata oluştu. Lütfen tekrar deneyin.")</p>
+        @if (Model.ShowRequestId && !bulunamadi)
         {
             <p class="text-muted small">İstek numarası: <code>@Model.RequestId</code></p>
         }
