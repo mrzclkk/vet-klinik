@@ -173,6 +173,8 @@ Görüntüler örnek verilerle alınmıştır.
 
 **Kullanıcılar:** kayıtlı tüm hesaplar. Admin buradan üye siler; evcil hayvanlarının randevu veya aşı kaydı olan üye ve admin hesapları silinemez. Veteriner hesabı, Veterinerler sayfasından hekimle birlikte silinir. Silinen hesabın açık oturumu en geç bir dakika içinde kapanır.
 
+![Kullanıcılar](docs/13-kullanicilar.png)
+
 **Hizmetler:** süre ve ücretiyle hizmet listesi. Ekleme, düzenleme ve silme yalnızca `Admin` içindir.
 
 ![Hizmetler](docs/09-hizmetler.png)
