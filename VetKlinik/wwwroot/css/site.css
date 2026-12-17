@@ -419,6 +419,7 @@ a.vk-satir:focus-visible { outline: 3px solid #1a7f43; outline-offset: 2px; }
     .vk-serit h1 { max-width: none; font-size: clamp(2.8rem, 15vw, 4.6rem); }
     .vk-serit p { max-width: none; padding-bottom: 1.5rem; }
     .vk-serit > img { right: 0; max-width: 44vw; height: 7.5rem; }
+    .vk-serit:not(.vk-serit-kisa):not(:has(.btn)) > img { max-width: 80vw; height: 9rem; }
     .vk-serit-kisa p { max-width: 62%; padding-bottom: 0; }
     .vk-serit-kisa h1 { font-size: clamp(2.4rem, 11vw, 3.4rem); }
     .vk-serit-kisa > img, .vk-serit-kisa > img.kenar { max-width: 32vw; height: 6.5rem; }

@@ -39,7 +39,7 @@
         var randevu = hayvan.Randevular.MinBy(r => r.Baslangic);
         var renk = hayvan.Tur.ToLower() switch { "kedi" => "kedi", "köpek" => "kopek", _ => "diger" };
         // İki köpek fotoğrafı sırayla kullanılır, yan yana aynı köpek durmaz
-        var foto = renk == "kedi" ? "kedi" : hayvan.Id % 2 == 0 ? "kopek" : "teriyer";
+        var foto = renk == "kedi" ? "kedi" : hayvan.Id % 2 == 0 ? "kopek" : "oturan";
         <div class="col">
             <article class="vk-kart vk-hayvan">
                 <div class="vk-hayvan-ust vk-hayvan-@renk">
