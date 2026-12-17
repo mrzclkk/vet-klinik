@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Security.Claims;
+using System.Text.Json;
 using Google.GenAI;
+using Google.GenAI.Types;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using ModelContextProtocol;
@@ -35,18 +37,30 @@ public class SohbetService(
         // Admin yönetim asistanını, üye kendi asistanını kullanır; araçları ve talimatları ayrıdır
         var yonetici = httpContextAccessor.HttpContext?.User.IsInRole(Roller.Admin) == true;
 
-        using var istemci = new Client(apiKey: ayarlar["Gemini:ApiKey"])
+        // Gemini yoğunken 503 döner; birkaç saniye arayla en fazla iki kez daha denenir
+        var baglantiAyari = new HttpOptions
+        {
+            RetryOptions = new HttpRetryOptions { Attempts = 3, HttpStatusCodes = [503] }
+        };
+
+        using var istemci = new Client(apiKey: ayarlar["Gemini:ApiKey"], httpOptions: baglantiAyari)
             .AsIChatClient(ayarlar["Gemini:Model"])
             .AsBuilder()
             .UseFunctionInvocation(configure: secenek =>
             {
-                secenek.MaximumIterationsPerRequest = 5;
+                // Randevu önerisi dört araç adımı ister; kalanı modelin hatalı çağrıları için paydır.
+                // Hak biterse model cevap yazamadan durur
+                secenek.MaximumIterationsPerRequest = 8;
                 // Araçların açıklayıcı hata mesajları modele iletilsin
                 secenek.FunctionInvoker = async (baglam, iptal) =>
                 {
                     try
                     {
-                        return await baglam.Function.InvokeAsync(baglam.Arguments, iptal);
+                        var sonuc = await baglam.Function.InvokeAsync(baglam.Arguments, iptal);
+                        // Model boş listeyi ("[]") bazen "uygun saat var" diye okuyor; sonuç yazıyla söylenir
+                        return sonuc is JsonElement { ValueKind: JsonValueKind.Array } liste && liste.GetArrayLength() == 0
+                            ? "Sonuç yok: istenen ölçütlerde uygun saat veya kayıt bulunmuyor."
+                            : sonuc;
                     }
                     catch (McpException hata)
                     {
@@ -105,6 +119,8 @@ public class SohbetService(
         Gelecek hafta: {Aralik(pazartesi.AddDays(7), pazartesi.AddDays(13))}.
         Bu ay: {Aralik(ayBasi, ayBasi.AddMonths(1).AddDays(-1))}.
         Tarihleri bu listeden bul, kendin hesaplama.
+        Özetin başında baktığın tarihi veya tarih aralığını yaz ("21–27 Aralık arasında" gibi).
+        Kullanıcı bir haftayı sorduktan sonra yalnızca gün adı söylerse o haftanın günüdür.
         Kısa ve sade Türkçe ile, düz metin olarak cevap ver; yıldız, kalın yazı veya tablo kullanma.
         Araçların bulduğu kayıtlar cevabının altında liste olarak zaten gösterilir. Kayıtları tek tek yazma;
         sayıları içeren bir iki cümlelik özet yaz. Yalnızca tek bir kayıt sorulursa onun bilgisini yaz.
@@ -126,11 +142,15 @@ public class SohbetService(
         return $"""
         Sen VetKlinik veteriner kliniğinin sohbet asistanısın. Şu an: {DateTime.Now:yyyy-MM-dd HH:mm, dddd}.
         Önümüzdeki günler: {GunListesi(DateTime.Today, 14)}. Gün adı geçerse tarihi bu listeden bul.
-        Kısa ve sade Türkçe ile, düz metin olarak cevap ver.
+        Kısa ve sade Türkçe ile, düz metin olarak cevap ver. Tarihleri "20 Aralık Pazar" biçiminde yaz.
         Hizmet, saat, hayvan ve aşı bilgisini yalnızca araçlardan al; tahmin etme.
         Aşı sorulursa önce geciken dozları tarihiyle söyle, sonra yaklaşanları.
         Randevu için önce randevu_oner aracını çağır. Sen randevu oluşturamazsın:
         kullanıcı ekrandaki "Onayla" düğmesine basınca oluşur.
+        İstenen günde uygun saat yoksa başka günleri kendin deneme; bunu söyle ve hangi günü istediğini sor.
+        Mevcut randevular sana kapalıdır; randevusu var veya yok deme. Kullanıcı randevusunu görmek,
+        değiştirmek veya iptal etmek isterse menüdeki Randevularım sayfasına yönlendir: bekleyen randevuyu
+        oradan kendisi düzenler veya iptal eder, onaylanmış randevu için kliniği araması gerekir.
         Kullanıcı kayıtlı olmayan bir hayvandan söz ederse veya hiç hayvanı yoksa
         hayvan_kaydina_yonlendir aracını çağır ve önce hayvanını kaydetmesi gerektiğini söyle.
         Tıbbi teşhis veya ilaç önerisi verme, veterinere yönlendir.

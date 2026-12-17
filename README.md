@@ -416,6 +416,8 @@ evcil hayvanlarını ve aşı takvimini söyler, randevu önerir. Kod: [`SohbetS
 
 - Gemini veritabanına doğrudan erişmez. Yalnızca tanımlı araçları çağırır; bunların çoğu MCP araçlarıyla aynı metotlardır.
 - Asistan randevu oluşturamaz, yalnızca önerir. Randevu, üye **Onayla** düğmesine basınca `POST /api/randevular` ile oluşur.
+- Üyenin mevcut randevularını görmez; değişiklik ve iptal için **Randevularım** sayfasına yönlendirir.
+- Gemini yoğun olup 503 dönerse istek en fazla iki kez daha denenir.
 - Üye yalnızca kendi hayvanlarının bilgisine ulaşır.
 - Üye olmayan ziyaretçi kayıt sayfasına, hayvanı kayıtlı olmayan üye hayvan ekleme sayfasına yönlendirilir.
 - Sohbet geçmişi sunucuda saklanmaz. Tarayıcıda (`sessionStorage`) tutulur; sayfa değişince kalır, sekme kapanınca veya
