@@ -1,0 +1,46 @@
+@model KullaniciSatiri
+@{
+    ViewData["Title"] = "Kullanıcıyı sil";
+    var neden = Model.SilinememeNedeni;
+}
+
+@section Kapak {
+    <section class="vk-serit vk-serit-kisa">
+        <img src="~/images/kesim-ikili.webp" alt="" class="kenar" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Index">Kullanıcılar</a>
+            <h1>Kullanıcıyı sil</h1>
+            <p>@(neden is not null ? "Bu hesap şu anda silinemez."
+                : Model.HayvanSayisi > 0 ? $"Kayıtlı {Model.HayvanSayisi} evcil hayvanı da silinir. Bu işlem geri alınamaz."
+                : "Bu işlem geri alınamaz.")</p>
+        </div>
+    </section>
+}
+
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<div class="vk-kart vk-onay">
+    <div class="vk-onay-ne">
+        <span class="vk-ikon p-3"><partial name="_Pati" /></span>
+        <div>
+            <h2>@Model.AdSoyad</h2>
+            <p class="text-break">@Model.Eposta</p>
+            <p>@Model.HayvanSayisi evcil hayvan · @Model.RandevuSayisi randevu · @Model.AsiSayisi aşı kaydı</p>
+        </div>
+    </div>
+    @if (neden is not null)
+    {
+        <a asp-action="Index" class="btn btn-primary">Geri dön</a>
+        <div class="alert alert-warning">@neden</div>
+    }
+    else
+    {
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Kullanıcıyı sil</button>
+            <a asp-action="Index" class="btn btn-outline-primary">Vazgeç</a>
+        </form>
+    }
+</div>

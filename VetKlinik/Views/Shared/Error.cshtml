@@ -6,7 +6,7 @@
 
 @section Kapak {
     <section class="vk-serit vk-serit-kisa">
-        <img src="~/images/kapak.webp" alt="" />
+        <img src="~/images/kesim-uyuyan.webp" alt="" class="kenar" />
         <div class="container">
             <h1>@(bulunamadi ? "Sayfa bulunamadı" : "Bir şeyler ters gitti")</h1>
             <p>@(bulunamadi ? "Aradığınız sayfa yok ya da bu kayda erişiminiz bulunmuyor." : "İsteğiniz işlenirken bir hata oluştu.")</p>
@@ -15,7 +15,7 @@
 }
 
 <div class="vk-bos">
-    <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+    <span class="vk-ikon p-3"><partial name="_Pati" /></span>
     <p>@(bulunamadi ? "Bağlantıyı kontrol edip tekrar deneyebilir ya da ana sayfadan devam edebilirsiniz." : "Lütfen tekrar deneyin. Sorun sürerse bizimle iletişime geçin.")</p>
     @if (Model.ShowRequestId && !bulunamadi)
     {

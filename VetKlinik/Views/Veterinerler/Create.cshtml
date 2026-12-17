@@ -5,7 +5,7 @@
 
 @section Kapak {
     <section class="vk-serit vk-serit-kisa">
-        <img src="~/images/kapak.webp" alt="" />
+        <img src="~/images/kesim-kedi.webp" alt="" />
         <div class="container">
             <a class="vk-geri" asp-action="Index">Veterinerler</a>
             <h1>Yeni veteriner</h1>
@@ -14,7 +14,7 @@
     </section>
 }
 
-<form asp-action="Create" method="post" class="vk-kart vk-form">
+<form asp-action="Create" method="post" class="vk-form">
     <partial name="_Form" />
     <section class="vk-bolum">
         <div>
@@ -36,7 +36,7 @@
     </section>
     <div class="vk-form-alt">
         <button type="submit" class="btn btn-primary btn-lg">Kaydet</button>
-        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        <a asp-action="Index" class="btn btn-lg btn-outline-primary">Vazgeç</a>
     </div>
 </form>
 

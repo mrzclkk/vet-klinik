@@ -5,11 +5,11 @@
 
 @section Kapak {
     <section class="vk-serit">
-        <img src="~/images/kedi-ve-kopek.webp" alt="" />
+        <img src="~/images/kesim-ikili.webp" alt="" class="kenar" />
         <div class="container">
             <h1>Evcil hayvanlarım</h1>
             <p>Dostlarınızın bilgileri, sıradaki aşıları ve randevuları.</p>
-            <a asp-action="Create" class="btn btn-light">Yeni evcil hayvan</a>
+            <a asp-action="Create" class="btn btn-lg vk-btn-turuncu">Yeni evcil hayvan</a>
         </div>
     </section>
 }
@@ -26,7 +26,7 @@
 @if (Model.Count == 0)
 {
     <div class="vk-bos">
-        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <span class="vk-ikon p-3"><partial name="_Pati" /></span>
         <p>Henüz evcil hayvan eklemediniz.</p>
         <a asp-action="Create" class="btn btn-primary">İlk evcil hayvanınızı ekleyin</a>
     </div>
@@ -38,10 +38,19 @@
         var doz = AsiKaydi.BekleyenDozlar(hayvan.AsiKayitlari).FirstOrDefault();
         var randevu = hayvan.Randevular.MinBy(r => r.Baslangic);
         var renk = hayvan.Tur.ToLower() switch { "kedi" => "kedi", "köpek" => "kopek", _ => "diger" };
+        // İki köpek fotoğrafı sırayla kullanılır, yan yana aynı köpek durmaz
+        var foto = renk == "kedi" ? "kedi" : hayvan.Id % 2 == 0 ? "kopek" : "teriyer";
         <div class="col">
             <article class="vk-kart vk-hayvan">
                 <div class="vk-hayvan-ust vk-hayvan-@renk">
-                    <span class="vk-hayvan-pati"><partial name="_Pati" /></span>
+                    @if (renk == "diger")
+                    {
+                        <span class="vk-hayvan-pati"><partial name="_Pati" /></span>
+                    }
+                    else
+                    {
+                        <img src="~/images/kesim-@(foto).webp" alt="" />
+                    }
                     <h2><a asp-action="Details" asp-route-id="@hayvan.Id">@hayvan.Ad</a></h2>
                     <p>@hayvan.Tur · @hayvan.Irk</p>
                     <p>@hayvan.Yas() · @hayvan.Kilo.ToString("0.##") kg</p>
@@ -73,8 +82,8 @@
                 <div class="vk-hayvan-alt">
                     <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@hayvan.Id" class="btn btn-sm btn-primary">Randevu al</a>
                     <a asp-action="Details" asp-route-id="@hayvan.Id" class="btn btn-sm btn-outline-primary">Detay</a>
-                    <a asp-action="Edit" asp-route-id="@hayvan.Id" class="btn btn-sm btn-link ms-auto">Düzenle</a>
-                    <a asp-action="Delete" asp-route-id="@hayvan.Id" class="btn btn-sm btn-link link-danger">Sil</a>
+                    <a asp-action="Edit" asp-route-id="@hayvan.Id" class="btn btn-sm btn-outline-primary ms-auto">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@hayvan.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                 </div>
             </article>
         </div>

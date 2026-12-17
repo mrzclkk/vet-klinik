@@ -7,6 +7,7 @@
         ("Randevular", "Onayla, reddet, muayene notu yaz.", "RandevuYonetim"),
         ("Hizmetler", "Hizmetlerin süre ve ücretleri.", "Hizmetler"),
         ("Veterinerler", "Hekimler, uzmanlıklar, müsaitlik saatleri.", "Veterinerler"),
+        ("Kullanıcılar", "Kayıtlı hesaplar; üye silme.", "Kullanicilar"),
         ("Çalışma saatleri", "Kliniğin günlük açılış ve kapanış saatleri.", "CalismaSaatleri"),
         ("Hizmet raporu", "Hizmet başına randevu sayısı ve ciro.", "Raporlar")
     };
@@ -14,19 +15,19 @@
 
 @section Kapak {
     <section class="vk-serit">
-        <img src="~/images/kapak.webp" alt="" />
+        <img src="~/images/kesim-kopek.webp" alt="" />
         <div class="container">
             <h1>Yönetim paneli</h1>
             <p>Kliniğin bugünkü durumu ve yönetim sayfaları.</p>
             @if (Model.BekleyenRandevu > 0)
             {
-                <a asp-controller="RandevuYonetim" asp-action="Index" class="btn btn-light">@Model.BekleyenRandevu randevuyu onayla</a>
+                <a asp-controller="RandevuYonetim" asp-action="Index" class="btn btn-lg vk-btn-turuncu">@Model.BekleyenRandevu randevuyu onayla</a>
             }
         </div>
     </section>
 }
 
-<div class="vk-kart vk-rakamlar mb-5">
+<div class="vk-rakamlar mb-5">
     <div>
         <span>Onay bekleyen randevu</span>
         <strong class="@(Model.BekleyenRandevu > 0 ? "vurgu" : "")">@Model.BekleyenRandevu</strong>
@@ -38,23 +39,12 @@
 </div>
 
 <h2 class="h4 mb-3">Yönetim sayfaları</h2>
-<div class="row row-cols-1 row-cols-sm-2 g-4">
+<ul class="vk-buyuk-liste iki">
     @foreach (var b in baglantilar)
     {
-        <div class="col">
-            <a asp-controller="@b.Controller" asp-action="Index" class="text-decoration-none">
-                <article class="vk-kart vk-hizmet">
-                    <h3 class="h5">
-                        @b.Ad
-                        @if (b.Controller == "RandevuYonetim" && Model.BekleyenRandevu > 0)
-                        {
-                            <span class="vk-cip vk-cip-sari ms-1">@Model.BekleyenRandevu bekliyor</span>
-                        }
-                    </h3>
-                    <p class="text-muted mb-0">@b.Aciklama</p>
-                    <span class="vk-satir-ok mt-auto pt-3">Aç</span>
-                </article>
-            </a>
-        </div>
+        <li>
+            <a asp-controller="@b.Controller" asp-action="Index" class="ad">@b.Ad</a>
+            <span>@b.Aciklama</span>
+        </li>
     }
-</div>
+</ul>

@@ -4,15 +4,15 @@
 }
 
 <div class="vk-giris">
-    <aside class="vk-giris-gorsel" style="background-image: url('@Url.Content("~/images/kapak.webp")')">
+    <aside class="vk-giris-gorsel">
         <div>
-            <span class="vk-etiket">VetKlinik</span>
             <h2>Tekrar hoş geldiniz</h2>
             <p>Randevularınızı ve evcil hayvanlarınızı tek yerden yönetin.</p>
         </div>
+        <img src="~/images/kesim-kopek.webp" alt="" />
     </aside>
     <div class="vk-giris-form">
-        <h1 class="h3 mb-1">Giriş yap</h1>
+        <h1 class="mb-1">Giriş yap</h1>
         <p class="text-muted mb-4">Hesabınızla devam edin.</p>
         <form asp-action="Login" method="post">
             <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
@@ -34,8 +34,9 @@
             </div>
 
             <button type="submit" class="btn btn-primary w-100 btn-lg">Giriş yap</button>
-            <p class="text-center text-muted mt-3 mb-0">Hesabınız yok mu? <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]">Hesap oluşturun</a></p>
-            <p class="text-center small mt-2 mb-0"><a class="text-muted" asp-action="AdminLogin">Yönetici girişi</a></p>
+            <p class="text-center text-muted mt-4 mb-2">Hesabınız yok mu?</p>
+            <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="btn btn-lg btn-outline-primary w-100">Hesap oluştur</a>
+            <a asp-action="AdminLogin" class="btn btn-lg btn-outline-primary w-100 mt-2">Yönetici girişi</a>
         </form>
     </div>
 </div>

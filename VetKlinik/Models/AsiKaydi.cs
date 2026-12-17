@@ -34,6 +34,7 @@ public class AsiKaydi : IValidatableObject
             .Select(g => g.MaxBy(a => a.YapildigiTarih)!)
             .Where(a => a.SonrakiDozTarihi is not null)
             .OrderBy(a => a.SonrakiDozTarihi)
+            .ThenBy(a => a.AsiAdi)
             .ToList();
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

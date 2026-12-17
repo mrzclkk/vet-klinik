@@ -1,0 +1,28 @@
+@* Hizmetler büyük satırlar halinde: ana sayfa ve Hizmetler sayfası ortak kullanır *@
+@model List<Hizmet>
+@{
+    var admin = User.IsInRole("Admin");
+    var randevuAlabilir = User.Identity?.IsAuthenticated != true || User.IsInRole("Uye");
+}
+
+<ul class="vk-buyuk-liste">
+    @foreach (var hizmet in Model)
+    {
+        <li>
+            <a asp-controller="Hizmetler" asp-action="Details" asp-route-id="@hizmet.Id" class="ad">@hizmet.Ad</a>
+            <span>@hizmet.SureDakika dakika</span>
+            <strong>@hizmet.Ucret.ToString("C0")</strong>
+            <div class="dugmeler">
+                @if (randevuAlabilir)
+                {
+                    <a asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@hizmet.Id" class="btn btn-primary" aria-label="@hizmet.Ad için randevu al">Randevu al</a>
+                }
+                @if (admin)
+                {
+                    <a asp-controller="Hizmetler" asp-action="Edit" asp-route-id="@hizmet.Id" class="btn btn-outline-primary">Düzenle</a>
+                    <a asp-controller="Hizmetler" asp-action="Delete" asp-route-id="@hizmet.Id" class="btn btn-outline-danger">Sil</a>
+                }
+            </div>
+        </li>
+    }
+</ul>

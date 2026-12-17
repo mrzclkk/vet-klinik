@@ -5,7 +5,7 @@
 
 @section Kapak {
     <section class="vk-serit vk-serit-kisa">
-        <img src="~/images/yavru-kedi.webp" alt="" />
+        <img src="~/images/kesim-kedi.webp" alt="" />
         <div class="container">
             <a class="vk-geri" asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId">Aşı kayıtları</a>
             <h1>Aşı kaydını sil</h1>
@@ -24,6 +24,6 @@
     </div>
     <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
         <button type="submit" class="btn btn-danger">Aşı kaydını sil</button>
-        <a asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-link">Vazgeç</a>
+        <a asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-outline-primary">Vazgeç</a>
     </form>
 </div>

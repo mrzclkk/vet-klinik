@@ -5,7 +5,7 @@
 
 @section Kapak {
     <section class="vk-serit vk-serit-kisa">
-        <img src="~/images/kedi-ve-kopek.webp" alt="" />
+        <img src="~/images/kesim-ikili.webp" alt="" class="kenar" />
         <div class="container">
             <a class="vk-geri" asp-action="Index">Evcil hayvanlarım</a>
             <h1>Evcil hayvanı düzenle</h1>
@@ -14,12 +14,12 @@
     </section>
 }
 
-<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="vk-kart vk-form">
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="vk-form">
     <input asp-for="Id" type="hidden" />
     <partial name="_Form" />
     <div class="vk-form-alt">
         <button type="submit" class="btn btn-primary btn-lg">Kaydet</button>
-        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-lg btn-outline-primary">Vazgeç</a>
     </div>
 </form>
 

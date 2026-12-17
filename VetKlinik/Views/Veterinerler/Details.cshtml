@@ -10,18 +10,18 @@
 
 @section Kapak {
     <section class="vk-serit">
-        <img src="~/images/kapak.webp" alt="" />
+        <img src="~/images/kesim-kedi.webp" alt="" />
         <div class="container">
             <a class="vk-geri" asp-action="Index">Veterinerler</a>
             <h1>@Model.AdSoyad</h1>
             <p>@string.Join(", ", Model.Uzmanliklar.Select(u => u.Ad).Order())</p>
             @if (randevuAlabilir)
             {
-                <a asp-controller="Randevular" asp-action="Create" class="btn btn-light">Randevu al</a>
+                <a asp-controller="Randevular" asp-action="Create" class="btn btn-lg vk-btn-turuncu">Randevu al</a>
             }
             @if (admin)
             {
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-light">Düzenle</a>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-lg vk-btn-turuncu">Düzenle</a>
             }
         </div>
     </section>
@@ -39,7 +39,7 @@
             @foreach (var hizmet in Model.Hizmetler.OrderBy(h => h.Ad))
             {
                 <a asp-controller="Hizmetler" asp-action="Details" asp-route-id="@hizmet.Id" class="vk-satir">
-                    <span class="vk-satir-orta ps-2">
+                    <span class="vk-satir-orta">
                         <strong>@hizmet.Ad</strong>
                         <small>@hizmet.SureDakika dakika</small>
                     </span>
@@ -84,8 +84,8 @@
                                             @m.Baslangic.ToString("HH:mm") – @m.Bitis.ToString("HH:mm")
                                             @if (admin)
                                             {
-                                                <a asp-controller="Musaitlikler" asp-action="Edit" asp-route-id="@m.Id">Düzenle</a>
-                                                <a asp-controller="Musaitlikler" asp-action="Delete" asp-route-id="@m.Id" class="link-danger">Sil</a>
+                                                <a asp-controller="Musaitlikler" asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                                <a asp-controller="Musaitlikler" asp-action="Delete" asp-route-id="@m.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                                             }
                                         </div>
                                     }

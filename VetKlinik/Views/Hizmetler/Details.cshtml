@@ -6,18 +6,18 @@
 
 @section Kapak {
     <section class="vk-serit">
-        <img src="~/images/kapak.webp" alt="" />
+        <img src="~/images/kesim-kopek.webp" alt="" />
         <div class="container">
             <a class="vk-geri" asp-action="Index">Hizmetler</a>
             <h1>@Model.Ad</h1>
             <p>@Model.SureDakika dakika · @Model.Ucret.ToString("C")</p>
             @if (randevuAlabilir)
             {
-                <a asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@Model.Id" class="btn btn-light">Randevu al</a>
+                <a asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@Model.Id" class="btn btn-lg vk-btn-turuncu">Randevu al</a>
             }
             @if (User.IsInRole("Admin"))
             {
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-light">Düzenle</a>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-lg vk-btn-turuncu">Düzenle</a>
             }
         </div>
     </section>

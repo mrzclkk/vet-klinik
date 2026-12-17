@@ -6,7 +6,7 @@
 
 @section Kapak {
     <section class="vk-serit vk-serit-kisa">
-        <img src="~/images/kedi-ve-kopek.webp" alt="" />
+        <img src="~/images/kesim-ikili.webp" alt="" class="kenar" />
         <div class="container">
             <a class="vk-geri" asp-action="Index">Evcil hayvanlarım</a>
             <h1>Evcil hayvanı sil</h1>
@@ -17,7 +17,7 @@
 
 <div class="vk-kart vk-onay">
     <div class="vk-onay-ne">
-        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <span class="vk-ikon p-3"><partial name="_Pati" /></span>
         <div>
             <h2>@Model.Ad</h2>
             <p>@Model.Tur · @Model.Irk · @Model.Yas()</p>
@@ -32,7 +32,7 @@
     {
         <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
             <button type="submit" class="btn btn-danger">Evcil hayvanı sil</button>
-            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+            <a asp-action="Index" class="btn btn-outline-primary">Vazgeç</a>
         </form>
     }
 </div>

@@ -1,0 +1,38 @@
+@* Üç boyutlu tasma künyesi; üzerine hayvanın adı yazılır (hareketi: hareket.js) *@
+@model string
+@{
+    var boyut = Math.Min(46, 330 / Model.Length); // uzun adlarda yazı küçülür
+}
+
+<div class="vk-kunye-sahne" aria-hidden="true">
+    <div class="vk-kunye" id="kunye">
+        @* Üst üste duran ince katmanlar künyeye kalınlık verir *@
+        @for (var i = 0; i < 12; i++)
+        {
+            <svg viewBox="0 0 300 190" style="--kat:@i"><use href="#kemik" /></svg>
+        }
+        <svg viewBox="0 0 300 190" class="arka">
+            <use href="#kemik" />
+            <svg x="115" y="70" width="70" height="70"><partial name="_Pati" /></svg>
+        </svg>
+        <svg viewBox="0 0 300 190" class="on">
+            <defs>
+                <g id="kemik">
+                    <circle cx="52" cy="72" r="38" /><circle cx="52" cy="138" r="38" />
+                    <circle cx="248" cy="72" r="38" /><circle cx="248" cy="138" r="38" />
+                    <rect x="52" y="58" width="196" height="94" />
+                </g>
+                <linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="20" y1="30" x2="280" y2="180">
+                    <stop offset="0" stop-color="#fbfdfb" /><stop offset=".35" stop-color="#cfd8d2" />
+                    <stop offset=".55" stop-color="#f4f8f5" /><stop offset="1" stop-color="#a9b6ae" />
+                </linearGradient>
+            </defs>
+            <use href="#kemik" class="kenar" />
+            <use href="#kemik" fill="url(#metal)" />
+            <circle cx="150" cy="74" r="6" class="delik" />
+            <text x="150" y="122" id="kunyeAdi" style="font-size: @(boyut)px">@Model</text>
+            <text x="150" y="142" class="kucuk">VetKlinik @KlinikBilgileri.Telefon</text>
+        </svg>
+        <svg viewBox="0 0 300 190" class="halka"><circle cx="150" cy="50" r="26" /></svg>
+    </div>
+</div>

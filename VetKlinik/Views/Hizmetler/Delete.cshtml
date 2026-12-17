@@ -6,7 +6,7 @@
 
 @section Kapak {
     <section class="vk-serit vk-serit-kisa">
-        <img src="~/images/kapak.webp" alt="" />
+        <img src="~/images/kesim-kopek.webp" alt="" />
         <div class="container">
             <a class="vk-geri" asp-action="Index">Hizmetler</a>
             <h1>Hizmeti sil</h1>
@@ -31,7 +31,7 @@
     {
         <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
             <button type="submit" class="btn btn-danger">Hizmeti sil</button>
-            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+            <a asp-action="Index" class="btn btn-outline-primary">Vazgeç</a>
         </form>
     }
 </div>

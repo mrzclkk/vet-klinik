@@ -7,15 +7,16 @@ namespace VetKlinik.Data;
 // Yalnızca veritabanında hiç evcil hayvan yoksa çalışır; gerçek kayıtların arasına karışmaz.
 public static class OrnekVeriSeed
 {
-    public static async Task EkleAsync(ApplicationDbContext db, string sahipId, string veterinerKullaniciId)
+    public static async Task EkleAsync(ApplicationDbContext db, List<string> sahipIdleri, string veterinerKullaniciId)
     {
         if (await db.EvcilHayvanlar.AnyAsync())
             return;
 
-        var pamuk = Hayvan("Pamuk", "Kedi", "Van Kedisi", new DateOnly(2022, 4, 12), 4.2m);
-        var karabas = Hayvan("Karabaş", "Köpek", "Kangal", new DateOnly(2020, 9, 3), 38.5m);
-        var boncuk = Hayvan("Boncuk", "Köpek", "Golden Retriever", new DateOnly(2023, 6, 21), 24m);
-        var limon = Hayvan("Limon", "Tavşan", "Hollanda Lop", new DateOnly(2024, 2, 15), 1.8m);
+        // İlk üyenin iki hayvanı, diğerlerinin birer hayvanı olur
+        var pamuk = Hayvan(sahipIdleri[0], "Pamuk", "Kedi", "Van Kedisi", new DateOnly(2022, 4, 12), 4.2m);
+        var karabas = Hayvan(sahipIdleri[0], "Karabaş", "Köpek", "Kangal", new DateOnly(2020, 9, 3), 38.5m);
+        var boncuk = Hayvan(sahipIdleri[1], "Boncuk", "Köpek", "Golden Retriever", new DateOnly(2023, 6, 21), 24m);
+        var limon = Hayvan(sahipIdleri[2], "Limon", "Tavşan", "Hollanda Lop", new DateOnly(2024, 2, 15), 1.8m);
 
         // Tarihler ilk açılış gününe göre hesaplanır; "bugün" ve "bu hafta" soruları boş kalmaz
         var bugun = DateOnly.FromDateTime(DateTime.Today);
@@ -80,7 +81,7 @@ public static class OrnekVeriSeed
 
         await db.SaveChangesAsync();
 
-        EvcilHayvan Hayvan(string ad, string tur, string irk, DateOnly dogum, decimal kilo) =>
+        static EvcilHayvan Hayvan(string sahipId, string ad, string tur, string irk, DateOnly dogum, decimal kilo) =>
             new() { SahipId = sahipId, Ad = ad, Tur = tur, Irk = irk, DogumTarihi = dogum, Kilo = kilo };
     }
 

@@ -2,22 +2,16 @@
 @{
     ViewData["Title"] = Model.Ad;
     var bekleyenler = AsiKaydi.BekleyenDozlar(Model.AsiKayitlari);
-    var (foto, sinif) = Model.Tur.ToLower() switch
-    {
-        "kedi" => ("yavru-kedi", ""),
-        "köpek" => ("kopek-yatakta", "ust"),
-        _ => ("kedi-ve-kopek", "")
-    };
 }
 
 @section Kapak {
-    <section class="vk-serit">
-        <img src="~/images/@(foto).webp" alt="" class="@sinif" />
+    <section class="vk-serit" id="kunyeAlani">
+        <partial name="_Kunye" model="Model.Ad" />
         <div class="container">
             <a class="vk-geri" asp-action="Index">Evcil hayvanlarım</a>
             <h1>@Model.Ad</h1>
             <p>@Model.Tur · @Model.Irk · @Model.Yas()</p>
-            <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-light">Randevu al</a>
+            <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-lg vk-btn-turuncu">Randevu al</a>
         </div>
     </section>
 }
@@ -74,8 +68,12 @@
             </dl>
             <div class="d-flex gap-2">
                 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
-                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-link link-danger">Sil</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
             </div>
         </aside>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/hareket.js" asp-append-version="true"></script>
+}

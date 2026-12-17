@@ -6,7 +6,7 @@
 
 @section Kapak {
     <section class="vk-serit vk-serit-kisa">
-        <img src="~/images/yavru-kedi.webp" alt="" />
+        <img src="~/images/kesim-kedi.webp" alt="" />
         <div class="container">
             <a class="vk-geri" asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId">Aşı kayıtları</a>
             <h1>@Model.AsiAdi</h1>
@@ -67,6 +67,6 @@
 
     <div class="d-flex flex-wrap gap-2">
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
-        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-link link-danger">Sil</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
     </div>
 </div>

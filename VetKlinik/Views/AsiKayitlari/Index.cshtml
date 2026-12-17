@@ -9,11 +9,11 @@
 
 @section Kapak {
     <section class="vk-serit">
-        <img src="~/images/yavru-kedi.webp" alt="" />
+        <img src="~/images/kesim-kedi.webp" alt="" />
         <div class="container">
             <h1>Aşı kayıtları</h1>
             <p>@(tumHayvanlariGorebilir ? "Klinikteki tüm hayvanların aşı geçmişi ve sıradaki dozları." : "Hangi aşı ne zaman yapıldı, sırada ne var?")</p>
-            <a asp-action="Create" class="btn btn-light">Aşı kaydı ekle</a>
+            <a asp-action="Create" class="btn btn-lg vk-btn-turuncu">Aşı kaydı ekle</a>
         </div>
     </section>
 }
@@ -37,7 +37,7 @@
 @if (Model.Count == 0)
 {
     <div class="vk-bos">
-        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <span class="vk-ikon p-3"><partial name="_Pati" /></span>
         <p>Görüntülenecek aşı kaydı bulunmuyor.</p>
         <a asp-action="Create" class="btn btn-primary">Aşı kaydı ekle</a>
     </div>
@@ -48,7 +48,7 @@ else
     {
         <section class="mb-5">
             <h2 class="h4 mb-3">Sıradaki dozlar</h2>
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3">
+            <div class="row row-cols-2 row-cols-lg-4 g-3">
                 @foreach (var doz in bekleyenler.Take(4))
                 {
                     <div class="col">
@@ -82,8 +82,8 @@ else
                 </span>
                 <span class="vk-satir-dugme">
                     <a asp-action="Details" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-primary">Detay</a>
-                    <a asp-action="Edit" asp-route-id="@kayit.Id" class="btn btn-sm btn-link">Düzenle</a>
-                    <a asp-action="Delete" asp-route-id="@kayit.Id" class="btn btn-sm btn-link link-danger">Sil</a>
+                    <a asp-action="Edit" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                 </span>
             </div>
         }

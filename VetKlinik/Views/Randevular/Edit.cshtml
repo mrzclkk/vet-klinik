@@ -5,7 +5,7 @@
 
 @section Kapak {
     <section class="vk-serit vk-serit-kisa">
-        <img src="~/images/kopek-yatakta.webp" alt="" class="ust" />
+        <img src="~/images/kesim-teriyer.webp" alt="" />
         <div class="container">
             <a class="vk-geri" asp-action="Details" asp-route-id="@Model.Id">Randevu ayrıntısı</a>
             <h1>Randevuyu düzenle</h1>
@@ -25,7 +25,7 @@
     <input type="hidden" id="Baslangic" name="Baslangic" value="@Model.Baslangic?.ToString("yyyy-MM-dd'T'HH:mm:ss")" />
 
     <div class="col-lg-8">
-        <div class="vk-kart vk-adimlar">
+        <div class="vk-adimlar">
             <partial name="_GunSaat" />
         </div>
     </div>
@@ -43,7 +43,7 @@
             </dl>
             <div asp-validation-summary="All" class="vk-hata text-danger mb-3"></div>
             <button type="submit" class="btn btn-primary btn-lg w-100" id="kaydet" disabled>Değişiklikleri kaydet</button>
-            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link w-100 mt-2">Vazgeç</a>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary w-100 mt-2">Vazgeç</a>
         </aside>
     </div>
 </form>

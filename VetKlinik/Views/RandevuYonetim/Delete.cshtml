@@ -5,7 +5,7 @@
 
 @section Kapak {
     <section class="vk-serit vk-serit-kisa">
-        <img src="~/images/kapak.webp" alt="" />
+        <img src="~/images/kesim-teriyer.webp" alt="" />
         <div class="container">
             <a class="vk-geri" asp-action="Details" asp-route-id="@Model.Id">Randevu ayrıntısı</a>
             <h1>Randevuyu sil</h1>
@@ -24,6 +24,6 @@
     </div>
     <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
         <button type="submit" class="btn btn-danger">Randevuyu sil</button>
-        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary">Vazgeç</a>
     </form>
 </div>

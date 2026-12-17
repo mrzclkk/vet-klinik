@@ -4,26 +4,25 @@
 
 @section Kapak {
     <section class="vk-serit">
-        <img src="~/images/kedi-ve-kopek.webp" alt="" />
+        <img src="~/images/kesim-teriyer.webp" alt="" />
         <div class="container">
             <h1>Hakkımızda</h1>
-            <p>Can dostlarınızın sağlık takibini tek bir yerde toplayan veteriner kliniği.</p>
-            <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-light">Hizmetleri incele</a>
+            <p>Kliniğimiz ve bu siteden yapabilecekleriniz.</p>
+            <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-lg vk-btn-turuncu">Hizmetleri incele</a>
         </div>
     </section>
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="vk-kart vk-ayrinti">
-            <div>
-                <h2>Kliniğimiz</h2>
-                <p class="lead mb-0">VetKlinik, evcil hayvanların sağlık takibini tek bir yerde toplayan bir veteriner kliniğidir.</p>
-            </div>
-            <div>
-                <h2>Neler yapabilirsiniz?</h2>
-                <p class="mb-0">Hizmetlerimizi, ücretlerini ve çalışma saatlerimizi bu siteden inceleyebilir; üye olarak evcil hayvanlarınızı kaydedip randevu alabilir, aşı geçmişini takip edebilirsiniz.</p>
-            </div>
-        </div>
+<p class="vk-soz mt-4" id="soz">VetKlinik, evcil hayvanların sağlık takibini tek bir yerde toplayan bir veteriner kliniğidir.</p>
+
+<div class="vk-hakkimizda">
+    <img src="~/images/kedi-ve-kopek.webp" width="1024" height="765" alt="Siyah bir kediyi koklayan kızıl tüylü köpek" loading="lazy" />
+    <div>
+        <h2>Neler yapabilirsiniz?</h2>
+        <p class="lead mb-0">Hizmetlerimizi, ücretlerini ve çalışma saatlerimizi bu siteden inceleyebilir; üye olarak evcil hayvanlarınızı kaydedip randevu alabilir, aşı geçmişini takip edebilirsiniz.</p>
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/hareket.js" asp-append-version="true"></script>
+}

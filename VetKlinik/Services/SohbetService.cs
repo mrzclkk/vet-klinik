@@ -128,6 +128,7 @@ public class SohbetService(
         Önümüzdeki günler: {GunListesi(DateTime.Today, 14)}. Gün adı geçerse tarihi bu listeden bul.
         Kısa ve sade Türkçe ile, düz metin olarak cevap ver.
         Hizmet, saat, hayvan ve aşı bilgisini yalnızca araçlardan al; tahmin etme.
+        Aşı sorulursa önce geciken dozları tarihiyle söyle, sonra yaklaşanları.
         Randevu için önce randevu_oner aracını çağır. Sen randevu oluşturamazsın:
         kullanıcı ekrandaki "Onayla" düğmesine basınca oluşur.
         Kullanıcı kayıtlı olmayan bir hayvandan söz ederse veya hiç hayvanı yoksa
