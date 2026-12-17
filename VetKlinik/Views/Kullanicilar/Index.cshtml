@@ -1,0 +1,63 @@
+@model List<KullaniciSatiri>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    var gruplar = new (string Rol, string Baslik)[]
+    {
+        (Roller.Uye, "Üyeler"),
+        (Roller.Veteriner, "Veterinerler"),
+        (Roller.Admin, "Yöneticiler")
+    };
+}
+
+@section Kapak {
+    <section class="vk-serit">
+        <img src="~/images/kesim-ikili.webp" alt="" class="kenar" />
+        <div class="container">
+            <a class="vk-geri" asp-controller="Admin" asp-action="Index">Yönetim paneli</a>
+            <h1>Kullanıcılar</h1>
+            <p>Siteye kayıtlı tüm hesaplar.</p>
+        </div>
+    </section>
+}
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@foreach (var (rol, baslik) in gruplar)
+{
+    var kullanicilar = Model.Where(k => k.Rol == rol).ToList();
+    <section class="mb-5">
+        <h2 class="vk-gun-baslik">@baslik (@kullanicilar.Count)</h2>
+        @if (kullanicilar.Count == 0)
+        {
+            <p class="text-muted">Bu rolde hesap yok.</p>
+        }
+        <div class="vk-liste">
+            @foreach (var kullanici in kullanicilar)
+            {
+                <div class="vk-satir">
+                    <span class="vk-satir-orta">
+                        <strong>@kullanici.AdSoyad</strong>
+                        <small class="text-break">
+                            @kullanici.Eposta
+                            @if (rol == Roller.Uye)
+                            {
+                                <span class="text-nowrap">· @kullanici.HayvanSayisi evcil hayvan · @kullanici.RandevuSayisi randevu</span>
+                            }
+                        </small>
+                    </span>
+                    @if (kullanici.VeterinerId is not null)
+                    {
+                        <a asp-controller="Veterinerler" asp-action="Details" asp-route-id="@kullanici.VeterinerId" class="btn btn-sm btn-outline-primary">Hekim sayfası</a>
+                    }
+                    else if (rol != Roller.Admin)
+                    {
+                        <a asp-action="Delete" asp-route-id="@kullanici.Id" class="btn btn-sm btn-outline-danger" aria-label="@kullanici.AdSoyad hesabını sil">Sil</a>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}

@@ -137,7 +137,7 @@ Görüntüler örnek verilerle alınmıştır.
 
 ### Herkese açık sayfalar
 
-**Ana sayfa:** hizmetler, bugünün çalışma saati ve haftalık çalışma saatleri.
+**Ana sayfa:** isim yazılabilen künye, hizmetler ve ücretler, haftalık çalışma saatleri. Kaydırdıkça oynayan animasyonlar CSS ve kısa bir JavaScript dosyasıyla (`hareket.js`) yapılmıştır.
 
 ![Ana sayfa](docs/01-ana-sayfa.jpg)
 
@@ -153,7 +153,7 @@ Görüntüler örnek verilerle alınmıştır.
 
 ![Evcil hayvanlarım](docs/04-evcil-hayvanlarim.png)
 
-**Aşı kayıtları:** aşı adı, yapıldığı tarih ve sonraki doz tarihi.
+**Aşı kayıtları:** geciken ve yaklaşan dozlar üstte, yapılan aşılar altta.
 
 ![Aşı kayıtları](docs/05-asi-kayitlari.png)
 
@@ -170,6 +170,8 @@ Görüntüler örnek verilerle alınmıştır.
 **Admin paneli:** klinik özeti ve yönetim bağlantıları.
 
 ![Admin paneli](docs/08-admin-paneli.png)
+
+**Kullanıcılar:** kayıtlı tüm hesaplar. Admin buradan üye siler; evcil hayvanlarının randevu veya aşı kaydı olan üye ve admin hesapları silinemez. Veteriner hesabı, Veterinerler sayfasından hekimle birlikte silinir. Silinen hesabın açık oturumu en geç bir dakika içinde kapanır.
 
 **Hizmetler:** süre ve ücretiyle hizmet listesi. Ekleme, düzenleme ve silme yalnızca `Admin` içindir.
 
@@ -197,7 +199,7 @@ Tüm uçlar JSON döner ve entity yerine **DTO** kullanır. Kimlik doğrulama, s
 |---|---|---|---|
 | `GET /api/veterinerler` | Herkes | 200 | Hekimler, uzmanlıkları ve verebildikleri hizmetler |
 | `GET /api/veterinerler/uygun?hizmetId=&tarih=` | Giriş yapmış kullanıcı | 200, 400, 401, 404 | Hizmet ve tarih için uygun hekim ve randevu saatleri |
-| `GET /api/hayvanlar/{id}/asilar` | Hayvanın sahibi (Admin ve Veteriner hepsini görür) | 200, 401, 404 | Geçmiş ve yaklaşan aşılar |
+| `GET /api/hayvanlar/{id}/asilar` | Hayvanın sahibi (Admin ve Veteriner hepsini görür) | 200, 401, 404 | Yapılmış, gecikmiş ve yaklaşan aşılar |
 | `POST /api/randevular` | `Uye` | 201, 400, 401, 403 | `Bekliyor` durumunda randevu oluşturur |
 | `POST /api/sohbet` | `Uye`, `Admin` | 200, 400, 401, 403, 429, 503 | Sohbet asistanının cevabı ve varsa randevu önerisi |
 | `GET /api/raporlar/hizmet-ozeti` | `Admin` | 200, 401, 403 | Hizmet başına randevu sayısı ve ciro |
@@ -269,7 +271,7 @@ Oturum yoksa `401`, geçmiş bir tarih sorulursa `400` döner.
 
 ### `GET /api/hayvanlar/{id}/asilar`
 
-Yapılmış aşılar `gecmisAsilar`, sonraki doz tarihi bugün veya ileride olanlar `yaklasanAsilar` listesinde gelir.
+Yapılmış aşılar `gecmisAsilar`, tarihi geçtiği hâlde yapılmamış dozlar `gecikenAsilar`, tarihi bugün veya ileride olan dozlar `yaklasanAsilar` listesinde gelir. Aynı aşı sonradan yeniden yapıldıysa eski kaydın dozu beklenmez.
 
 ```bash
 curl -b cerez.txt http://localhost:5244/api/hayvanlar/4/asilar
@@ -284,6 +286,7 @@ curl -b cerez.txt http://localhost:5244/api/hayvanlar/4/asilar
     { "asiAdi": "Karma aşı", "tarih": "2026-03-01" },
     { "asiAdi": "Kuduz", "tarih": "2025-12-20" }
   ],
+  "gecikenAsilar": [],
   "yaklasanAsilar": [
     { "asiAdi": "Kuduz", "tarih": "2026-12-20" },
     { "asiAdi": "Karma aşı", "tarih": "2027-03-01" }
@@ -295,7 +298,7 @@ Hayvan yoksa veya başkasına aitse `404` (`"detail": "Evcil hayvan bulunamadı.
 
 ### `POST /api/randevular`
 
-Randevu kurallarının tamamı `IRandevuService` içindedir; sayfa, API ve MCP aynı servisi çağırır. Kurallar: geçmişe randevu verilmez, hekim o hizmeti vermeli, randevu hekimin müsaitliği ve klinik çalışma saati içinde kalmalı, aynı hekimde çakışma olmamalı, hayvan randevuyu alan kullanıcıya ait olmalı.
+Randevu kurallarının tamamı `IRandevuService` içindedir; sayfa, API ve MCP aynı servisi çağırır. Kurallar: geçmişe randevu verilmez, hekim o hizmeti vermeli, randevu hekimin müsaitliği ve klinik çalışma saati içinde kalmalı, 15 dakikalık adımlardan birinde başlamalı (13:00 olur, 13:07 olmaz), aynı hekimde çakışma olmamalı, hayvan randevuyu alan kullanıcıya ait olmalı.
 
 ```bash
 curl -b cerez.txt -X POST http://localhost:5244/api/randevular \
@@ -356,7 +359,7 @@ anahtarın SHA-256 özeti tutulur. Yenileme, önceki anahtarı hemen geçersiz k
 
 | Araç | Girdiler | Davranış |
 |---|---|---|
-| `asi_takvimi` | `hayvanAdi` | Yalnızca anahtar sahibinin aynı adlı hayvanına ait geçmiş ve yaklaşan aşıları döndürür. |
+| `asi_takvimi` | `hayvanAdi` | Yalnızca anahtar sahibinin aynı adlı hayvanına ait yapılmış, gecikmiş ve yaklaşan aşıları döndürür. |
 | `randevu_olustur` | `hayvanAdi`, `hizmetId`, `veterinerId`, `tarihSaat` | Yalnızca anahtar sahibinin hayvanı için `IRandevuService.OlusturAsync` çağırır; başarılı randevuyu `Bekliyor` durumunda açar, kural hatasını açıklar. |
 | `hizmetleri_listele` | — | Kliniğin hizmetlerini `id`, `ad`, `sureDakika` ve `ucret` ile listeler (salt okunur). Asistan `hizmetId` değerini buradan öğrenir. |
 | `uygun_saatler` | `hizmetId`, `tarih` (`yyyy-AA-gg`) | Hizmeti veren hekimlerin o gün için uygun başlangıç saatlerini 15 dakikalık adımlarla döndürür (salt okunur). `IRandevuService.UygunSaatleriGetirAsync` çağırır; yani `GET /api/veterinerler/uygun` ile aynı sonucu verir. Geçmiş tarih veya olmayan hizmet için açıklayıcı hata döner. |
@@ -460,14 +463,16 @@ Giriş sayfaları ayrıdır: admin hesapları **Yönetici girişi** (`/Account/A
 | Admin | `b241200060@sakarya.edu.tr` | Tüm yönetim sayfaları |
 | Admin | `b241200004@sakarya.edu.tr` | Tüm yönetim sayfaları |
 | Veteriner | `ayse.demir@ornek.com` | "Dr. Ayşe Demir" veteriner kaydına bağlıdır; yalnızca kendi randevularını görür |
-| Üye (hayvan sahibi) | `zeynep.kaya@ornek.com` | Evcil hayvan ve randevu işlemleri |
+| Üye (hayvan sahibi) | `zeynep.kaya@ornek.com` | Evcil hayvan ve randevu işlemleri; hayvanları Pamuk ve Karabaş |
+| Üye (hayvan sahibi) | `emre.yildiz@ornek.com` | Hayvanı Boncuk |
+| Üye (hayvan sahibi) | `elif.sahin@ornek.com` | Hayvanı Limon |
 
 Kliniğin çalışma saatleri (Pazartesi–Cuma 09:00–18:00, Cumartesi 10:00–15:00, Pazar kapalı) ve Dr. Ayşe Demir'in
 tanımları da hazır gelir: Pazartesi–Cuma 09:00–17:00 müsaitlik, muayene, aşı, kısırlaştırma ve diş temizliği
 hizmetleri, küçük hayvan ve cerrahi uzmanlık alanları. Bu tanımlar yalnızca tablo veya veteriner kaydı boşsa eklenir; admin sonradan değiştirdiğinde yeniden
 yazılmaz.
 
-Veritabanında hiç evcil hayvan yoksa örnek üye Zeynep Kaya'ya dört hayvan (Pamuk, Karabaş, Boncuk, Limon), aşı kayıtları
+Veritabanında hiç evcil hayvan yoksa örnek üyelere dört hayvan (Pamuk, Karabaş, Boncuk, Limon), aşı kayıtları
 ve farklı durumlarda randevular da eklenir ([`OrnekVeriSeed.cs`](VetKlinik/Data/OrnekVeriSeed.cs)). Tarihler ilk açılış
 gününe göre hesaplanır; yeniden güncel tarihli örnek veri için uygulamayı kapatıp `VetKlinik/vetklinik.db` dosyalarını silin ve
 yeniden açın (bütün kayıtlar silinir).
@@ -486,4 +491,4 @@ MCP araçları evcil hayvan sahibi (`Uye`) hesabıyla denenmelidir.
 
 ## Fotoğraf Kaynakları
 
-Fotoğrafların hepsi CC0 (kamu malı) lisanslıdır: [kedi-uyuyan.webp](https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZnJjYXRfYWRpZGFzX3JlZF90b21jYXQtaW1hZ2Uta3liZTBmNjkuanBn.jpg), [kopek-yatakta.webp](https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvaXMxMzg0NC1pbWFnZS1rd3Z5ZzV5eS5qcGc.jpg), [yavru-kedi.webp](https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdXB3azYxODU2Njc0LXdpa2ltZWRpYS1pbWFnZS1rb3dwaHc1bi5qcGc.jpg), [kedi-ve-kopek.webp](https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdXB3azYxODYyMTkyLXdpa2ltZWRpYS1pbWFnZS1rb3djdnZyci5qcGc.jpg), [kapak.webp](https://commons.wikimedia.org/wiki/File:Animals-gfce1d0472_1280.jpg). Kapak fotoğrafı Wikimedia Commons'tan, diğerleri Openverse üzerinden rawpixel'den alınmıştır.
+Fotoğrafların hepsi CC0 (kamu malı) lisanslıdır: [kedi-uyuyan.webp](https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZnJjYXRfYWRpZGFzX3JlZF90b21jYXQtaW1hZ2Uta3liZTBmNjkuanBn.jpg), [kopek-yatakta.webp](https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvaXMxMzg0NC1pbWFnZS1rd3Z5ZzV5eS5qcGc.jpg), [yavru-kedi.webp](https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdXB3azYxODU2Njc0LXdpa2ltZWRpYS1pbWFnZS1rb3dwaHc1bi5qcGc.jpg), [kedi-ve-kopek.webp](https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvdXB3azYxODYyMTkyLXdpa2ltZWRpYS1pbWFnZS1rb3djdnZyci5qcGc.jpg), [kapak.webp](https://commons.wikimedia.org/wiki/File:Animals-gfce1d0472_1280.jpg). Kapak fotoğrafı Wikimedia Commons'tan, diğerleri Openverse üzerinden rawpixel'den alınmıştır. `kesim-*.webp` dosyalarındaki hayvanlar bu fotoğraflardan kesildi (`kesim-kopek` ve `kesim-kedi` kapak fotoğrafından); kapak fotoğrafının kendisi artık kullanılmadığı için projede yok.

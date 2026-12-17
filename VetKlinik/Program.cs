@@ -39,6 +39,10 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
+// Silinen hesabın açık oturumu en geç bir dakika içinde kapansın (varsayılan 30 dakika)
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+    options.ValidationInterval = TimeSpan.FromMinutes(1));
+
 builder.Services
     .AddAuthentication()
     .AddScheme<AuthenticationSchemeOptions, McpApiKeyAuthenticationHandler>(
