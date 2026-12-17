@@ -12,7 +12,7 @@
         </div>
     </aside>
     <div class="vk-giris-form">
-        <h1 class="h3 mb-1">Yönetici girişi</h1>
+        <h1 class="mb-1">Yönetici girişi</h1>
         <p class="text-muted mb-4">Bu sayfa yalnızca klinik yöneticileri içindir.</p>
         <form asp-action="AdminLogin" method="post">
             <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
@@ -34,7 +34,8 @@
             </div>
 
             <button type="submit" class="btn btn-primary w-100 btn-lg">Giriş yap</button>
-            <p class="text-center text-muted mt-3 mb-0">Yönetici değil misiniz? <a asp-action="Login">Kullanıcı girişi</a></p>
+            <p class="text-center text-muted mt-4 mb-2">Yönetici değil misiniz?</p>
+            <a asp-action="Login" class="btn btn-lg btn-outline-primary w-100">Kullanıcı girişi</a>
         </form>
     </div>
 </div>

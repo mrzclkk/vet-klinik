@@ -4,7 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - VetKlinik</title>
+    @* Sayfa geçişi: eski sayfa solarak yenisine dönüşür. İlk çizimden önce okunsun diye CSS dosyasında değil burada *@
+    <style>@@view-transition { navigation: auto; }</style>
     <script type="importmap"></script>
+    <link rel="preload" href="~/lib/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/lib/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -124,7 +127,7 @@
             <span>@VetKlinik.Models.KlinikBilgileri.Telefon · @VetKlinik.Models.KlinikBilgileri.Eposta</span>
             @if (User.Identity?.IsAuthenticated != true)
             {
-                <a class="link-light" asp-controller="Account" asp-action="AdminLogin">Yönetici girişi</a>
+                <a class="btn btn-sm btn-outline-light" asp-controller="Account" asp-action="AdminLogin">Yönetici girişi</a>
             }
         </div>
     </footer>

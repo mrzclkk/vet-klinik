@@ -1,20 +1,20 @@
 @model List<CalismaSaati>
 @{
     ViewData["Title"] = "Çalışma saatleri";
-    ViewData["Yonetim"] = true;
     var admin = User.IsInRole("Admin");
+    ViewData["Yonetim"] = admin; // günlerin altında "Düzenle" ve "Sil" görünür
     var bugun = Model.FirstOrDefault(c => c.Gun == DateTime.Today.DayOfWeek);
 }
 
 @section Kapak {
     <section class="vk-serit">
-        <img src="~/images/kapak.webp" alt="" />
+        <img src="~/images/kesim-uyuyan.webp" alt="" class="kenar" />
         <div class="container">
             <h1>Çalışma saatleri</h1>
             <p>@(bugun is null ? "Bugün kapalıyız." : $"Bugün {bugun.Acilis:HH:mm} – {bugun.Kapanis:HH:mm} saatleri arasında açığız.")</p>
             @if (admin)
             {
-                <a asp-action="Create" class="btn btn-light">Yeni gün ekle</a>
+                <a asp-action="Create" class="btn btn-lg vk-btn-turuncu">Yeni gün ekle</a>
             }
         </div>
     </section>
@@ -28,7 +28,7 @@
 @if (Model.Count == 0)
 {
     <div class="vk-bos">
-        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <span class="vk-ikon p-3"><partial name="_Pati" /></span>
         <p>Henüz çalışma saati girilmedi.</p>
         @if (admin)
         {
@@ -38,11 +38,5 @@
 }
 else
 {
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="vk-kart">
-                <partial name="_SaatListesi" model="Model" />
-            </div>
-        </div>
-    </div>
+    <partial name="_HaftaSaatleri" />
 }

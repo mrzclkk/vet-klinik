@@ -35,6 +35,8 @@
         <div>
             <label asp-for="DogumTarihi" class="form-label"></label>
             <input asp-for="DogumTarihi" class="form-control"
+                   min="@DateOnly.FromDateTime(DateTime.Today).AddYears(-EvcilHayvan.EnFazlaYas).ToString("yyyy-MM-dd")"
+                   data-msg-min="Doğum tarihi @EvcilHayvan.EnFazlaYas yıldan eski olamaz."
                    max="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")"
                    data-val-gelecektarihdegil="Doğum tarihi gelecekte olamaz." />
             <span asp-validation-for="DogumTarihi" class="text-danger"></span>
@@ -43,7 +45,9 @@
             <label asp-for="Kilo" class="form-label"></label>
             <input asp-for="Kilo" type="text" inputmode="decimal" class="form-control"
                    data-val-number="Kilo geçerli bir sayı olmalıdır."
-                   data-val-pozitifsayi="Kilo sıfırdan büyük olmalıdır." />
+                   data-val-pozitifsayi="Kilo sıfırdan büyük olmalıdır."
+                   data-val-enfazlasayi="Kilo en fazla @EvcilHayvan.EnFazlaKilo olabilir."
+                   data-val-enfazlasayi-sinir="@EvcilHayvan.EnFazlaKilo" />
             <span asp-validation-for="Kilo" class="text-danger"></span>
         </div>
     </div>

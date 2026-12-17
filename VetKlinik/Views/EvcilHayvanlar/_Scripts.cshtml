@@ -21,5 +21,10 @@
             return this.optional(oge) || turkceSayi(deger) > 0;
         });
         $.validator.unobtrusive.adapters.addBool("pozitifsayi");
+
+        $.validator.addMethod("enfazlasayi", function (deger, oge, sinir) {
+            return this.optional(oge) || turkceSayi(deger) <= Number(sinir);
+        });
+        $.validator.unobtrusive.adapters.addSingleVal("enfazlasayi", "sinir");
     })(jQuery);
 </script>

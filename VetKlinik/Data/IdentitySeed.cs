@@ -16,8 +16,13 @@ public static class IdentitySeed
     // Veteriner ve üye rollerini elle denemek için örnek hesaplar (parola: sau)
     private const string VeterinerEposta = "ayse.demir@ornek.com";
     private const string VeterinerAdSoyad = "Dr. Ayşe Demir";
-    private const string UyeEposta = "zeynep.kaya@ornek.com";
-    private const string UyeAdSoyad = "Zeynep Kaya";
+
+    private static readonly (string Eposta, string AdSoyad)[] UyeHesaplari =
+    [
+        ("zeynep.kaya@ornek.com", "Zeynep Kaya"),
+        ("emre.yildiz@ornek.com", "Emre Yıldız"),
+        ("elif.sahin@ornek.com", "Elif Şahin")
+    ];
 
     public static async Task BaslatAsync(IServiceProvider servisler)
     {
@@ -40,7 +45,9 @@ public static class IdentitySeed
         foreach (var (eposta, adSoyad) in AdminHesaplari)
             await HesapHazirlaAsync(kullaniciYoneticisi, eposta, adSoyad, Roller.Admin);
 
-        var uyeHesabi = await HesapHazirlaAsync(kullaniciYoneticisi, UyeEposta, UyeAdSoyad, Roller.Uye);
+        var uyeIdleri = new List<string>();
+        foreach (var (eposta, adSoyad) in UyeHesaplari)
+            uyeIdleri.Add((await HesapHazirlaAsync(kullaniciYoneticisi, eposta, adSoyad, Roller.Uye)).Id);
 
         // Örnek veterinerin hesabı, veteriner kaydına bağlanır
         var veterinerHesabi = await HesapHazirlaAsync(
@@ -58,7 +65,7 @@ public static class IdentitySeed
         }
 
         await VeterinerBaslangicTanimlariniHazirlaAsync(db, veterinerHesabi.Id);
-        await OrnekVeriSeed.EkleAsync(db, uyeHesabi.Id, veterinerHesabi.Id);
+        await OrnekVeriSeed.EkleAsync(db, uyeIdleri, veterinerHesabi.Id);
     }
 
     // Örnek veterinerin müsaitlik saatleri, hizmetleri ve uzmanlık alanları. Her biri yalnızca boşsa eklenir;

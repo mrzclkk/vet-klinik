@@ -1,72 +1,92 @@
 @model AnaSayfaViewModel
 @{
     ViewData["Title"] = "Ana sayfa";
+    var ziyaretci = User.Identity?.IsAuthenticated != true;
+    var randevuAlabilir = ziyaretci || User.IsInRole("Uye");
+    var bugun = Model.CalismaSaatleri.FirstOrDefault(c => c.Gun == DateTime.Today.DayOfWeek);
 }
 
-<section class="row row-cols-1 row-cols-md-3 g-3 mb-5">
-    <div class="col">
-        <div class="vk-foto-kart">
-            <img src="~/images/kedi-uyuyan.webp" alt="Uyuklayan sarman kedi" loading="lazy" />
-            <div><h3 class="h5 mb-1">Kediler</h3><p class="mb-0 small">Sakin bir muayene, düzenli aşı takibi.</p></div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="vk-foto-kart">
-            <img src="~/images/kopek-yatakta.webp" alt="Yatakta oturan küçük köpek" loading="lazy" />
-            <div><h3 class="h5 mb-1">Köpekler</h3><p class="mb-0 small">Genel sağlık kontrolünden diş bakımına.</p></div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="vk-foto-kart">
-            <img src="~/images/yavru-kedi.webp" alt="Yavru kedi" loading="lazy" />
-            <div><h3 class="h5 mb-1">Yavrular</h3><p class="mb-0 small">İlk muayene ve ilk aşılar.</p></div>
-        </div>
-    </div>
-</section>
-
-<div class="row g-4">
-    <section class="col-lg-8">
-        <h2 class="h4 mb-3">Hizmetlerimiz</h2>
-        <div class="row row-cols-1 row-cols-sm-2 g-3">
-            @foreach (var hizmet in Model.Hizmetler)
-            {
-                <div class="col">
-                    <partial name="_HizmetKarti" model="hizmet" />
-                </div>
-            }
-        </div>
-    </section>
-    <aside class="col-lg-4">
-        <h2 class="h4 mb-3">Çalışma saatleri</h2>
-        <div class="vk-kart">
-            <partial name="_SaatListesi" model="Model.CalismaSaatleri" />
-        </div>
-    </aside>
-</div>
-
+@* data-hiz: kaydırırken katmanın ne kadar geriden geleceği (hareket.js) *@
 @section Kapak {
-    <section class="vk-kapak-alani" aria-label="Karşılama">
-        <img src="~/images/kapak.webp" alt="Birbirine bakan yavru köpek ve kedi" fetchpriority="high" />
-        <div class="container vk-kapak-yazi">
-            <span class="vk-etiket">Veteriner kliniği</span>
-            <h1>VetKlinik</h1>
-            <p class="lead">Can dostlarınız için muayene, aşı ve bakım.</p>
+    <section class="vk-sahne" aria-label="Karşılama">
+        <h1 class="container" data-hiz="-0.3">
+            <span><i>Can dostunuz</i></span>
+            <span><i>güvende</i></span>
+        </h1>
+        <img class="vk-sahne-kopek" src="~/images/kesim-kopek.webp" width="1021" height="1010" alt="Yavru köpek, önündeki kediye bakıyor" fetchpriority="high" data-hiz="-0.12" />
+        <img class="vk-sahne-kedi" src="~/images/kesim-kedi.webp" width="498" height="670" alt="Köpeğe bakan yavru kedi" data-hiz="-0.04" />
+        <div class="container vk-sahne-alt" id="sahneAlt">
+            <p class="lead">VetKlinik'te muayene, aşı ve bakım.</p>
             @if (Model.CalismaSaatleri.Count > 0)
             {
-                var bugun = Model.CalismaSaatleri.FirstOrDefault(c => c.Gun == DateTime.Today.DayOfWeek);
                 <p class="vk-durum">
                     <span class="vk-nokta @(bugun is null ? "kapali" : "")"></span>
                     @(bugun is null ? "Bugün kapalıyız" : $"Bugün {bugun.Acilis:HH:mm} – {bugun.Kapanis:HH:mm}")
                 </p>
             }
-            <div class="d-flex flex-wrap gap-3 mt-4">
-                @if (User.Identity?.IsAuthenticated != true || User.IsInRole("Uye"))
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                @if (randevuAlabilir)
                 {
-                    <a asp-controller="Randevular" asp-action="Create" class="btn btn-lg btn-primary">Randevu al</a>
+                    <a asp-controller="Randevular" asp-action="Create" class="btn btn-lg vk-btn-turuncu">Randevu al</a>
                 }
-                <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-lg @(User.IsInRole("Uye") || User.Identity?.IsAuthenticated != true ? "btn-outline-light" : "btn-primary")">Hizmetleri incele</a>
-                <a asp-controller="CalismaSaatleri" asp-action="Index" class="btn btn-lg btn-light">Çalışma saatleri</a>
+                <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-lg btn-outline-light">Hizmetleri incele</a>
             </div>
         </div>
     </section>
+}
+
+<p class="vk-soz" id="soz">Aşısı, muayenesi, bakımı tek karnede durur. Sıradaki dozu görür, boş saati seçer, randevunuzu birkaç dokunuşla alırsınız.</p>
+
+<section class="vk-galeri" aria-label="Kimlere bakıyoruz">
+    <figure data-hiz="0.04">
+        <div><img src="~/images/kedi-uyuyan.webp" width="1024" height="683" alt="Uyuklayan sarman kedi" loading="lazy" data-hiz="-0.08" /></div>
+        <figcaption><h2>Kediler</h2> Sakin bir muayene, düzenli aşı takibi.</figcaption>
+    </figure>
+    <figure data-hiz="0.14">
+        <div><img src="~/images/kopek-yatakta.webp" width="1024" height="683" alt="Yatakta oturan küçük köpek" loading="lazy" data-hiz="-0.08" /></div>
+        <figcaption><h2>Köpekler</h2> Genel sağlık kontrolünden diş bakımına.</figcaption>
+    </figure>
+    <figure data-hiz="0.09">
+        <div><img src="~/images/yavru-kedi.webp" width="1024" height="683" alt="Yavru kedi" loading="lazy" data-hiz="-0.08" /></div>
+        <figcaption><h2>Yavrular</h2> İlk muayene ve ilk aşılar.</figcaption>
+    </figure>
+</section>
+
+<section class="vk-tam vk-kunye-alani" id="kunyeAlani">
+    <partial name="_Kunye" model="@("Pamuk")" />
+    <div>
+        <h2>Künyesine adını yazın</h2>
+        <label for="dostAdi" class="form-label">Dostunuzun adı</label>
+        <input id="dostAdi" class="form-control form-control-lg" maxlength="12" placeholder="Pamuk" autocomplete="off" />
+        @if (ziyaretci)
+        {
+            <p>Üye olunca onun için bir kayıt açarsınız; aşıları ve randevuları orada birikir.</p>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-lg btn-primary">Üye ol</a>
+        }
+        else if (User.IsInRole("Uye"))
+        {
+            <p>Henüz kaydı yoksa şimdi açın; aşıları ve randevuları orada birikir.</p>
+            <a asp-controller="EvcilHayvanlar" asp-action="Create" class="btn btn-lg btn-primary">Evcil hayvan ekle</a>
+        }
+    </div>
+</section>
+
+<section class="vk-hizmetler">
+    <h2>Hizmetler ve ücretler</h2>
+    @if (Model.Hizmetler.Count == 0)
+    {
+        <p>Henüz hizmet eklenmedi.</p>
+    }
+    <partial name="_HizmetListesi" model="Model.Hizmetler" />
+</section>
+
+<section class="vk-tam vk-hafta-alani">
+    <h2>@(bugun is null ? "Bugün kapalıyız" : $"Bugün {bugun.Acilis:HH:mm} – {bugun.Kapanis:HH:mm} açığız")</h2>
+    <partial name="_HaftaSaatleri" model="Model.CalismaSaatleri" />
+    <p>@KlinikBilgileri.Adres</p>
+    <a asp-controller="Home" asp-action="Iletisim" class="btn btn-lg btn-outline-light mt-3">İletişim bilgileri</a>
+</section>
+
+@section Scripts {
+    <script src="~/js/hareket.js" asp-append-version="true"></script>
 }

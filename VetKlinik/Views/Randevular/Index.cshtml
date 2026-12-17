@@ -12,11 +12,11 @@
 
 @section Kapak {
     <section class="vk-serit">
-        <img src="~/images/kedi-uyuyan.webp" alt="" />
+        <img src="~/images/kesim-uyuyan.webp" alt="" class="kenar" />
         <div class="container">
             <h1>Randevularım</h1>
             <p>Yaklaşan randevularınız ve geçmiş ziyaretleriniz.</p>
-            <a asp-action="Create" class="btn btn-light">Yeni randevu al</a>
+            <a asp-action="Create" class="btn btn-lg vk-btn-turuncu">Yeni randevu al</a>
         </div>
     </section>
 }
@@ -29,7 +29,7 @@
 @if (Model.Count == 0)
 {
     <div class="vk-bos">
-        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <span class="vk-ikon p-3"><partial name="_Pati" /></span>
         <p>Henüz randevunuz bulunmuyor.</p>
         <a asp-action="Create" class="btn btn-primary">Randevu al</a>
     </div>
@@ -46,7 +46,7 @@
         </div>
         <div class="vk-siradaki-yan">
             <partial name="_RandevuDurumu" model="ilk.Durum" />
-            <a asp-action="Details" asp-route-id="@ilk.Id" class="btn btn-light">Ayrıntı</a>
+            <a asp-action="Details" asp-route-id="@ilk.Id" class="btn btn-primary">Ayrıntı</a>
         </div>
     </section>
 }

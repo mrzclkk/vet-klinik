@@ -5,7 +5,7 @@
 
 @section Kapak {
     <section class="vk-serit">
-        <img src="~/images/kopek-yatakta.webp" alt="" class="ust" />
+        <img src="~/images/kesim-teriyer.webp" alt="" />
         <div class="container">
             <h1>Randevu al</h1>
             <p>Dostunuzu, hizmeti ve size uyan saati seçin.</p>
@@ -16,7 +16,7 @@
 @if (Model.Hayvanlar.Count == 0)
 {
     <div class="vk-bos">
-        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <span class="vk-ikon p-3"><partial name="_Pati" /></span>
         <p>Randevu alabilmek için önce bir evcil hayvan eklemelisiniz.</p>
         <a asp-controller="EvcilHayvanlar" asp-action="Create" class="btn btn-primary">Evcil hayvan ekle</a>
     </div>
@@ -33,7 +33,7 @@ else
         @Html.AntiForgeryToken()
 
         <div class="col-lg-8">
-            <div class="vk-kart vk-adimlar">
+            <div class="vk-adimlar">
                 <fieldset>
                     <legend>Kim için?</legend>
                     <div class="vk-secenekler">
@@ -144,8 +144,8 @@ else
                     })
                 })
                     .done(function () {
-                        mesajGoster("alert-success", "Randevu talebiniz oluşturuldu. ");
-                        $("<a>").attr("href", '@Url.Action("Index", "Randevular")').text("Randevularım").appendTo($mesaj);
+                        mesajGoster("alert-success", "Randevu talebiniz oluşturuldu.");
+                        $("<a>").attr("href", '@Url.Action("Index", "Randevular")').addClass("btn btn-sm btn-primary d-block mt-2").text("Randevularıma git").appendTo($mesaj);
                         saatler.yukle();
                     })
                     .fail(function (xhr) {

@@ -5,38 +5,29 @@
 
 @section Kapak {
     <section class="vk-serit">
-        <img src="~/images/kopek-yatakta.webp" alt="" class="ust" />
+        <img src="~/images/kesim-kopek.webp" alt="" />
         <div class="container">
             <h1>İletişim</h1>
             <p>Sorularınız için bize telefonla ya da e-postayla ulaşabilirsiniz.</p>
-            <a href="@KlinikBilgileri.TelefonBaglantisi" class="btn btn-light">Hemen arayın</a>
+            <a href="@KlinikBilgileri.TelefonBaglantisi" class="btn btn-lg vk-btn-turuncu">Hemen arayın</a>
         </div>
     </section>
 }
 
-<div class="row g-4">
-    <div class="col-lg-7">
-        <div class="vk-kart vk-ayrinti">
-            <div>
-                <h2>Adres</h2>
-                <p class="mb-0">@KlinikBilgileri.Adres</p>
-            </div>
-            <div>
-                <h2>Telefon</h2>
-                <p>@KlinikBilgileri.Telefon</p>
-                <a href="@KlinikBilgileri.TelefonBaglantisi" class="btn btn-primary">Hemen arayın</a>
-            </div>
-            <div>
-                <h2>E-posta</h2>
-                <p>@KlinikBilgileri.Eposta</p>
-                <a href="mailto:@KlinikBilgileri.Eposta" class="btn btn-outline-primary">E-posta gönderin</a>
-            </div>
-        </div>
+<dl class="vk-iletisim">
+    <div>
+        <dt>Telefon</dt>
+        <dd><a href="@KlinikBilgileri.TelefonBaglantisi">@KlinikBilgileri.Telefon</a></dd>
     </div>
-    <div class="col-lg-5">
-        <div class="vk-kart">
-            <h2 class="h5 mb-3">Çalışma saatleri</h2>
-            <partial name="_SaatListesi" model="Model" />
-        </div>
+    <div>
+        <dt>E-posta</dt>
+        <dd><a href="mailto:@KlinikBilgileri.Eposta">@KlinikBilgileri.Eposta</a></dd>
     </div>
-</div>
+    <div>
+        <dt>Adres</dt>
+        <dd>@KlinikBilgileri.Adres</dd>
+    </div>
+</dl>
+
+<h2 class="h4 mb-3">Çalışma saatleri</h2>
+<partial name="_HaftaSaatleri" />

@@ -7,17 +7,17 @@
 
 @section Kapak {
     <section class="vk-serit">
-        <img src="~/images/kapak.webp" alt="" />
+        <img src="~/images/kesim-kopek.webp" alt="" />
         <div class="container">
             <h1>Hizmetler</h1>
             <p>Kliniğimizde sunulan hizmetler, süreleri ve ücretleri.</p>
             @if (admin)
             {
-                <a asp-action="Create" class="btn btn-light">Yeni hizmet</a>
+                <a asp-action="Create" class="btn btn-lg vk-btn-turuncu">Yeni hizmet</a>
             }
             else if (randevuAlabilir)
             {
-                <a asp-controller="Randevular" asp-action="Create" class="btn btn-light">Randevu al</a>
+                <a asp-controller="Randevular" asp-action="Create" class="btn btn-lg vk-btn-turuncu">Randevu al</a>
             }
         </div>
     </section>
@@ -31,7 +31,7 @@
 @if (Model.Count == 0)
 {
     <div class="vk-bos">
-        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <span class="vk-ikon p-3"><partial name="_Pati" /></span>
         <p>Henüz hizmet eklenmedi.</p>
         @if (admin)
         {
@@ -40,11 +40,4 @@
     </div>
 }
 
-<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-    @foreach (var hizmet in Model)
-    {
-        <div class="col">
-            <partial name="_HizmetKarti" model="hizmet" />
-        </div>
-    }
-</div>
+<partial name="_HizmetListesi" />

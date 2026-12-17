@@ -1,0 +1,21 @@
+@* Haftanın yedi günü: ana sayfa, İletişim ve Çalışma saatleri ortak kullanır *@
+@using System.Globalization
+@model List<CalismaSaati>
+
+<ol class="vk-gunluk">
+    @foreach (var gun in Enumerable.Range(1, 7).Select(i => (DayOfWeek)(i % 7))) // Pazartesi ile başlar
+    {
+        var saat = Model.FirstOrDefault(c => c.Gun == gun);
+        <li class="@(gun == DateTime.Today.DayOfWeek ? "bugun" : "") @(saat is null ? "kapali" : "")">
+            <span>@CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(gun)</span>
+            <strong>@(saat is null ? "Kapalı" : $"{saat.Acilis:HH:mm} – {saat.Kapanis:HH:mm}")</strong>
+            @if (saat is not null && ViewData["Yonetim"] is true)
+            {
+                <span class="yonet">
+                    <a asp-controller="CalismaSaatleri" asp-action="Edit" asp-route-id="@saat.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <a asp-controller="CalismaSaatleri" asp-action="Delete" asp-route-id="@saat.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                </span>
+            }
+        </li>
+    }
+</ol>

@@ -6,7 +6,7 @@
 
 @section Kapak {
     <section class="vk-serit vk-serit-kisa">
-        <img src="~/images/kapak.webp" alt="" />
+        <img src="~/images/kesim-teriyer.webp" alt="" />
         <div class="container">
             <a class="vk-geri" asp-action="Details" asp-route-id="@Model.Id">Randevu ayrıntısı</a>
             <h1>Randevuyu tamamla</h1>
@@ -17,7 +17,7 @@
 
 <div class="row g-4">
     <div class="col-lg-8">
-        <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post" class="vk-kart vk-form">
+        <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post" class="vk-form">
             <input asp-for="Id" type="hidden" />
             <div class="pt-4">
                 <label asp-for="MuayeneNotu" class="form-label"></label>
@@ -26,7 +26,7 @@
             </div>
             <div class="vk-form-alt">
                 <button type="submit" class="btn btn-primary btn-lg">Tamamla</button>
-                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-lg btn-outline-primary">Vazgeç</a>
             </div>
         </form>
     </div>
