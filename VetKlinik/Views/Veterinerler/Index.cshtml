@@ -1,19 +1,30 @@
+@using System.Globalization
 @model List<Veteriner>
 @{
     ViewData["Title"] = "Veterinerler";
     var admin = User.IsInRole("Admin");
+    var randevuAlabilir = User.Identity?.IsAuthenticated != true || User.IsInRole("Uye");
+    // Pazartesi ile başlayan hafta
+    var hafta = Enumerable.Range(1, 7).Select(i => (DayOfWeek)(i % 7)).ToList();
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <div>
-        <h1 class="mb-1">Veterinerler</h1>
-        <p class="text-muted mb-0">Hekimlerimiz, uzmanlık alanları ve verdikleri hizmetler.</p>
-    </div>
-    @if (admin)
-    {
-        <a asp-action="Create" class="btn btn-primary">Yeni veteriner</a>
-    }
-</div>
+@section Kapak {
+    <section class="vk-serit">
+        <img src="~/images/kapak.webp" alt="" />
+        <div class="container">
+            <h1>Veterinerler</h1>
+            <p>Hekimlerimiz, uzmanlık alanları ve çalıştıkları günler.</p>
+            @if (admin)
+            {
+                <a asp-action="Create" class="btn btn-light">Yeni veteriner</a>
+            }
+            else if (randevuAlabilir)
+            {
+                <a asp-controller="Randevular" asp-action="Create" class="btn btn-light">Randevu al</a>
+            }
+        </div>
+    </section>
+}
 
 @if (TempData["Mesaj"] is string mesaj)
 {
@@ -22,32 +33,54 @@
 
 @if (Model.Count == 0)
 {
-    <div class="vk-kart">Henüz veteriner eklenmedi.</div>
+    <div class="vk-bos">
+        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <p>Henüz veteriner eklenmedi.</p>
+    </div>
 }
 
-<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+<div class="row row-cols-1 row-cols-lg-2 g-4">
     @foreach (var veteriner in Model)
     {
         <div class="col">
-            <div class="vk-kart vk-hizmet">
-                <span class="vk-ikon p-2 mb-3"><partial name="_Pati" /></span>
-                <h2 class="h5">@veteriner.AdSoyad</h2>
-                <div class="d-flex flex-wrap gap-1 mb-3">
-                    @foreach (var uzmanlik in veteriner.Uzmanliklar.OrderBy(u => u.Ad))
+            <article class="vk-kart vk-hizmet vk-hekim">
+                <header>
+                    <span class="vk-hekim-harf" aria-hidden="true">@veteriner.BasHarfler()</span>
+                    <div>
+                        <h2 class="h4 mb-1">@veteriner.AdSoyad</h2>
+                        <p>@string.Join(", ", veteriner.Uzmanliklar.Select(u => u.Ad).Order())</p>
+                    </div>
+                </header>
+
+                <h3>Verdiği hizmetler</h3>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var hizmet in veteriner.Hizmetler.OrderBy(h => h.Ad))
                     {
-                        <span class="vk-rozet">@uzmanlik.Ad</span>
+                        <span class="vk-rozet">@hizmet.Ad</span>
                     }
                 </div>
-                <p class="text-muted small">@string.Join(", ", veteriner.Hizmetler.Select(h => h.Ad).Order())</p>
-                <div class="d-flex flex-wrap gap-2 mt-auto">
+
+                <h3>Çalıştığı günler</h3>
+                <ul class="vk-hafta">
+                    @foreach (var gun in hafta)
+                    {
+                        var calisiyor = veteriner.Musaitlikler.Any(m => m.Gun == gun);
+                        <li class="@(calisiyor ? "acik" : "")">
+                            @CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(gun)
+                            <span class="visually-hidden">@(calisiyor ? "çalışıyor" : "çalışmıyor")</span>
+                        </li>
+                    }
+                </ul>
+
+                <div class="d-flex flex-wrap gap-2 mt-auto pt-4">
                     <a asp-action="Details" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-primary">Detay</a>
                     @if (admin)
                     {
-                        <a asp-action="Edit" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
-                        <a asp-action="Delete" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        <a asp-action="Edit" asp-route-id="@veteriner.Id" class="btn btn-sm btn-link ms-auto">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@veteriner.Id" class="btn btn-sm btn-link link-danger">Sil</a>
                     }
                 </div>
-            </div>
+            </article>
         </div>
     }
 </div>

@@ -1,0 +1,100 @@
+<script>
+    // Gün ve saat seçimi: "Randevu al" ve "Randevuyu düzenle" aynı kodu kullanır.
+    // ayar.hizmetId()  -> boş saatleri sorulacak hizmet
+    // ayar.degisti()   -> gün veya saat değişince çalışır (özet burada yenilenir)
+    // ayar.mevcut      -> düzenlemede randevunun şu anki saati; listeye eklenir
+    // ayar.ilkSecim    -> form açılırken işaretli gelecek saat
+    function saatSecici(ayar) {
+        const $tarih = $("#tarih");
+        const $saatler = $("#saatler");
+        let aramaNo = 0;
+
+        const ayniSaat = (a, b) => a.veterinerId === b.veterinerId && a.baslangic.slice(0, 16) === b.baslangic.slice(0, 16);
+
+        function not(metin) {
+            $saatler.empty().append($('<p class="text-muted mb-0">').text(metin));
+        }
+
+        // Her veterinerin boş saatleri ayrı başlık altında düğme olarak çizilir
+        function ciz(sonuc) {
+            const veterinerler = new Map();
+            sonuc.forEach(function (s) {
+                if (!veterinerler.has(s.veterinerId))
+                    veterinerler.set(s.veterinerId, []);
+                veterinerler.get(s.veterinerId).push(s);
+            });
+
+            $saatler.empty();
+            veterinerler.forEach(function (saatler, veterinerId) {
+                const $izgara = $('<div class="vk-saat-izgara">');
+                saatler.sort((a, b) => a.baslangic.localeCompare(b.baslangic)).forEach(function (s) {
+                    const zaman = s.baslangic.slice(11, 16);
+                    const kimlik = "saat-" + veterinerId + "-" + zaman.replace(":", "");
+                    $izgara.append(
+                        $('<input type="radio" class="btn-check" name="saat">')
+                            .attr({ id: kimlik, value: s.baslangic })
+                            .prop("checked", !!ayar.ilkSecim && ayniSaat(s, ayar.ilkSecim))
+                            .data("saat", s),
+                        $('<label class="vk-secim vk-secim-saat">').attr("for", kimlik).text(zaman));
+                });
+                $saatler.append($('<h3 class="h6">').text(saatler[0].veterinerAdi), $izgara);
+            });
+        }
+
+        function yukle() {
+            const mevcutArama = ++aramaNo;
+            const hizmetId = ayar.hizmetId();
+            const tarih = $tarih.val();
+
+            not(!hizmetId ? "Boş saatleri görmek için önce hizmet seçin."
+                : !tarih ? "Boş saatleri görmek için tarih seçin." : "Boş saatler yükleniyor…");
+            ayar.degisti();
+            if (!hizmetId || !tarih)
+                return;
+
+            $.getJSON("/api/veterinerler/uygun", { hizmetId: hizmetId, tarih: tarih })
+                .done(function (sonuc) {
+                    // Kullanıcı bu arada başka bir gün seçtiyse eski cevap gösterilmez
+                    if (mevcutArama !== aramaNo)
+                        return;
+                    if (ayar.mevcut && ayar.mevcut.baslangic.startsWith(tarih) && !sonuc.some(s => ayniSaat(s, ayar.mevcut)))
+                        sonuc.push(ayar.mevcut);
+                    if (sonuc.length === 0)
+                        not("Bu gün için boş saat yok. Başka bir gün deneyin.");
+                    else
+                        ciz(sonuc);
+                    ayar.degisti();
+                })
+                .fail(function (xhr) {
+                    if (mevcutArama === aramaNo)
+                        not(xhr.responseJSON?.detail || "Uygun saatler alınamadı. Lütfen tekrar deneyin.");
+                });
+        }
+
+        $saatler.on("change", "input", ayar.degisti);
+        $("input[name=gun]").on("change", function () {
+            $tarih.val(this.value);
+            yukle();
+        });
+        $tarih.on("change", function () {
+            $("input[name=gun]").each(function () {
+                this.checked = this.value === $tarih.val();
+            });
+            yukle();
+        });
+
+        return {
+            yukle: yukle,
+            // Seçili saat: { veterinerId, veterinerAdi, baslangic } veya seçim yoksa undefined
+            secili: () => $saatler.find("input:checked").data("saat"),
+            // "18 Aralık Cuma"
+            tarihYazisi: () => $tarih.val() && new Date($tarih.val() + "T00:00")
+                .toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" })
+        };
+    }
+
+    // Özet kutusunda bir satırı doldurur
+    function ozetYaz(id, deger) {
+        $(id).text(deger || "Seçilmedi").toggleClass("bos", !deger);
+    }
+</script>

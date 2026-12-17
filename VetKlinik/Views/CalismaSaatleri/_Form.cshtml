@@ -1,20 +1,37 @@
 @using Microsoft.AspNetCore.Mvc.Rendering
 @model CalismaSaati
 
-<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div asp-validation-summary="ModelOnly" class="vk-hata text-danger"></div>
 
-<div class="mb-3">
-    <label asp-for="Gun" class="form-label"></label>
-    <select asp-for="Gun" asp-items="(List<SelectListItem>)ViewBag.Gunler" class="form-select"></select>
-    <span asp-validation-for="Gun" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Acilis" class="form-label"></label>
-    <input asp-for="Acilis" class="form-control" />
-    <span asp-validation-for="Acilis" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Kapanis" class="form-label"></label>
-    <input asp-for="Kapanis" class="form-control" />
-    <span asp-validation-for="Kapanis" class="text-danger"></span>
-</div>
+<section class="vk-bolum">
+    <div>
+        <h2>Gün</h2>
+        <p>Her gün için tek kayıt olur.</p>
+    </div>
+    <div class="vk-alanlar">
+        <div class="genis">
+            <label asp-for="Gun" class="form-label"></label>
+            <select asp-for="Gun" asp-items="(List<SelectListItem>)ViewBag.Gunler" class="form-select"></select>
+            <span asp-validation-for="Gun" class="text-danger"></span>
+        </div>
+    </div>
+</section>
+
+<section class="vk-bolum">
+    <div>
+        <h2>Saatler</h2>
+        <p>Kliniğin açık olduğu aralık.</p>
+    </div>
+    <div class="vk-alanlar">
+        <div>
+            <label asp-for="Acilis" class="form-label"></label>
+            <input asp-for="Acilis" class="form-control" />
+            <span asp-validation-for="Acilis" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Kapanis" class="form-label"></label>
+            <input asp-for="Kapanis" class="form-control" />
+            <span asp-validation-for="Kapanis" class="text-danger"></span>
+        </div>
+    </div>
+</section>

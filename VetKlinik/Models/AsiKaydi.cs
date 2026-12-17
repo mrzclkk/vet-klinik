@@ -26,6 +26,16 @@ public class AsiKaydi : IValidatableObject
     [DataType(DataType.Date)]
     public DateOnly? SonrakiDozTarihi { get; set; }
 
+    // Hâlâ beklenen dozlar, en yakından uzağa.
+    // Aynı aşı hayvana sonradan yeniden yapıldıysa eski kaydın dozu artık beklenmez.
+    public static List<AsiKaydi> BekleyenDozlar(IEnumerable<AsiKaydi> kayitlar) =>
+        kayitlar
+            .GroupBy(a => new { a.EvcilHayvanId, a.AsiAdi })
+            .Select(g => g.MaxBy(a => a.YapildigiTarih)!)
+            .Where(a => a.SonrakiDozTarihi is not null)
+            .OrderBy(a => a.SonrakiDozTarihi)
+            .ToList();
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (YapildigiTarih == default)

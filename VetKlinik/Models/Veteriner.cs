@@ -17,6 +17,10 @@ public class Veteriner
     public List<Hizmet> Hizmetler { get; set; } = [];
     public List<Musaitlik> Musaitlikler { get; set; } = [];
     public List<Randevu> Randevular { get; set; } = [];
+
+    // "Dr. Ayşe Demir" -> "AD"
+    public string BasHarfler() => string.Concat(AdSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Where(k => !k.EndsWith('.')).Take(2).Select(k => k[0]));
 }
 
 public class UzmanlikAlani

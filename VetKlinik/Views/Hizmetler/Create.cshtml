@@ -3,16 +3,24 @@
     ViewData["Title"] = "Yeni hizmet";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-4">Yeni hizmet</h1>
-        <form asp-action="Create" method="post">
-            <partial name="_Form" />
-            <button type="submit" class="btn btn-primary">Kaydet</button>
-            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
-        </form>
+@section Kapak {
+    <section class="vk-serit vk-serit-kisa">
+        <img src="~/images/kapak.webp" alt="" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Index">Hizmetler</a>
+            <h1>Yeni hizmet</h1>
+            <p>Eklediğiniz hizmet randevu formunda seçilebilir olur.</p>
+        </div>
+    </section>
+}
+
+<form asp-action="Create" method="post" class="vk-kart vk-form">
+    <partial name="_Form" />
+    <div class="vk-form-alt">
+        <button type="submit" class="btn btn-primary btn-lg">Kaydet</button>
+        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
     </div>
-</div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

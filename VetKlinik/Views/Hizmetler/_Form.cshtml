@@ -1,19 +1,36 @@
 @model Hizmet
 
-<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div asp-validation-summary="ModelOnly" class="vk-hata text-danger"></div>
 
-<div class="mb-3">
-    <label asp-for="Ad" class="form-label"></label>
-    <input asp-for="Ad" class="form-control" />
-    <span asp-validation-for="Ad" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="SureDakika" class="form-label"></label>
-    <input asp-for="SureDakika" type="number" class="form-control" />
-    <span asp-validation-for="SureDakika" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Ucret" class="form-label"></label>
-    <input asp-for="Ucret" type="number" step="0.01" class="form-control" />
-    <span asp-validation-for="Ucret" class="text-danger"></span>
-</div>
+<section class="vk-bolum">
+    <div>
+        <h2>Hizmet</h2>
+        <p>Sitede görünecek adı.</p>
+    </div>
+    <div class="vk-alanlar">
+        <div class="genis">
+            <label asp-for="Ad" class="form-label"></label>
+            <input asp-for="Ad" class="form-control" />
+            <span asp-validation-for="Ad" class="text-danger"></span>
+        </div>
+    </div>
+</section>
+
+<section class="vk-bolum">
+    <div>
+        <h2>Süre ve ücret</h2>
+        <p>Boş saatler hizmetin süresine göre hesaplanır.</p>
+    </div>
+    <div class="vk-alanlar">
+        <div>
+            <label asp-for="SureDakika" class="form-label"></label>
+            <input asp-for="SureDakika" type="number" class="form-control" />
+            <span asp-validation-for="SureDakika" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Ucret" class="form-label"></label>
+            <input asp-for="Ucret" type="number" step="0.01" class="form-control" />
+            <span asp-validation-for="Ucret" class="text-danger"></span>
+        </div>
+    </div>
+</section>

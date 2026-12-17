@@ -4,24 +4,35 @@
     var iliskiliKaydiVar = (bool)ViewBag.IliskiliKaydiVar;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-3">Evcil hayvanı sil</h1>
+@section Kapak {
+    <section class="vk-serit vk-serit-kisa">
+        <img src="~/images/kedi-ve-kopek.webp" alt="" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Index">Evcil hayvanlarım</a>
+            <h1>Evcil hayvanı sil</h1>
+            <p>@(iliskiliKaydiVar ? "Bu kayıt şu anda silinemez." : "Bu işlem geri alınamaz.")</p>
+        </div>
+    </section>
+}
 
-        <p><strong>@Model.Ad</strong> (@Model.Tur, @Model.Irk)</p>
-
-        @if (iliskiliKaydiVar)
-        {
-            <div class="alert alert-warning">Aşı veya randevu kaydı olan evcil hayvan silinemez.</div>
-            <a asp-action="Index" class="btn btn-secondary">Listeye dön</a>
-        }
-        else
-        {
-            <p>Bu evcil hayvanı silmek istediğinize emin misiniz?</p>
-            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-                <button type="submit" class="btn btn-danger">Sil</button>
-                <a asp-action="Index" class="btn btn-link">Vazgeç</a>
-            </form>
-        }
+<div class="vk-kart vk-onay">
+    <div class="vk-onay-ne">
+        <span class="vk-ikon vk-ikon-buyuk p-3"><partial name="_Pati" /></span>
+        <div>
+            <h2>@Model.Ad</h2>
+            <p>@Model.Tur · @Model.Irk · @Model.Yas()</p>
+        </div>
     </div>
+    @if (iliskiliKaydiVar)
+    {
+        <a asp-action="Index" class="btn btn-primary">Geri dön</a>
+        <div class="alert alert-warning">Aşı veya randevu kaydı olan evcil hayvan silinemez.</div>
+    }
+    else
+    {
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Evcil hayvanı sil</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    }
 </div>

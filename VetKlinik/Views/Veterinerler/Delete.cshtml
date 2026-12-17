@@ -4,28 +4,40 @@
     var randevusuVar = (bool)ViewBag.RandevusuVar;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-3">Veterineri sil</h1>
-        <p><strong>@Model.AdSoyad</strong></p>
+@section Kapak {
+    <section class="vk-serit vk-serit-kisa">
+        <img src="~/images/kapak.webp" alt="" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Index">Veterinerler</a>
+            <h1>Veterineri sil</h1>
+            <p>@(randevusuVar ? "Bu kayıt şu anda silinemez." : "Müsaitlik saatleri ve giriş hesabı da silinir. Bu işlem geri alınamaz.")</p>
+        </div>
+    </section>
+}
 
-        @if (TempData["Hata"] is string hata)
-        {
-            <div class="alert alert-danger">@hata</div>
-        }
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
 
-        @if (randevusuVar)
-        {
-            <div class="alert alert-warning">Bu veterinerin randevuları olduğu için silinemez.</div>
-            <a asp-action="Index" class="btn btn-secondary">Listeye dön</a>
-        }
-        else
-        {
-            <p>Müsaitlik saatleri de silinecek. Emin misiniz?</p>
-            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-                <button type="submit" class="btn btn-danger">Sil</button>
-                <a asp-action="Index" class="btn btn-link">Vazgeç</a>
-            </form>
-        }
+<div class="vk-kart vk-onay">
+    <div class="vk-onay-ne">
+        <span class="vk-hekim-harf" aria-hidden="true">@Model.BasHarfler()</span>
+        <div>
+            <h2>@Model.AdSoyad</h2>
+            <p>@string.Join(", ", Model.Uzmanliklar.Select(u => u.Ad).Order())</p>
+        </div>
     </div>
+    @if (randevusuVar)
+    {
+        <a asp-action="Index" class="btn btn-primary">Geri dön</a>
+        <div class="alert alert-warning">Bu veterinerin randevuları olduğu için silinemez.</div>
+    }
+    else
+    {
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Veterineri sil</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    }
 </div>

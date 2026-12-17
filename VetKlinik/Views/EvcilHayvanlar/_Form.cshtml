@@ -1,33 +1,50 @@
 @model EvcilHayvan
 
-<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div asp-validation-summary="ModelOnly" class="vk-hata text-danger"></div>
 
-<div class="mb-3">
-    <label asp-for="Ad" class="form-label"></label>
-    <input asp-for="Ad" class="form-control" />
-    <span asp-validation-for="Ad" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Tur" class="form-label"></label>
-    <input asp-for="Tur" class="form-control" />
-    <span asp-validation-for="Tur" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Irk" class="form-label"></label>
-    <input asp-for="Irk" class="form-control" />
-    <span asp-validation-for="Irk" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="DogumTarihi" class="form-label"></label>
-    <input asp-for="DogumTarihi" class="form-control"
-           max="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")"
-           data-val-gelecektarihdegil="Doğum tarihi gelecekte olamaz." />
-    <span asp-validation-for="DogumTarihi" class="text-danger"></span>
-</div>
-<div class="mb-3">
-    <label asp-for="Kilo" class="form-label"></label>
-    <input asp-for="Kilo" type="text" inputmode="decimal" class="form-control"
-           data-val-number="Kilo geçerli bir sayı olmalıdır."
-           data-val-pozitifsayi="Kilo sıfırdan büyük olmalıdır." />
-    <span asp-validation-for="Kilo" class="text-danger"></span>
-</div>
+<section class="vk-bolum">
+    <div>
+        <h2>Kimlik</h2>
+        <p>Adı, türü ve ırkı.</p>
+    </div>
+    <div class="vk-alanlar">
+        <div class="genis">
+            <label asp-for="Ad" class="form-label"></label>
+            <input asp-for="Ad" class="form-control" />
+            <span asp-validation-for="Ad" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Tur" class="form-label"></label>
+            <input asp-for="Tur" class="form-control" placeholder="Kedi, köpek, kuş…" />
+            <span asp-validation-for="Tur" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Irk" class="form-label"></label>
+            <input asp-for="Irk" class="form-control" />
+            <span asp-validation-for="Irk" class="text-danger"></span>
+        </div>
+    </div>
+</section>
+
+<section class="vk-bolum">
+    <div>
+        <h2>Sağlık bilgisi</h2>
+        <p>Yaşı doğum tarihinden hesaplanır.</p>
+    </div>
+    <div class="vk-alanlar">
+        <div>
+            <label asp-for="DogumTarihi" class="form-label"></label>
+            <input asp-for="DogumTarihi" class="form-control"
+                   max="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")"
+                   data-val-gelecektarihdegil="Doğum tarihi gelecekte olamaz." />
+            <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Kilo" class="form-label"></label>
+            <input asp-for="Kilo" type="text" inputmode="decimal" class="form-control"
+                   data-val-number="Kilo geçerli bir sayı olmalıdır."
+                   data-val-pozitifsayi="Kilo sıfırdan büyük olmalıdır." />
+            <span asp-validation-for="Kilo" class="text-danger"></span>
+        </div>
+    </div>
+</section>

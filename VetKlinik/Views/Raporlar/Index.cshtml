@@ -2,65 +2,112 @@
     ViewData["Title"] = "Hizmet raporu";
 }
 
-<h1 class="mb-1">Hizmet raporu</h1>
-<p class="text-muted mb-4">Hizmet başına randevu sayısı ve tamamlanan randevulardan elde edilen ciro.</p>
+@section Kapak {
+    <section class="vk-serit">
+        <img src="~/images/kedi-uyuyan.webp" alt="" />
+        <div class="container">
+            <h1>Hizmet raporu</h1>
+            <p>Hangi hizmet ne kadar talep görüyor, ne kadar kazandırıyor?</p>
+        </div>
+    </section>
+}
 
 <div id="rapor-hata" class="alert alert-danger d-none"></div>
 
-<div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
-    <div class="col"><div class="vk-kart text-center h-100"><div class="vk-fiyat" id="toplam-randevu">–</div><div class="small text-muted">Toplam randevu</div></div></div>
-    <div class="col"><div class="vk-kart text-center h-100"><div class="vk-fiyat" id="toplam-tamamlanan">–</div><div class="small text-muted">Tamamlanan randevu</div></div></div>
-    <div class="col"><div class="vk-kart text-center h-100"><div class="vk-fiyat" id="toplam-ciro">–</div><div class="small text-muted">Toplam ciro</div></div></div>
+<div class="vk-kart vk-rakamlar mb-4">
+    <div><span>Toplam ciro</span><strong id="toplam-ciro">–</strong></div>
+    <div><span>Toplam randevu</span><strong id="toplam-randevu">–</strong></div>
+    <div><span>Tamamlanan randevu</span><strong id="toplam-tamamlanan">–</strong></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <section class="vk-kart h-100">
+            <h2 class="h5">Hizmetlere göre ciro</h2>
+            <p class="text-muted small">Yalnızca tamamlanan randevular sayılır.</p>
+            <div id="grafik-ciro" class="vk-grafik"></div>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="vk-kart h-100">
+            <h2 class="h5">Hizmetlere göre randevu</h2>
+            <p class="vk-grafik-anahtar small">
+                <span><i class="tamam"></i>Tamamlanan</span>
+                <span><i class="bekleyen"></i>Henüz tamamlanmayan</span>
+            </p>
+            <div id="grafik-randevu" class="vk-grafik"></div>
+        </section>
+    </div>
 </div>
 
 <div class="table-responsive">
-<table class="table" id="rapor-tablo">
-    <thead>
-        <tr>
-            <th>Hizmet</th>
-            <th class="text-end">Randevu</th>
-            <th class="text-end">Tamamlanan</th>
-            <th class="text-end">Ciro</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr><td colspan="4" class="text-center text-muted">Yükleniyor…</td></tr>
-    </tbody>
-</table>
+    <table class="table mb-0" id="rapor-tablo">
+        <thead>
+            <tr>
+                <th>Hizmet</th>
+                <th class="text-end">Randevu</th>
+                <th class="text-end">Tamamlanan</th>
+                <th class="text-end">Ciro</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="4" class="text-center text-muted">Yükleniyor…</td></tr>
+        </tbody>
+    </table>
 </div>
 
 @section Scripts {
     <script>
         $(function () {
-            var para = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
+            const para = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
+
+            // Yatay çubuk: parcalar = [{ sinif, deger }], en büyük değer tüm genişliği kaplar
+            function cubukEkle($grafik, ad, parcalar, enBuyuk, yazi, ipucu) {
+                const $cubuk = $('<div class="vk-cubuk">');
+                parcalar.filter(p => p.deger > 0).forEach(function (p) {
+                    $("<i>").addClass(p.sinif).css("width", p.deger / enBuyuk * 100 + "%").appendTo($cubuk);
+                });
+                $('<div class="vk-grafik-satir">')
+                    .attr("title", ipucu)
+                    .append($("<span>").text(ad), $cubuk, $("<strong>").text(yazi))
+                    .appendTo($grafik);
+            }
 
             $.getJSON("/api/raporlar/hizmet-ozeti")
                 .done(function (satirlar) {
-                    var govde = $("#rapor-tablo tbody").empty();
-                    var randevu = 0, tamamlanan = 0, ciro = 0;
+                    const $govde = $("#rapor-tablo tbody").empty();
+                    const topla = alan => satirlar.reduce((t, s) => t + s[alan], 0);
+                    const enBuyuk = alan => Math.max(1, ...satirlar.map(s => s[alan]));
 
                     if (satirlar.length === 0) {
-                        govde.append('<tr><td colspan="4" class="text-center text-muted">Henüz randevu yok.</td></tr>');
+                        $govde.append('<tr><td colspan="4" class="text-center text-muted">Henüz randevu yok.</td></tr>');
+                        $(".vk-grafik").append('<p class="text-muted mb-0">Henüz randevu yok.</p>');
                     }
 
-                    $.each(satirlar, function (_, s) {
-                        randevu += s.randevuSayisi;
-                        tamamlanan += s.tamamlananSayisi;
-                        ciro += s.ciro;
+                    satirlar.forEach(function (s) {
+                        const kalan = s.randevuSayisi - s.tamamlananSayisi;
+                        cubukEkle($("#grafik-ciro"), s.hizmetAdi,
+                            [{ sinif: "tamam", deger: s.ciro }], enBuyuk("ciro"), para.format(s.ciro),
+                            s.hizmetAdi + ": " + para.format(s.ciro));
+                        cubukEkle($("#grafik-randevu"), s.hizmetAdi,
+                            [{ sinif: "tamam", deger: s.tamamlananSayisi }, { sinif: "bekleyen", deger: kalan }],
+                            enBuyuk("randevuSayisi"), s.randevuSayisi,
+                            s.hizmetAdi + ": " + s.tamamlananSayisi + " tamamlandı, " + kalan + " henüz tamamlanmadı");
+
                         $("<tr>")
                             .append($("<td>").text(s.hizmetAdi))
                             .append($('<td class="text-end">').text(s.randevuSayisi))
                             .append($('<td class="text-end">').text(s.tamamlananSayisi))
                             .append($('<td class="text-end">').text(para.format(s.ciro)))
-                            .appendTo(govde);
+                            .appendTo($govde);
                     });
 
-                    $("#toplam-randevu").text(randevu);
-                    $("#toplam-tamamlanan").text(tamamlanan);
-                    $("#toplam-ciro").text(para.format(ciro));
+                    $("#toplam-randevu").text(topla("randevuSayisi"));
+                    $("#toplam-tamamlanan").text(topla("tamamlananSayisi"));
+                    $("#toplam-ciro").text(para.format(topla("ciro")));
                 })
                 .fail(function (xhr) {
-                    var mesaj = xhr.status === 401 || xhr.status === 403
+                    const mesaj = xhr.status === 401 || xhr.status === 403
                         ? "Bu raporu görmek için yönetici olarak giriş yapmalısınız."
                         : "Rapor yüklenemedi.";
                     $("#rapor-hata").text(mesaj).removeClass("d-none");

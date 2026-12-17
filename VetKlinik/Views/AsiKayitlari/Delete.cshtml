@@ -3,14 +3,27 @@
     ViewData["Title"] = "Aşı kaydını sil";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-3">Aşı kaydını sil</h1>
-        <p><strong>@Model.AsiAdi</strong> — @Model.EvcilHayvan?.Ad (@Model.YapildigiTarih.ToString("dd.MM.yyyy"))</p>
-        <p>Bu aşı kaydını silmek istediğinize emin misiniz?</p>
-        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-            <button type="submit" class="btn btn-danger">Sil</button>
-            <a asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-link">Vazgeç</a>
-        </form>
+@section Kapak {
+    <section class="vk-serit vk-serit-kisa">
+        <img src="~/images/yavru-kedi.webp" alt="" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId">Aşı kayıtları</a>
+            <h1>Aşı kaydını sil</h1>
+            <p>Bu işlem geri alınamaz.</p>
+        </div>
+    </section>
+}
+
+<div class="vk-kart vk-onay">
+    <div class="vk-onay-ne">
+        <partial name="_TarihKutusu" model="Model.YapildigiTarih.ToDateTime(TimeOnly.MinValue)" />
+        <div>
+            <h2>@Model.AsiAdi</h2>
+            <p>@Model.EvcilHayvan?.Ad · @Model.YapildigiTarih.ToString("d MMMM yyyy")</p>
+        </div>
     </div>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Aşı kaydını sil</button>
+        <a asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-link">Vazgeç</a>
+    </form>
 </div>

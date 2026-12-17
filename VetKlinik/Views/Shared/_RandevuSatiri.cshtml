@@ -1,0 +1,25 @@
+@model Randevu
+@{
+    // Üye kendi randevusuna, klinik çalışanı yönetim sayfasına gider
+    var sayfa = User.IsInRole("Uye") ? "Randevular" : "RandevuYonetim";
+}
+
+<a asp-controller="@sayfa" asp-action="Details" asp-route-id="@Model.Id" class="vk-satir">
+    @if (ViewData["TarihGizle"] is not true)
+    {
+        <partial name="_TarihKutusu" model="Model.Baslangic" />
+    }
+    <span class="vk-satir-saat">@Model.Baslangic.ToString("HH:mm")</span>
+    <span class="vk-satir-orta">
+        <strong>@Model.EvcilHayvan?.Ad · @Model.Hizmet?.Ad</strong>
+        <small>
+            @Model.Veteriner?.AdSoyad
+            @if (Model.EvcilHayvan?.Sahip is not null)
+            {
+                @: · Sahibi @Model.EvcilHayvan.Sahip.AdSoyad
+            }
+        </small>
+    </span>
+    <partial name="_RandevuDurumu" model="Model.Durum" />
+    <span class="vk-satir-ok">Ayrıntı</span>
+</a>

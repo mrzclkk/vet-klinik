@@ -1,0 +1,13 @@
+@model DateOnly
+@{
+    var gun = Model.DayNumber - DateOnly.FromDateTime(DateTime.Today).DayNumber;
+    var (renk, metin) = gun switch
+    {
+        < 0 => ("kirmizi", $"{-gun} gün gecikti"),
+        0 => ("sari", "Bugün"),
+        1 => ("sari", "Yarın"),
+        <= 14 => ("sari", $"{gun} gün kaldı"),
+        _ => ("yesil", $"{gun} gün kaldı")
+    };
+}
+<span class="vk-cip vk-cip-@renk">@metin</span>

@@ -12,7 +12,13 @@ public class EvcilHayvanlarController(ApplicationDbContext db) : Controller
 {
     public async Task<IActionResult> Index()
     {
+        // Kartlarda sıradaki doz ve sıradaki randevu da gösterilir
+        var simdi = DateTime.Now;
         var hayvanlar = await SahibinHayvanlari()
+            .Include(h => h.AsiKayitlari)
+            .Include(h => h.Randevular.Where(r => r.Baslangic >= simdi
+                && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)))
+            .ThenInclude(r => r.Hizmet)
             .AsNoTracking()
             .OrderBy(h => h.Ad)
             .ToListAsync();

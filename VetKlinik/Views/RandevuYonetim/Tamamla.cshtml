@@ -4,23 +4,42 @@
     var randevu = (Randevu)ViewBag.Randevu;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-3">Randevuyu tamamla</h1>
-        <p class="text-muted">
-            @randevu.EvcilHayvan?.Ad · @randevu.Hizmet?.Ad · @randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")
-        </p>
+@section Kapak {
+    <section class="vk-serit vk-serit-kisa">
+        <img src="~/images/kapak.webp" alt="" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Details" asp-route-id="@Model.Id">Randevu ayrıntısı</a>
+            <h1>Randevuyu tamamla</h1>
+            <p>Yazdığınız notu hayvan sahibi de görür.</p>
+        </div>
+    </section>
+}
 
-        <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post">
+<div class="row g-4">
+    <div class="col-lg-8">
+        <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post" class="vk-kart vk-form">
             <input asp-for="Id" type="hidden" />
-            <div class="mb-3">
+            <div class="pt-4">
                 <label asp-for="MuayeneNotu" class="form-label"></label>
-                <textarea asp-for="MuayeneNotu" class="form-control" rows="6"></textarea>
+                <textarea asp-for="MuayeneNotu" class="form-control" rows="9"></textarea>
                 <span asp-validation-for="MuayeneNotu" class="text-danger"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Tamamla</button>
-            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+            <div class="vk-form-alt">
+                <button type="submit" class="btn btn-primary btn-lg">Tamamla</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+            </div>
         </form>
+    </div>
+    <div class="col-lg-4">
+        <aside class="vk-kart vk-ozet">
+            <h2 class="h5 mb-3">Randevu</h2>
+            <dl class="mb-0">
+                <div><dt>Hayvan</dt><dd>@randevu.EvcilHayvan?.Ad</dd></div>
+                <div><dt>Sahibi</dt><dd>@randevu.EvcilHayvan?.Sahip?.AdSoyad</dd></div>
+                <div><dt>Hizmet</dt><dd>@randevu.Hizmet?.Ad</dd></div>
+                <div><dt>Tarih</dt><dd>@randevu.Baslangic.ToString("d MMMM dddd, HH:mm")</dd></div>
+            </dl>
+        </aside>
     </div>
 </div>
 

@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
@@ -42,18 +41,17 @@ public class RandevularController(ApplicationDbContext db, IRandevuService rande
                 .AsNoTracking()
                 .Where(h => h.SahipId == kullaniciId)
                 .OrderBy(h => h.Ad)
-                .Select(h => new SelectListItem(h.Ad, h.Id.ToString()))
                 .ToListAsync(),
             Hizmetler = await db.Hizmetler
                 .AsNoTracking()
                 .OrderBy(h => h.Ad)
-                .Select(h => new SelectListItem(h.Ad, h.Id.ToString()))
-                .ToListAsync()
+                .ToListAsync(),
+            CalismaSaatleri = await db.CalismaSaatleri.AsNoTracking().ToListAsync()
         };
 
         // Listede olmayan (başkasının hayvanı, silinmiş hizmet) numaralar sessizce yok sayılır
-        model.SeciliHizmetId = model.Hizmetler.Any(h => h.Value == hizmetId?.ToString()) ? hizmetId : null;
-        model.SeciliHayvanId = model.Hayvanlar.Any(h => h.Value == evcilHayvanId?.ToString()) ? evcilHayvanId : null;
+        model.SeciliHizmetId = model.Hizmetler.Any(h => h.Id == hizmetId) ? hizmetId : null;
+        model.SeciliHayvanId = model.Hayvanlar.Any(h => h.Id == evcilHayvanId) ? evcilHayvanId : null;
 
         return View(model);
     }
@@ -69,7 +67,7 @@ public class RandevularController(ApplicationDbContext db, IRandevuService rande
         if (randevu.Durum != RandevuDurumu.Bekliyor)
             return UyariyaYonlendir(id, "Yalnızca bekleyen randevu düzenlenebilir.");
 
-        return View(DuzenlemeFormu(randevu));
+        return View(await DuzenlemeFormuAsync(randevu));
     }
 
     [HttpPost]
@@ -89,7 +87,7 @@ public class RandevularController(ApplicationDbContext db, IRandevuService rande
             return UyariyaYonlendir(id, "Yalnızca bekleyen randevu düzenlenebilir.");
 
         if (!ModelState.IsValid)
-            return View(DuzenlemeFormu(randevu, form.VeterinerId, form.Baslangic));
+            return View(await DuzenlemeFormuAsync(randevu, form.VeterinerId, form.Baslangic));
 
         var kullaniciId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (kullaniciId is null)
@@ -100,7 +98,7 @@ public class RandevularController(ApplicationDbContext db, IRandevuService rande
         if (!sonuc.Basarili)
         {
             ModelState.AddModelError("", sonuc.Hata ?? "Randevu güncellenemedi.");
-            return View(DuzenlemeFormu(randevu, form.VeterinerId, form.Baslangic));
+            return View(await DuzenlemeFormuAsync(randevu, form.VeterinerId, form.Baslangic));
         }
 
         TempData["Mesaj"] = "Randevunuz güncellendi.";
@@ -135,7 +133,7 @@ public class RandevularController(ApplicationDbContext db, IRandevuService rande
             .Where(r => r.EvcilHayvan!.SahipId == kullaniciId);
     }
 
-    private static RandevuDuzenleViewModel DuzenlemeFormu(
+    private async Task<RandevuDuzenleViewModel> DuzenlemeFormuAsync(
         Randevu randevu, int? seciliVeterinerId = null, DateTime? seciliBaslangic = null) =>
         new()
         {
@@ -147,7 +145,9 @@ public class RandevularController(ApplicationDbContext db, IRandevuService rande
             MevcutVeterinerAdi = randevu.Veteriner?.AdSoyad ?? "",
             MevcutBaslangic = randevu.Baslangic,
             VeterinerId = seciliVeterinerId ?? randevu.VeterinerId,
-            Baslangic = seciliBaslangic ?? randevu.Baslangic
+            Baslangic = seciliBaslangic ?? randevu.Baslangic,
+            SeciliGun = (seciliBaslangic ?? randevu.Baslangic).Date,
+            CalismaSaatleri = await db.CalismaSaatleri.AsNoTracking().ToListAsync()
         };
 
     private IActionResult UyariyaYonlendir(int id, string uyari)

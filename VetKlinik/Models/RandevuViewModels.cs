@@ -1,19 +1,31 @@
-using Microsoft.AspNetCore.Mvc.Rendering;
 using System.ComponentModel.DataAnnotations;
 
 namespace VetKlinik.Models;
 
-public class RandevuOlusturViewModel
+// "Randevu al" ve "Randevuyu düzenle" formlarının ortak gün seçimi
+public class RandevuTakvimi
 {
-    public List<SelectListItem> Hayvanlar { get; set; } = [];
-    public List<SelectListItem> Hizmetler { get; set; } = [];
+    public List<CalismaSaati> CalismaSaatleri { get; set; } = [];
+
+    // Form hangi günle açılsın; boşsa veya o gün seçilemiyorsa ilk uygun gün
+    public DateTime? SeciliGun { get; set; }
+
+    // Klinik o gün kapalıysa veya bugün kapanış saati geçtiyse gün formda seçilemez
+    public bool GunSecilebilir(DateTime gun) =>
+        CalismaSaatleri.Any(c => c.Gun == gun.DayOfWeek && gun.Date + c.Kapanis.ToTimeSpan() > DateTime.Now);
+}
+
+public class RandevuOlusturViewModel : RandevuTakvimi
+{
+    public List<EvcilHayvan> Hayvanlar { get; set; } = [];
+    public List<Hizmet> Hizmetler { get; set; } = [];
 
     // Hizmet veya hayvan sayfasından gelindiğinde form bu seçimlerle açılır
     public int? SeciliHizmetId { get; set; }
     public int? SeciliHayvanId { get; set; }
 }
 
-public class RandevuDuzenleViewModel
+public class RandevuDuzenleViewModel : RandevuTakvimi
 {
     public int Id { get; set; }
     public int HizmetId { get; set; }

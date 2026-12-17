@@ -16,7 +16,10 @@ public class HizmetlerController(ApplicationDbContext db) : Controller
 
     public async Task<IActionResult> Details(int id)
     {
-        var hizmet = await db.Hizmetler.FindAsync(id);
+        var hizmet = await db.Hizmetler
+            .Include(h => h.Veterinerler).ThenInclude(v => v.Uzmanliklar)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(h => h.Id == id);
         return hizmet is null ? NotFound() : View(hizmet);
     }
 

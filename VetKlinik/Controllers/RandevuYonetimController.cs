@@ -18,6 +18,10 @@ public class RandevuYonetimController(ApplicationDbContext db) : Controller
             randevular = randevular.Where(r => r.Durum == durum);
 
         ViewBag.Durum = durum;
+        // Süzgeç düğmelerindeki sayılar
+        ViewBag.Sayilar = await KapsamliSorgu()
+            .GroupBy(r => r.Durum)
+            .ToDictionaryAsync(g => g.Key, g => g.Count());
         var liste = await randevular
             .AsNoTracking()
             .OrderByDescending(r => r.Baslangic)

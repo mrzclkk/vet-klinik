@@ -1,0 +1,38 @@
+@model RandevuTakvimi
+@{
+    var bugun = DateTime.Today;
+    // Formda hazır duran iki hafta; daha ilerisi tarih kutusundan seçilir
+    var gunler = Enumerable.Range(0, 14).Select(i => bugun.AddDays(i)).ToList();
+    var ilkGun = Model.SeciliGun is DateTime secili && Model.GunSecilebilir(secili)
+        ? secili
+        : gunler.FirstOrDefault(Model.GunSecilebilir, bugun);
+}
+
+<fieldset>
+    <legend>Hangi gün?</legend>
+    <div class="vk-gunler">
+        @foreach (var gun in gunler)
+        {
+            var deger = gun.ToString("yyyy-MM-dd");
+            <input type="radio" class="btn-check" name="gun" id="gun-@deger" value="@deger"
+                   checked="@(gun == ilkGun)" disabled="@(!Model.GunSecilebilir(gun))" />
+            <label class="vk-secim vk-secim-gun" for="gun-@deger">
+                <small>@gun.ToString("ddd")</small>
+                <strong>@gun.Day</strong>
+                <small>@gun.ToString("MMM")</small>
+            </label>
+        }
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+        <label for="tarih" class="text-muted">Daha ileri bir tarih</label>
+        <input id="tarih" type="date" class="form-control w-auto"
+               min="@bugun.ToString("yyyy-MM-dd")" value="@ilkGun.ToString("yyyy-MM-dd")" required />
+    </div>
+</fieldset>
+
+<fieldset>
+    <legend>Hangi saat?</legend>
+    <div id="saatler" aria-live="polite">
+        <p class="text-muted mb-0">Boş saatleri görmek için önce hizmet seçin.</p>
+    </div>
+</fieldset>

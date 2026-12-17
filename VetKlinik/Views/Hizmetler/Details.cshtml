@@ -1,27 +1,43 @@
 @model Hizmet
 @{
     ViewData["Title"] = Model.Ad;
+    var randevuAlabilir = User.Identity?.IsAuthenticated != true || User.IsInRole("Uye");
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6 vk-kart">
-        <h1 class="h3 mb-3">@Model.Ad</h1>
+@section Kapak {
+    <section class="vk-serit">
+        <img src="~/images/kapak.webp" alt="" />
+        <div class="container">
+            <a class="vk-geri" asp-action="Index">Hizmetler</a>
+            <h1>@Model.Ad</h1>
+            <p>@Model.SureDakika dakika · @Model.Ucret.ToString("C")</p>
+            @if (randevuAlabilir)
+            {
+                <a asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@Model.Id" class="btn btn-light">Randevu al</a>
+            }
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-light">Düzenle</a>
+            }
+        </div>
+    </section>
+}
 
-        <dl class="row">
-            <dt class="col-sm-3">Süre</dt>
-            <dd class="col-sm-9">@Model.SureDakika dakika</dd>
-            <dt class="col-sm-3">Ücret</dt>
-            <dd class="col-sm-9">@Model.Ucret.ToString("C")</dd>
-        </dl>
-
-        @if (User.Identity?.IsAuthenticated != true || User.IsInRole("Uye"))
-        {
-            <a asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@Model.Id" class="btn btn-primary">Randevu al</a>
-        }
-        @if (User.IsInRole("Admin"))
-        {
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
-        }
-        <a asp-action="Index" class="btn btn-link">Listeye dön</a>
-    </div>
+<h2 class="h4 mb-3">Bu hizmeti veren veterinerler</h2>
+@if (Model.Veterinerler.Count == 0)
+{
+    <div class="vk-bos"><p>Bu hizmeti şu anda veren veteriner yok.</p></div>
+}
+<div class="vk-liste">
+    @foreach (var veteriner in Model.Veterinerler.OrderBy(v => v.AdSoyad))
+    {
+        <a asp-controller="Veterinerler" asp-action="Details" asp-route-id="@veteriner.Id" class="vk-satir">
+            <span class="vk-hekim-harf" aria-hidden="true">@veteriner.BasHarfler()</span>
+            <span class="vk-satir-orta">
+                <strong>@veteriner.AdSoyad</strong>
+                <small>@string.Join(", ", veteriner.Uzmanliklar.Select(u => u.Ad).Order())</small>
+            </span>
+            <span class="vk-satir-ok">Detay</span>
+        </a>
+    }
 </div>
