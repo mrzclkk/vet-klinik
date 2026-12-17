@@ -4,6 +4,10 @@ namespace VetKlinik.Models;
 
 public class EvcilHayvan : IValidatableObject
 {
+    // Yanlış yazılan değerleri yakalamak için üst sınırlar
+    public const int EnFazlaKilo = 1000;
+    public const int EnFazlaYas = 100;
+
     public int Id { get; set; }
 
     public string SahipId { get; set; } = "";
@@ -60,11 +64,21 @@ public class EvcilHayvan : IValidatableObject
             yield return new ValidationResult(
                 "Doğum tarihi gelecekte olamaz.", [nameof(DogumTarihi)]);
         }
+        else if (DogumTarihi < DateOnly.FromDateTime(DateTime.Today).AddYears(-EnFazlaYas))
+        {
+            yield return new ValidationResult(
+                $"Doğum tarihi {EnFazlaYas} yıldan eski olamaz.", [nameof(DogumTarihi)]);
+        }
 
         if (Kilo <= 0)
         {
             yield return new ValidationResult(
                 "Kilo sıfırdan büyük olmalıdır.", [nameof(Kilo)]);
+        }
+        else if (Kilo > EnFazlaKilo)
+        {
+            yield return new ValidationResult(
+                $"Kilo en fazla {EnFazlaKilo} olabilir.", [nameof(Kilo)]);
         }
     }
 }

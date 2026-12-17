@@ -18,7 +18,7 @@ public sealed class HayvanSahibiTools(
     IHttpContextAccessor httpContextAccessor)
 {
     [McpServerTool(Name = "asi_takvimi", ReadOnly = true)]
-    [Description("Kullanıcının kendi evcil hayvanının geçmiş ve yaklaşan aşılarını getirir.")]
+    [Description("Kullanıcının kendi evcil hayvanının yapılmış, gecikmiş ve yaklaşan aşılarını getirir.")]
     public async Task<AsiTakvimiDto> AsiTakvimi(
         [Description("Kayıtlı evcil hayvanın adı. Aynı adlı birden fazla hayvan varsa ad benzersiz olmalıdır.")]
         string hayvanAdi,
@@ -26,27 +26,12 @@ public sealed class HayvanSahibiTools(
     {
         var kullaniciId = KullaniciIdGetir();
         var hayvan = await HayvaniniBulAsync(hayvanAdi, kullaniciId, cancellationToken);
-        var bugun = DateOnly.FromDateTime(DateTime.Today);
-
-        var gecmisAsilar = await db.AsiKayitlari
+        var kayitlar = await db.AsiKayitlari
             .AsNoTracking()
-            .Where(a => a.EvcilHayvanId == hayvan.Id && a.YapildigiTarih <= bugun)
-            .OrderByDescending(a => a.YapildigiTarih)
-            .ThenBy(a => a.AsiAdi)
-            .Select(a => new AsiKaydiDto(a.AsiAdi, a.YapildigiTarih))
+            .Where(a => a.EvcilHayvanId == hayvan.Id)
             .ToListAsync(cancellationToken);
 
-        var yaklasanAsilar = await db.AsiKayitlari
-            .AsNoTracking()
-            .Where(a => a.EvcilHayvanId == hayvan.Id
-                && a.SonrakiDozTarihi.HasValue
-                && a.SonrakiDozTarihi.Value >= bugun)
-            .OrderBy(a => a.SonrakiDozTarihi)
-            .ThenBy(a => a.AsiAdi)
-            .Select(a => new AsiKaydiDto(a.AsiAdi, a.SonrakiDozTarihi!.Value))
-            .ToListAsync(cancellationToken);
-
-        return new AsiTakvimiDto(hayvan.Id, hayvan.Ad, gecmisAsilar, yaklasanAsilar);
+        return AsiTakvimiDto.Olustur(hayvan.Id, hayvan.Ad, kayitlar);
     }
 
     [McpServerTool(Name = "randevu_olustur", Destructive = false)]

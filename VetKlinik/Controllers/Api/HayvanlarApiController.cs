@@ -34,25 +34,11 @@ public class HayvanlarApiController(ApplicationDbContext db) : ControllerBase
         if (hayvan is null)
             return Problem("Evcil hayvan bulunamadı.", statusCode: StatusCodes.Status404NotFound);
 
-        var bugun = DateOnly.FromDateTime(DateTime.Today);
-        var gecmisAsilar = await db.AsiKayitlari
+        var kayitlar = await db.AsiKayitlari
             .AsNoTracking()
-            .Where(a => a.EvcilHayvanId == id && a.YapildigiTarih <= bugun)
-            .OrderByDescending(a => a.YapildigiTarih)
-            .ThenBy(a => a.AsiAdi)
-            .Select(a => new AsiKaydiDto(a.AsiAdi, a.YapildigiTarih))
+            .Where(a => a.EvcilHayvanId == id)
             .ToListAsync();
 
-        var yaklasanAsilar = await db.AsiKayitlari
-            .AsNoTracking()
-            .Where(a => a.EvcilHayvanId == id
-                && a.SonrakiDozTarihi.HasValue
-                && a.SonrakiDozTarihi.Value >= bugun)
-            .OrderBy(a => a.SonrakiDozTarihi)
-            .ThenBy(a => a.AsiAdi)
-            .Select(a => new AsiKaydiDto(a.AsiAdi, a.SonrakiDozTarihi!.Value))
-            .ToListAsync();
-
-        return new AsiTakvimiDto(hayvan.Id, hayvan.Ad, gecmisAsilar, yaklasanAsilar);
+        return AsiTakvimiDto.Olustur(hayvan.Id, hayvan.Ad, kayitlar);
     }
 }

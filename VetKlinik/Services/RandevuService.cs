@@ -6,7 +6,7 @@ namespace VetKlinik.Services;
 
 public class RandevuService(ApplicationDbContext db) : IRandevuService
 {
-    // Uygun saatler 15 dakikalık adımlarla önerilir
+    // Randevular hekimin müsaitlik başlangıcından itibaren 15 dakikalık adımlarla verilir
     private static readonly TimeSpan Adim = TimeSpan.FromMinutes(15);
 
     public async Task<List<UygunSaatDto>> UygunSaatleriGetirAsync(int hizmetId, DateOnly tarih)
@@ -160,8 +160,15 @@ public class RandevuService(ApplicationDbContext db) : IRandevuService
         if (basla < gun.Klinik.Acilis.ToTimeSpan() || bitir > gun.Klinik.Kapanis.ToTimeSpan())
             return $"Randevu klinik çalışma saatleri ({gun.Klinik.Acilis:HH:mm}–{gun.Klinik.Kapanis:HH:mm}) dışında kalıyor.";
 
-        if (!gun.Musaitlikler.Any(m => basla >= m.Baslangic.ToTimeSpan() && bitir <= m.Bitis.ToTimeSpan()))
+        var musaitlikler = gun.Musaitlikler
+            .Where(m => basla >= m.Baslangic.ToTimeSpan() && bitir <= m.Bitis.ToTimeSpan())
+            .ToList();
+        if (musaitlikler.Count == 0)
             return "Veteriner bu saatlerde müsait değil.";
+
+        // 13:07 gibi ara saatler kabul edilmez
+        if (!musaitlikler.Any(m => (basla - m.Baslangic.ToTimeSpan()).Ticks % Adim.Ticks == 0))
+            return "Randevular 15 dakikada bir başlar. Uygun saatlerden birini seçin.";
 
         var yeniBitis = baslangic.AddMinutes(sureDakika);
         if (gun.Randevular.Any(r => baslangic < r.Baslangic.AddMinutes(r.SureDakika) && r.Baslangic < yeniBitis))
