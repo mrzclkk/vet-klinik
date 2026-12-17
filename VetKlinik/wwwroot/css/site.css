@@ -301,7 +301,6 @@ a.vk-satir:focus-visible { outline: 3px solid #1a7f43; outline-offset: 2px; }
 .vk-giris-gorsel h2 { max-width: 9ch; color: inherit; font-size: clamp(2.8rem, 5.6vw, 4.8rem); font-weight: 800; font-stretch: 75%; line-height: .9; }
 .vk-giris-gorsel p { max-width: 17rem; margin: 1rem 0 0; font-weight: 500; }
 .vk-giris-gorsel img { position: absolute; right: 1.5rem; bottom: -1px; max-width: 100%; height: 54%; object-fit: contain; object-position: right bottom; animation: vk-gel .7s cubic-bezier(.2, .8, .2, 1) both; }
-.vk-giris-gorsel img.kenar { right: 0; }
 .vk-giris-yonetici { background: var(--vk-orman); color: #f3f8ee; }
 .vk-giris-ikon { position: absolute; right: -2rem; bottom: -3rem; width: 20rem; color: var(--vk-turuncu); transform: rotate(-14deg); }
 .vk-giris-form { align-self: center; padding: clamp(1.75rem, 5vw, 3.5rem); }
