@@ -478,7 +478,7 @@ Giriş sayfaları ayrıdır: admin hesapları **Yönetici girişi** (`/Account/A
 | Üye (hayvan sahibi) | `elif.sahin@ornek.com` | Hayvanı Limon |
 
 Kliniğin çalışma saatleri (Pazartesi–Cuma 09:00–18:00, Cumartesi 10:00–15:00, Pazar kapalı) ve Dr. Ayşe Demir'in
-tanımları da hazır gelir: Pazartesi–Cuma 09:00–17:00 müsaitlik, muayene, aşı, kısırlaştırma ve diş temizliği
+tanımları da hazır gelir: Pazartesi–Cuma 09:00–17:00 ve Cumartesi 10:00–15:00 müsaitlik, muayene, aşı, kısırlaştırma ve diş temizliği
 hizmetleri, küçük hayvan ve cerrahi uzmanlık alanları. Bu tanımlar yalnızca tablo veya veteriner kaydı boşsa eklenir; admin sonradan değiştirdiğinde yeniden
 yazılmaz.
 

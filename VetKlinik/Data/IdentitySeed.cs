@@ -83,6 +83,9 @@ public static class IdentitySeed
             var haftaIci = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
             foreach (var gun in haftaIci)
                 veteriner.Musaitlikler.Add(new Musaitlik { Gun = gun, Baslangic = new TimeOnly(9, 0), Bitis = new TimeOnly(17, 0) });
+
+            // Klinik cumartesi de açık; hekim olmazsa o gün randevu alınamaz
+            veteriner.Musaitlikler.Add(new Musaitlik { Gun = DayOfWeek.Saturday, Baslangic = new TimeOnly(10, 0), Bitis = new TimeOnly(15, 0) });
         }
 
         if (veteriner.Hizmetler.Count == 0)
