@@ -14,6 +14,10 @@ Bu proje, ASP.NET Core MVC ile geliştirilen bir **veteriner kliniği randevu ve
 Sistem; kliniğin sunduğu hizmetleri, veteriner hekimleri ve uzmanlık alanlarını, evcil hayvanların
 muayene ve aşı geçmişini ve hayvan sahiplerinin randevularını yönetir.
 
+Üye, evcil hayvanına isteğe bağlı olarak fotoğraf ekleyebilir (JPG, PNG veya WEBP, en fazla 2 MB). Dosyanın türü
+uzantısına göre değil ilk baytlarına göre denetlenir. Dosya `wwwroot/uploads/hayvanlar` klasörüne rastgele bir adla
+kaydedilir; veritabanında yalnızca yolu tutulur. Bu klasör depoya eklenmez.
+
 Uygulama ayrıca kendi işlevlerini bir yapay zekâ asistanının çağırabileceği araçlar olarak sunan bir
 **MCP (Model Context Protocol) sunucusu** içerir.
 
@@ -36,7 +40,7 @@ Uygulama ayrıca kendi işlevlerini bir yapay zekâ asistanının çağırabilec
 | `Models` | Veritabanı tablolarının sınıfları, form modelleri ve doğrulama kuralları |
 | `Views` | Sayfaların HTML'i (Razor); her controller'ın aynı adlı klasörü vardır, ortak parçalar `Shared` içindedir |
 | `Data` | Veritabanı bağlantısı (`ApplicationDbContext`), başlangıç verileri ve `Migrations` |
-| `Services` | İş kuralları: randevu çakışması ve müsaitlik (`RandevuService`), sohbet asistanları |
+| `Services` | İş kuralları: randevu çakışması ve müsaitlik (`RandevuService`), evcil hayvan fotoğrafları (`FotografService`), sohbet asistanları |
 | `Mcp` | Yapay zekâ asistanlarının çağırdığı MCP araçları ve erişim anahtarı kontrolü |
 | `wwwroot` | Tarayıcıya giden dosyalar: CSS, JavaScript, görseller, Bootstrap ve jQuery (`lib`) |
 | `Properties` | Yalnızca geliştirme sırasındaki çalıştırma ayarları (port) |

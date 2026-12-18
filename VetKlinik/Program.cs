@@ -100,6 +100,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<IRandevuService, RandevuService>();
+builder.Services.AddSingleton<FotografService>();
 
 // Sohbet asistanı, MCP araç sınıflarını da kullanır
 builder.Services.AddScoped<KlinikTools>();

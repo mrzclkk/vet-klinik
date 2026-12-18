@@ -221,6 +221,7 @@ a.vk-satir:focus-visible { outline: 3px solid #1a7f43; outline-offset: 2px; }
 /* Koyu özet kutusu: sayfanın sağında durur */
 .vk-ozet { --bs-secondary-color: rgba(255, 255, 255, .8); position: sticky; top: 1.5rem; background: var(--vk-orman); color: #fff; }
 .vk-ozet h2 { color: #f3f8ee; }
+.vk-ozet-foto { display: block; width: 100%; aspect-ratio: 4 / 3; margin-bottom: 1.25rem; border-radius: 1rem; object-fit: cover; }
 .vk-ozet dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid rgba(255, 255, 255, .2); }
 .vk-ozet dt { color: rgba(255, 255, 255, .8); font-weight: 500; }
 .vk-ozet dd { margin: 0; font-weight: 700; text-align: right; }
@@ -253,6 +254,8 @@ a.vk-satir:focus-visible { outline: 3px solid #1a7f43; outline-offset: 2px; }
 .vk-bolum p { margin: 0; color: var(--vk-soluk); }
 .vk-alanlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-content: start; }
 .vk-alanlar .genis { grid-column: 1 / -1; }
+.vk-foto-alani { display: flex; align-items: center; gap: 1.25rem; }
+.vk-foto-onizleme { flex: none; width: 6.5rem; height: 6.5rem; border-radius: 50%; object-fit: cover; }
 .input-validation-error { border-color: #b42318; }
 .vk-form .text-danger { font-size: .95rem; }
 .vk-form-alt { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 1.5rem 0; border-top: 2px solid var(--vk-koyu); }
@@ -325,6 +328,8 @@ a.vk-satir:focus-visible { outline: 3px solid #1a7f43; outline-offset: 2px; }
 .vk-hayvan-ust > img, .vk-hayvan-ust > .vk-hayvan-pati { position: absolute; right: 1.25rem; bottom: -1px; width: auto; height: 86%; transform-origin: bottom; transition: transform .35s cubic-bezier(.34, 1.4, .64, 1); }
 .vk-hayvan-ust > .vk-hayvan-pati { width: 12rem; color: rgba(255, 255, 255, .6); }
 .vk-hayvan:hover .vk-hayvan-ust > :is(img, .vk-hayvan-pati) { transform: scale(1.07) rotate(-2deg); }
+/* Üyenin yüklediği fotoğraf kartta yuvarlak çerçevede, dikey ortada durur */
+.vk-hayvan-ust > img.vk-hayvan-foto { top: 50%; bottom: auto; width: 10rem; height: 10rem; max-width: none; margin-top: -5rem; border: 6px solid rgba(255, 255, 255, .8); border-radius: 50%; object-fit: cover; transform-origin: center; }
 .vk-hayvan-kedi { background: #ffc587; }
 .vk-hayvan-kopek { background: #a9d9ba; }
 .vk-hayvan-diger { background: #bfd2f0; }
@@ -440,6 +445,7 @@ a.vk-satir:focus-visible { outline: 3px solid #1a7f43; outline-offset: 2px; }
     .vk-hayvan { padding: 0; }
     .vk-hayvan-ust { min-height: 13rem; padding: 1.25rem; }
     .vk-hayvan-ust > img { right: .5rem; max-width: 46%; object-fit: contain; object-position: right bottom; }
+    .vk-hayvan-ust > img.vk-hayvan-foto { width: 7.5rem; height: 7.5rem; margin-top: -3.75rem; object-fit: cover; }
     .vk-hayvan-ust p { max-width: 52%; }
     .vk-hayvan-bilgi { padding: .5rem 1.25rem 0; }
     .vk-hayvan-alt { padding: .75rem 1.25rem 1.25rem; }

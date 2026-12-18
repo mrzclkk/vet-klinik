@@ -43,7 +43,11 @@
         <div class="col">
             <article class="vk-kart vk-hayvan">
                 <div class="vk-hayvan-ust vk-hayvan-@renk">
-                    @if (renk == "diger")
+                    @if (hayvan.FotografYolu is not null)
+                    {
+                        <img src="@hayvan.FotografYolu" alt="@hayvan.Ad" class="vk-hayvan-foto" />
+                    }
+                    else if (renk == "diger")
                     {
                         <span class="vk-hayvan-pati"><partial name="_Pati" /></span>
                     }

@@ -59,6 +59,10 @@
 
     <div class="col-lg-4">
         <aside class="vk-kart vk-ozet">
+            @if (Model.FotografYolu is not null)
+            {
+                <img src="@Model.FotografYolu" alt="@Model.Ad" class="vk-ozet-foto" />
+            }
             <h2 class="h5 mb-3">Bilgileri</h2>
             <dl>
                 <div><dt>Tür</dt><dd>@Model.Tur</dd></div>
