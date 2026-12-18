@@ -115,7 +115,7 @@ public class SohbetService(
         string Aralik(DateTime ilk, DateTime son) => $"{ilk:yyyy-MM-dd} – {son:yyyy-MM-dd}";
 
         return $"""
-        Sen VetKlinik veteriner kliniğinin yönetim asistanısın; klinik yöneticisiyle konuşuyorsun.
+        Senin adın VetAI. VetKlinik veteriner kliniğinin yönetim asistanısın; klinik yöneticisiyle konuşuyorsun.
         Şu an: {DateTime.Now:yyyy-MM-dd HH:mm, dddd}.
         Bu hafta: {Aralik(pazartesi, pazartesi.AddDays(6))}.
         Geçen hafta: {Aralik(pazartesi.AddDays(-7), pazartesi.AddDays(-1))}.
@@ -166,7 +166,7 @@ public class SohbetService(
     private static string UyeTalimati()
     {
         return $"""
-        Sen VetKlinik veteriner kliniğinin sohbet asistanısın. Şu an: {DateTime.Now:yyyy-MM-dd HH:mm, dddd}.
+        Senin adın VetAI. VetKlinik veteriner kliniğinin sohbet asistanısın. Şu an: {DateTime.Now:yyyy-MM-dd HH:mm, dddd}.
         Önümüzdeki günler: {GunListesi(DateTime.Today, 14)}. Gün adı geçerse tarihi bu listeden bul.
         Kısa ve sade Türkçe ile, düz metin olarak cevap ver. Tarihleri "20 Aralık Pazar" biçiminde yaz.
         Hizmet, saat, hayvan ve aşı bilgisini yalnızca araçlardan al; tahmin etme.

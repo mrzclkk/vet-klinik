@@ -22,7 +22,7 @@ public class SohbetApiController(SohbetService sohbetService, ILogger<SohbetApiC
     public async Task<ActionResult<SohbetCevabi>> Sor(SohbetIstegi istek, CancellationToken cancellationToken)
     {
         if (!sohbetService.Hazir)
-            return Problem("Sohbet asistanı yapılandırılmadı (Gemini API anahtarı yok).",
+            return Problem("VetAI yapılandırılmadı (Gemini API anahtarı yok).",
                 statusCode: StatusCodes.Status503ServiceUnavailable);
 
         // Gemini cevap vermezse kullanıcı süresiz beklemesin
@@ -36,14 +36,14 @@ public class SohbetApiController(SohbetService sohbetService, ILogger<SohbetApiC
         catch (ClientError hata) when (hata.StatusCode == StatusCodes.Status429TooManyRequests)
         {
             gunluk.LogWarning("Gemini istek sınırı doldu: {Mesaj}", hata.Message);
-            return Problem("Asistanın istek sınırı doldu. Bir dakika sonra tekrar deneyin.",
+            return Problem("VetAI'nin istek sınırı doldu. Bir dakika sonra tekrar deneyin.",
                 statusCode: StatusCodes.Status429TooManyRequests);
         }
         catch (Exception hata) when (!cancellationToken.IsCancellationRequested)
         {
             // Geçersiz anahtar, bağlantı sorunu veya zaman aşımı
             gunluk.LogError(hata, "Gemini isteği başarısız oldu.");
-            return Problem("Asistana şu an ulaşılamıyor. Biraz sonra tekrar deneyin.",
+            return Problem("VetAI'ye şu an ulaşılamıyor. Biraz sonra tekrar deneyin.",
                 statusCode: StatusCodes.Status503ServiceUnavailable);
         }
     }

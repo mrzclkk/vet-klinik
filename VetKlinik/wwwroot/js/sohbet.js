@@ -100,7 +100,7 @@ $(function () {
         $gonder.prop("disabled", true);
         $oneriler.hide();
         const $bekleme = balonEkle("", "vk-balon-asistan vk-yaziyor")
-            .attr({ role: "status", "aria-label": "Asistan yazıyor" })
+            .attr({ role: "status", "aria-label": "VetAI yazıyor" })
             .append("<span></span><span></span><span></span>");
 
         jsonGonder("/api/sohbet", { mesajlar: mesajlar })

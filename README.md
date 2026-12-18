@@ -413,9 +413,9 @@ kuralları dahil mevcut randevu servisi kurallarını kullanır.
 Anahtarsız veya geçersiz anahtarlı HTTP isteği `401 Unauthorized` döndürür. Anahtarınızı README,
 komut geçmişi veya ekran görüntülerine koymayın.
 
-## Sohbet Asistanı (Gemini)
+## Sohbet Asistanı: VetAI (Gemini)
 
-Sağ altta **Asistana sor** düğmesi vardır; sohbet için giriş gerekir. Üyenin asistanı hizmetleri, uygun saatleri, üyenin
+Asistanın adı **VetAI**. Sağ altta **VetAI'ye sor** düğmesi vardır; sohbet için giriş gerekir. Üyenin asistanı hizmetleri, uygun saatleri, üyenin
 evcil hayvanlarını ve aşı takvimini söyler, randevu önerir. Kod: [`SohbetService.cs`](VetKlinik/Services/SohbetService.cs).
 
 - Gemini veritabanına doğrudan erişmez. Yalnızca tanımlı araçları çağırır; bunların çoğu MCP araçlarıyla aynı metotlardır.
@@ -427,7 +427,7 @@ evcil hayvanlarını ve aşı takvimini söyler, randevu önerir. Kod: [`SohbetS
 - Sohbet geçmişi sunucuda saklanmaz. Tarayıcıda (`sessionStorage`) tutulur; sayfa değişince kalır, sekme kapanınca veya
   çıkış yapınca silinir.
 
-**Yönetim asistanı:** Admin hesabında aynı pencere **Yönetim Asistanı** olarak açılır ve tüm kliniğin verisini okur:
+**Yönetim asistanı:** Admin hesabında aynı pencere **VetAI Yönetim** olarak açılır ve tüm kliniğin verisini okur:
 bugünün veya haftanın randevuları, onay bekleyenler, yapılan, dozu gelen ve geciken aşılar. Kayıt değiştiremez.
 Araçları [`YonetimAraclari.cs`](VetKlinik/Services/YonetimAraclari.cs) dosyasındadır ve modele yalnızca `Admin` rolünde verilir.
 Kayıt listeleri ekrana doğrudan veritabanından basılır; model yalnızca özet cümlesini yazar.
