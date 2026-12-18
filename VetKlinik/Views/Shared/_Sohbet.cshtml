@@ -4,8 +4,8 @@
     var uye = User.IsInRole("Uye");
 
     var karsilama = yonetici
-        ? "Merhaba! Kliniğin randevularını, aşı durumunu ve bekleyen işleri sorabilirsiniz."
-        : "Merhaba! Hizmetler, uygun saatler, aşı takvimi ve randevu konusunda yardımcı olabilirim.";
+        ? "Merhaba, ben VetAI! Kliniğin randevularını, aşı durumunu ve bekleyen işleri sorabilirsiniz."
+        : "Merhaba, ben VetAI! Hizmetler, uygun saatler, aşı takvimi ve randevu konusunda yardımcı olabilirim.";
     string[] hazirSorular = yonetici
         ? ["Bugün hangi randevular var?", "Bu haftanın randevuları", "Bu hafta dozu gelen aşılar", "Geciken aşılar var mı?", "Onay bekleyen randevular"]
         : ["Hizmetler ve ücretler neler?", "Yarın muayene için boş saatler?", "Hayvanlarımın aşı takvimi", "Randevu almak istiyorum"];
@@ -13,7 +13,7 @@
 <button type="button" class="vk-sohbet-dugme" data-bs-toggle="offcanvas"
         data-bs-target="#sohbet" aria-controls="sohbet">
     <span class="vk-sohbet-pati"><partial name="_Pati" /></span>
-    Asistana sor
+    VetAI'ye sor
 </button>
 
 <div class="offcanvas vk-sohbet @(uye || yonetici ? "" : "vk-sohbet-ziyaretci")" tabindex="-1" id="sohbet" aria-labelledby="sohbetBaslik"
@@ -21,7 +21,7 @@
     <div class="vk-sohbet-ust">
         <span class="vk-sohbet-pati"><partial name="_Pati" /></span>
         <div class="me-auto">
-            <h2 class="h6 mb-0" id="sohbetBaslik">@(yonetici ? "Yönetim Asistanı" : "VetKlinik Asistanı")</h2>
+            <h2 class="h6 mb-0" id="sohbetBaslik">@(yonetici ? "VetAI Yönetim" : "VetAI")</h2>
             <small><span class="vk-sohbet-nokta"></span> Size yardıma hazır</small>
         </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
@@ -30,7 +30,7 @@
     {
         var donus = Context.Request.Path + Context.Request.QueryString;
         <div class="offcanvas-body">
-            <div class="vk-balon vk-balon-asistan mb-3">Merhaba! Size yardımcı olabilmem için önce üye olmanız gerekiyor. Kayıt olduktan sonra bu sayfaya dönersiniz.</div>
+            <div class="vk-balon vk-balon-asistan mb-3">Merhaba, ben VetAI! Size yardımcı olabilmem için önce üye olmanız gerekiyor. Kayıt olduktan sonra bu sayfaya dönersiniz.</div>
             <a class="btn btn-primary w-100 mb-2" asp-controller="Account" asp-action="Register" asp-route-returnUrl="@donus">Kayıt ol</a>
             <a class="btn btn-outline-primary w-100" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@donus">Zaten üyeyim, giriş yap</a>
         </div>
