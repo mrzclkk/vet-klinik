@@ -427,6 +427,8 @@ evcil hayvanlarını ve aşı takvimini söyler, randevu önerir. Kod: [`SohbetS
 bugünün veya haftanın randevuları, onay bekleyenler, yapılan, dozu gelen ve geciken aşılar. Kayıt değiştiremez.
 Araçları [`YonetimAraclari.cs`](VetKlinik/Services/YonetimAraclari.cs) dosyasındadır ve modele yalnızca `Admin` rolünde verilir.
 Kayıt listeleri ekrana doğrudan veritabanından basılır; model yalnızca özet cümlesini yazar.
+"Gelecek hafta kaç randevu var?" sorusunun ardından gelen "Peki cuma günü?" gibi sorularda hangi haftanın konuşulduğunu
+kod bulur (`KonusulanHafta`) ve gün adının tarihini modele hazır verir.
 Üyelerin e-postası ve muayene notları Gemini'ye gönderilmez; hayvan ve sahip adları gönderilir.
 
 Asistan için [Google AI Studio](https://aistudio.google.com) üzerinden ücretsiz bir API anahtarı alınır. Anahtar depoya
