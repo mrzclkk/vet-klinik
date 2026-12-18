@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
 using Google.GenAI;
@@ -70,7 +71,7 @@ public class SohbetService(
             })
             .Build();
 
-        var mesajlar = new List<ChatMessage> { new(ChatRole.System, yonetici ? YonetimTalimati() : UyeTalimati()) };
+        var mesajlar = new List<ChatMessage> { new(ChatRole.System, yonetici ? YonetimTalimati(gecmis) : UyeTalimati()) };
         mesajlar.AddRange(gecmis.Select(m =>
             new ChatMessage(m.Rol == "asistan" ? ChatRole.Assistant : ChatRole.User, m.Metin)));
 
@@ -103,24 +104,26 @@ public class SohbetService(
         AIFunctionFactory.Create(yonetimAraclari.AsilariListeleAsync, "asilari_listele")
     ];
 
-    private static string YonetimTalimati()
+    private static string YonetimTalimati(IEnumerable<SohbetMesaji> gecmis)
     {
         // Hafta ve ay sınırları hazır verilir; model tarih hesabında yanılabiliyor
         var bugun = DateTime.Today;
         var pazartesi = bugun.AddDays(-(((int)bugun.DayOfWeek + 6) % 7));
         var ayBasi = new DateTime(bugun.Year, bugun.Month, 1);
+        // Hafta konuşulmadıysa gün adları önümüzdeki yedi günü anlatır
+        var gunler = KonusulanHafta(gecmis) is int hafta ? pazartesi.AddDays(7 * hafta) : bugun;
         string Aralik(DateTime ilk, DateTime son) => $"{ilk:yyyy-MM-dd} – {son:yyyy-MM-dd}";
 
         return $"""
         Sen VetKlinik veteriner kliniğinin yönetim asistanısın; klinik yöneticisiyle konuşuyorsun.
-        Şu an: {DateTime.Now:yyyy-MM-dd HH:mm, dddd}. Günler: {GunListesi(pazartesi, 21)}.
+        Şu an: {DateTime.Now:yyyy-MM-dd HH:mm, dddd}.
         Bu hafta: {Aralik(pazartesi, pazartesi.AddDays(6))}.
         Geçen hafta: {Aralik(pazartesi.AddDays(-7), pazartesi.AddDays(-1))}.
         Gelecek hafta: {Aralik(pazartesi.AddDays(7), pazartesi.AddDays(13))}.
         Bu ay: {Aralik(ayBasi, ayBasi.AddMonths(1).AddDays(-1))}.
-        Tarihleri bu listeden bul, kendin hesaplama.
+        Yalnızca gün adı söylenirse ("peki cuma günü?") tarihi şudur: {GunListesi(gunler, 7)}.
+        Tarihleri bu listelerden bul, kendin hesaplama.
         Özetin başında baktığın tarihi veya tarih aralığını yaz ("21–27 Aralık arasında" gibi).
-        Kullanıcı bir haftayı sorduktan sonra yalnızca gün adı söylerse o haftanın günüdür.
         Kısa ve sade Türkçe ile, düz metin olarak cevap ver; yıldız, kalın yazı veya tablo kullanma.
         Araçların bulduğu kayıtlar cevabının altında liste olarak zaten gösterilir. Kayıtları tek tek yazma;
         sayıları içeren bir iki cümlelik özet yaz. Yalnızca tek bir kayıt sorulursa onun bilgisini yaz.
@@ -131,6 +134,28 @@ public class SohbetService(
         Sen kayıt değiştiremezsin; onay, ret ve düzenleme için ilgili yönetim sayfasına yönlendir.
         Klinik dışındaki konuları nazikçe reddet.
         """;
+    }
+
+    // Kullanıcının en son andığı hafta: -1 geçen, 0 bu, 1 gelecek hafta. Hafta anılmadıysa veya sonradan
+    // bugün, yarın ya da ay sorulduysa null döner. Model bunu kendisi bulunca haftaları karıştırabiliyor
+    private static int? KonusulanHafta(IEnumerable<SohbetMesaji> gecmis)
+    {
+        (string Ifade, int? Hafta)[] ifadeler =
+        [
+            ("geçen hafta", -1), ("bu hafta", 0), ("gelecek hafta", 1), ("önümüzdeki hafta", 1), ("haftaya", 1),
+            ("bugün", null), ("yarın", null), ("bu ay", null)
+        ];
+
+        // Harf büyüklüğü ve Türkçe işaretler önemsenmez: "Gecen hafta" da bulunur
+        bool Geciyor(string metin, string ifade) => CultureInfo.InvariantCulture.CompareInfo
+            .IndexOf(metin, ifade, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+
+        return gecmis
+            .Where(m => m.Rol != "asistan")
+            .Reverse()
+            .SelectMany(m => ifadeler.Where(i => Geciyor(m.Metin, i.Ifade)))
+            .FirstOrDefault()
+            .Hafta;
     }
 
     // Model "cuma" gibi gün adlarının tarihini yanlış hesaplayabildiği için liste hazır verilir
