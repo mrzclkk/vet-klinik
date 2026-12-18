@@ -26,5 +26,27 @@
             return this.optional(oge) || turkceSayi(deger) <= Number(sinir);
         });
         $.validator.unobtrusive.adapters.addSingleVal("enfazlasayi", "sinir");
+
+        // Fotoğraf seçilmediyse iki kural da geçer; sunucu aynı kuralları yeniden denetler
+        $.validator.addMethod("dosyaturu", function (deger, oge) {
+            var dosya = oge.files[0];
+            return !dosya || /\.(jpe?g|png|webp)$/i.test(dosya.name);
+        });
+        $.validator.unobtrusive.adapters.addBool("dosyaturu");
+
+        $.validator.addMethod("dosyaboyutu", function (deger, oge, sinir) {
+            var dosya = oge.files[0];
+            return !dosya || dosya.size <= Number(sinir);
+        });
+        $.validator.unobtrusive.adapters.addSingleVal("dosyaboyutu", "sinir");
+
+        // Uygun fotoğraf seçilince kaydetmeden önce önizlemesi görünür
+        $("#fotograf").on("change", function () {
+            var onizleme = document.getElementById("fotografOnizleme");
+            if (this.files[0] && $(this).valid()) {
+                onizleme.src = URL.createObjectURL(this.files[0]);
+                onizleme.hidden = false;
+            }
+        });
     })(jQuery);
 </script>

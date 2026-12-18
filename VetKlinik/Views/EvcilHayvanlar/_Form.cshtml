@@ -52,3 +52,32 @@
         </div>
     </div>
 </section>
+
+<section class="vk-bolum">
+    <div>
+        <h2>Fotoğraf</h2>
+        <p>İsteğe bağlı. JPG, PNG veya WEBP, en fazla 2 MB.</p>
+    </div>
+    <div class="vk-alanlar">
+        <div class="genis vk-foto-alani">
+            <img id="fotografOnizleme" class="vk-foto-onizleme" src="@Model.FotografYolu" alt="" hidden="@(Model.FotografYolu is null)" />
+            <div class="flex-grow-1">
+                <label for="fotograf" class="form-label">Fotoğraf</label>
+                <input type="file" id="fotograf" name="fotograf" class="form-control"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       data-val="true"
+                       data-val-dosyaturu="Fotoğraf JPG, PNG veya WEBP olmalıdır."
+                       data-val-dosyaboyutu="Fotoğraf en fazla 2 MB olabilir."
+                       data-val-dosyaboyutu-sinir="@VetKlinik.Services.FotografService.EnFazlaBoyut" />
+                @Html.ValidationMessage("fotograf", new { @class = "text-danger" })
+                @if (Model.FotografYolu is not null)
+                {
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" id="fotografiKaldir" name="fotografiKaldir" value="true" />
+                        <label class="form-check-label" for="fotografiKaldir">Fotoğrafı kaldır</label>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

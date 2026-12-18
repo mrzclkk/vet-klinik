@@ -4,11 +4,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using VetKlinik.Services;
 
 namespace VetKlinik.Controllers;
 
 [Authorize(Roles = Roller.Uye)]
-public class EvcilHayvanlarController(ApplicationDbContext db) : Controller
+public class EvcilHayvanlarController(ApplicationDbContext db, FotografService fotografService) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -47,8 +48,9 @@ public class EvcilHayvanlarController(ApplicationDbContext db) : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
-        [Bind("Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan form)
+        [Bind("Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan form, IFormFile? fotograf)
     {
+        await FotografiDogrulaAsync(fotograf);
         if (!ModelState.IsValid)
             return View(form);
 
@@ -57,6 +59,8 @@ public class EvcilHayvanlarController(ApplicationDbContext db) : Controller
             return Challenge();
 
         form.SahipId = kullaniciId;
+        if (fotograf is { Length: > 0 })
+            form.FotografYolu = await fotografService.KaydetAsync(fotograf);
         db.EvcilHayvanlar.Add(form);
         await db.SaveChangesAsync();
         TempData["Mesaj"] = "Evcil hayvan eklendi.";
@@ -74,24 +78,40 @@ public class EvcilHayvanlarController(ApplicationDbContext db) : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
-        int id, [Bind("Id,Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan form)
+        int id, [Bind("Id,Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan form,
+        IFormFile? fotograf, bool fotografiKaldir)
     {
         if (id != form.Id)
             return NotFound();
 
-        if (!ModelState.IsValid)
-            return View(form);
-
         var hayvan = await SahibinHayvanlari().FirstOrDefaultAsync(h => h.Id == id);
         if (hayvan is null)
             return NotFound();
+
+        await FotografiDogrulaAsync(fotograf);
+        if (!ModelState.IsValid)
+        {
+            // Form yeniden gösterilirken mevcut fotoğraf da görünsün
+            form.FotografYolu = hayvan.FotografYolu;
+            return View(form);
+        }
 
         hayvan.Ad = form.Ad;
         hayvan.Tur = form.Tur;
         hayvan.Irk = form.Irk;
         hayvan.DogumTarihi = form.DogumTarihi;
         hayvan.Kilo = form.Kilo;
+
+        // Yeni fotoğraf seçildiyse eskisinin yerine geçer; eski dosya kayıttan sonra silinir
+        var eskiFotograf = hayvan.FotografYolu;
+        if (fotograf is { Length: > 0 })
+            hayvan.FotografYolu = await fotografService.KaydetAsync(fotograf);
+        else if (fotografiKaldir)
+            hayvan.FotografYolu = null;
+
         await db.SaveChangesAsync();
+        if (eskiFotograf != hayvan.FotografYolu)
+            fotografService.Sil(eskiFotograf);
         TempData["Mesaj"] = "Evcil hayvan güncellendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -127,8 +147,16 @@ public class EvcilHayvanlarController(ApplicationDbContext db) : Controller
 
         db.EvcilHayvanlar.Remove(hayvan);
         await db.SaveChangesAsync();
+        fotografService.Sil(hayvan.FotografYolu);
         TempData["Mesaj"] = "Evcil hayvan silindi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    // Fotoğraf isteğe bağlıdır; seçildiyse boyutu ve türü denetlenir
+    private async Task FotografiDogrulaAsync(IFormFile? fotograf)
+    {
+        if (fotograf is { Length: > 0 } && await fotografService.DogrulaAsync(fotograf) is string hata)
+            ModelState.AddModelError("fotograf", hata);
     }
 
     private IQueryable<EvcilHayvan> SahibinHayvanlari()
