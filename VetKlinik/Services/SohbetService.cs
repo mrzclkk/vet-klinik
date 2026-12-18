@@ -143,10 +143,11 @@ public class SohbetService(
         (string Ifade, int? Hafta)[] ifadeler =
         [
             ("geçen hafta", -1), ("bu hafta", 0), ("gelecek hafta", 1), ("önümüzdeki hafta", 1), ("haftaya", 1),
-            ("bugün", null), ("yarın", null), ("bu ay", null)
+            ("bugün", null), ("yarın", null), ("yarin", null), ("bu ay", null)
         ];
 
-        // Harf büyüklüğü ve Türkçe işaretler önemsenmez: "Gecen hafta" da bulunur
+        // Harf büyüklüğü ve Türkçe işaretler önemsenmez: "Gecen hafta" da bulunur.
+        // ı ile i ayrı harf sayıldığından "yarin" ayrıca yazılır; "YARIN" da onunla bulunur
         bool Geciyor(string metin, string ifade) => CultureInfo.InvariantCulture.CompareInfo
             .IndexOf(metin, ifade, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
 
